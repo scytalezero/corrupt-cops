@@ -317,10 +317,10 @@ Bryan's explicit OK is required before any of this.
 7. Whether `SUPPRESS_CRIME_THIS_FRAME` argument values match GTA V habits (they must not be assumed).
 8. Interior name hashes, robbery-location hashes, and coord volumes for candidate shops and hideouts, plus the first filled data file.
 9. Relationship groups of clerks vs gang members, and any script name hashes that run during a hideout raid, stash job, or criminal-business encounter.
-13. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
-10. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload.
-11. Whether story missions already manipulate wanted level in a way Phase 1 would fight.
-12. Heat (`police.heat_tier`) returning after we clear stars (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
+10. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
+11. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload.
+12. Whether story missions already manipulate wanted level in a way Phase 1 would fight.
+13. Heat (`police.heat_tier`) returning after we clear stars (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
 
 ## Feasibility verdict
 
