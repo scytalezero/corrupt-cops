@@ -67,6 +67,8 @@ check in-car
 | `crime`, `punch`, `shoot`, `crime kill` | The player hits the nearest stranger; wanted rises unless the mod blocked it |
 | `vanish`, `theft` | The stranger disappears, or a theft starts |
 | `random-event on`, `incident fail` | A scripted random event, or wanted-incident coords that fail |
+| `block on`, `block off` | Sets or clears a wanted-level block from outside the mod |
+| `check blocked 1`, `check unblocks 1` | Whether a wanted block is on, and how many times a script released one |
 | `stranger`, `stranger attacks`, `stranger attacks-him` | Someone appears 5 m away, and attacks the player or the mod's character |
 | `hit`, `kill`, `lose` | The player hits or kills the mod's nearest character, or the game takes it away |
 | `aim`, `aim gun`, `aim off` | The player aims, with bare hands or with a gun, or stops |

@@ -154,6 +154,7 @@ int64_t g_money = 1000;
 int g_wanted = 0;
 bool g_mission = false;
 bool g_wantedBlocked = false;
+int g_unblocks = 0;
 bool g_randomEvent = false;
 bool g_incidentFail = false;
 bool g_theft = false;
@@ -420,7 +421,10 @@ void fillWorld() {
     w["GET_PLAYER_INDEX"] = [] { give(0); };
     w["GET_MISSION_FLAG"] = [] { give<int>(g_mission); };
     w["GET_GAME_TIMER"] = [] { give(static_cast<int>(g_now)); };
-    w["VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"] = [] { g_wantedBlocked = arg(2) != 0; };
+    w["VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"] = [] {
+        if (arg(2) == 0) g_unblocks++;
+        g_wantedBlocked = arg(2) != 0;
+    };
     w["VI_IS_WANTED_LEVEL_BLOCKED"] = [] { give<int>(g_wantedBlocked); };
     w["VI_GET_WANTED_INCIDENT_BY_PLAYER"] = [] { give(g_incidentFail ? 1 : -1); };
     w["VI_GET_WANTED_INCIDENT_COORDS"] = [] { give(g_incidentFail ? Vector3{} : player().pos); };
@@ -1191,6 +1195,10 @@ int command(const char* line) {
     } else if (c == "incident") {
         g_incidentFail = a == "fail";
         tick();
+    } else if (c == "block") {
+        g_wantedBlocked = a != "off";
+        note(std::string("world: wanted block ") + (g_wantedBlocked ? "set from outside" : "cleared from outside"));
+        tick();
     } else if (c == "hit") { if (!his) return failed("there is no character of the mod to hit"); hurt(*his, 10, 1), note("world: the player hits " + who(*his)), tick(); }
     else if (c == "kill") { if (!his) return failed("there is no character of the mod to kill"); hurt(*his, 9999, 1), tick(); }
     else if (c == "lose") { if (!his) return failed("there is no character of the mod"); his->exists = false, note("world: the game takes away " + who(*his)), tick(); }
@@ -1229,6 +1237,8 @@ int command(const char* line) {
         else if (a == "money") is = static_cast<double>(g_money);
         else if (a == "health") is = player().health;
         else if (a == "wanted") is = g_wanted;
+        else if (a == "blocked") is = g_wantedBlocked ? 1 : 0;
+        else if (a == "unblocks") is = g_unblocks;
         else if (a == "clean") { const std::string left = leftovers(); return left.empty() ? 0 : failed("the mod leaves behind: " + left); }
         else if (a == "near" || a == "far") {
             if (!his) return failed("there is no character of the mod");

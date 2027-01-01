@@ -271,3 +271,44 @@ place 0xAAA1 0xBBB1 0xCCC1
 punch
 wait 1
 check wanted 0
+
+test: an externally pre-set wanted block survives restore, effects-off and unload
+block on
+check blocked 1
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+expect "wanted block already set by someone else"
+check blocked 1
+check unblocks 0
+row "Corrupt Cops enabled" off
+check blocked 1
+check unblocks 0
+row "Corrupt Cops enabled" on
+effects-off
+check blocked 1
+check unblocks 0
+reload
+check blocked 1
+check unblocks 0
+
+test: a block we set is released exactly once
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check blocked 1
+check wanted 0
+row "Corrupt Cops enabled" off
+check blocked 0
+check unblocks 1
+effects-off
+check unblocks 1
+reload
+check unblocks 1

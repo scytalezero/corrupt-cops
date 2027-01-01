@@ -240,33 +240,34 @@ static World readWorld() {
     return w;
 }
 
-static void applyDecision(const Decision& d, const World& w) {
+// Returns false when this decision stood down because a wanted block was already set by someone else.
+static bool applyDecision(const Decision& d, const World& w) {
     Ped me = PLAYER::PLAYER_PED_ID();
     if (!me.valid()) {
         restorePolice();
-        return;
+        return true;
     }
     if (d.holdSuppression) {
         if (!g_weBlocked) {
             const BOOL already = _UNNAMED::VI_IS_WANTED_LEVEL_BLOCKED(me);
-            if (!already) {
-                MISC::VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(me, TRUE);
-                g_weBlocked = true;
-            } else {
-                g_weBlocked = true;
+            if (already) {
+                // Someone else owns the block. Leave it alone and treat the case as uncertain.
+                if (g_settings.debug)
+                    logBoth("[CorruptCops] debug wanted block already set by someone else; standing down");
+                return false;
             }
+            MISC::VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(me, TRUE);
+            g_weBlocked = true;  // only when we set the block
         }
         const int now = PLAYER::GET_PLAYER_WANTED_LEVEL(me);
         if (now > w.stars && d.mayClearStars && g_policy.starsBefore() == 0) {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(me);
         }
         // Never raise stars. Never clear when stars_before > 0.
-        if (g_policy.starsBefore() > 0 && now < g_policy.starsBefore()) {
-            // Do not restore by raising; leave the game as it is and stand down next tick if needed.
-        }
     } else if (g_weBlocked || g_dispatchHandle || g_incidentOff) {
         restorePolice();
     }
+    return true;
 }
 
 static void showFeedback(const Decision& d) {
@@ -318,8 +319,7 @@ static void tickMod() {
             logBoth(buf);
         }
     }
-    applyDecision(d, w);
-    showFeedback(d);
+    if (applyDecision(d, w)) showFeedback(d);
     const KeroseneApiV1* k = g_kerosene;
     if (k && g_hud && KEROSENE_API_HAS(k, hud_set_visible)) k->hud_set_visible(k->context, g_hud, g_settings.debug ? 1 : 0);
 }
