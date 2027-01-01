@@ -19,6 +19,9 @@ jobs:
             wine64 \
             python3
 
+      - name: Validate locations seed
+        run: python3 tools/validate_locations.py
+
       - name: Build and run fake-game tests
         env:
           WINEDEBUG: "-all"
