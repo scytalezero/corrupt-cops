@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Propose locations.json updates from a Corrupt Cops debug classification log.
 
-Dry-run by default. Does not open the game. Sets verification to verified only
-on rows whose logged robbery-location or interior hash matches a stored candidate.
+Dry-run by default. Does not open the game. A spot-check passes on the 5.0 m
+coordinate rule alone. A logged interior or robbery hash that misses a stored
+joaat candidate is recorded as candidate disproven and does not fail the
+coordinate check. `--apply` may write a logged interior and room from a passing
+spot-check as live keys. Logged robbery hashes stay unconfirmed candidates.
 `--bulk-verify-bounds` marks the remaining criminal rows verified for bounds only,
 and only when a spot-check set of at least two places is present and every logged
 spot-check place passed. It never promotes candidate hashes.
@@ -182,51 +185,49 @@ def propose(data: dict, samples: list[dict], agree_m: float) -> list[dict]:
                 f"logged coords are {metres:.1f} m from the stored centre; check the centre before accepting"
             )
         robbery = item["logged"]["robbery_location_hash"]
-        robbery_ok = False
         if robbery:
             if norm_hash(robbery) in candidate_hashes(row, "robbery_location_hash"):
-                item["set_match"]["robbery_location_hash"] = robbery
                 item["notes"].append("logged robbery hash matches the candidate")
-                robbery_ok = True
             else:
                 item["notes"].append("logged robbery hash is not the stored candidate")
+            item["notes"].append("logged robbery hash stays an unconfirmed candidate")
+            item["candidate_robbery"] = robbery
         interior = item["logged"]["interior_name_hash"]
-        interior_ok = False
+        interior_seen = False
         if interior:
-            if norm_hash(interior) in candidate_hashes(row, "interior_name_hash"):
-                item["set_match"]["interior_name_hash"] = interior
+            if candidate_hashes(row, "interior_name_hash") and norm_hash(interior) not in candidate_hashes(
+                row, "interior_name_hash"
+            ):
+                item["notes"].append("logged interior hash is not among the stored candidates; candidate disproven")
+                item["candidate_disproven"] = True
+            elif norm_hash(interior) in candidate_hashes(row, "interior_name_hash"):
                 item["notes"].append("logged interior hash matches a candidate")
-                interior_ok = True
-            else:
-                item["notes"].append("logged interior hash is not among the stored candidates")
+            item["set_match"]["interior_name_hash"] = interior
+            interior_seen = True
         item["spot_check_passed"] = spot_check_passed(row, item)
-        # A room key alone never promotes a row. A mismatch on the other hash also blocks promotion.
-        if (robbery_ok or interior_ok) and item["spot_check_passed"]:
+        # Coordinate pass is the 5.0 m rule. A wrong precomputed candidate is
+        # disproven and does not fail that check. Observed interior and room
+        # hashes from a passing spot-check may become live keys. A robbery hash
+        # is never copied into a live match key from this importer.
+        if interior_seen and item["spot_check_passed"]:
             item["promote"] = True
             room = item["logged"]["room_key"]
             if room:
                 item["set_match"]["room_key"] = room
-                item["notes"].append("logged room key stored with the confirmed hash")
-        elif item["logged"]["room_key"] and not (robbery_ok or interior_ok):
+                item["notes"].append("logged room key stored with the observed interior hash")
+        elif item["logged"]["room_key"] and not interior_seen:
             item["notes"].append("room key alone does not promote the row")
-        elif (robbery_ok or interior_ok) and not item["spot_check_passed"]:
-            item["notes"].append("a mismatched hash on the same line blocks promotion")
+        elif interior_seen and not item["spot_check_passed"]:
+            item["notes"].append("coords outside 5.0 m block promotion")
+            item["set_match"] = {}
         proposals.append(item)
     return proposals
 
 
 def spot_check_passed(row: dict, item: dict) -> bool:
-    if not item.get("coords_agree"):
-        return False
-    logged = item.get("logged") or {}
-    interior = logged.get("interior_name_hash")
-    if interior and norm_hash(interior) not in candidate_hashes(row, "interior_name_hash"):
-        return False
-    robbery = logged.get("robbery_location_hash")
-    candidates = candidate_hashes(row, "robbery_location_hash")
-    if robbery and candidates and norm_hash(robbery) not in candidates:
-        return False
-    return True
+    # Bryan's rule: the coordinate check is 5.0 m. A wrong joaat interior
+    # candidate is disproven separately and does not fail the place.
+    return bool(item.get("coords_agree"))
 
 
 def bulk_bounds_decision(data: dict, proposals: list[dict]) -> dict:
@@ -274,6 +275,9 @@ def apply_bulk_bounds(data: dict, remaining: list[str]) -> int:
         # Bounds only. Do not copy candidate hashes into match, and do not confirm them.
         row["verification"] = "verified"
         row["verified_for"] = "bounds"
+        candidates = row.get("candidate_keys")
+        if isinstance(candidates, dict) and candidates.get("interior_name_hash"):
+            candidates["interior_joaat_status"] = "suspect"
         changed += 1
     return changed
 
@@ -291,13 +295,25 @@ def apply_proposals(data: dict, proposals: list[dict]) -> int:
         match = row.setdefault("match", {})
         wrote = False
         for key, value in item.get("set_match", {}).items():
+            if key == "robbery_location_hash":
+                continue
             if match.get(key) != value:
                 match[key] = value
                 wrote = True
+        candidates = row.setdefault("candidate_keys", {})
+        if item.get("candidate_robbery"):
+            if candidates.get("robbery_location_hash") != item["candidate_robbery"]:
+                candidates["robbery_location_hash"] = item["candidate_robbery"]
+                wrote = True
+            candidates["robbery_unconfirmed"] = True
+        if item.get("candidate_disproven"):
+            if candidates.get("interior_joaat_status") != "disproven":
+                candidates["interior_joaat_status"] = "disproven"
+                wrote = True
         if wrote or row.get("verification") != "verified":
-            candidates = row.setdefault("candidate_keys", {})
             candidates["confirmed"] = True
             row["verification"] = "verified"
+            row["verified_for"] = "interior_and_room"
             changed += 1
     return changed
 

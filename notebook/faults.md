@@ -9,6 +9,7 @@
 | A character appears in the air | It was created before the ground loaded | Wait for the collision to load |
 | The mod thinks a character was hit when nobody touched it | Its health dropped by itself about 7 s after creation | Look at who did the damage, not only at the health |
 | A punch doesn't count | Another mod brings the damage to 0 | Don't require a drop in health |
+| A street brawl still gives stars | Session 2: a Place entry at the player coords, faction `0x0`, robbery `0x0`, vetoed the brawl. The robber-component native reports that the component exists, not that a robbery is under way | Ignore that evidence-free Place entry only while a brawl is held. A theft with a robbery hash, a weapon, a death or a real ped target still forces vanilla |
 | The mod reacts to clicks in another window | `getMouseState` reads the mouse even when the game isn't in front | Check that the game has the focus |
 | Test characters that won't go away | They are mission entities | Kerosene's clear-area option |
 | Progress is lost when the mod is turned off halfway | The cleanup didn't save | Save inside the cleanup function |

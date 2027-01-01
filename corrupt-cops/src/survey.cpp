@@ -99,13 +99,11 @@ SurveySample readSurveySample(const LocationDb&) {
     Hash robbery = _UNNAMED::VI_GET_ROBBERY_LOCATION_OF_PED(me, TRUE);
     if (!robbery) robbery = _UNNAMED::VI_GET_ROBBERY_LOCATION_NEAR_COORDS(p, 50.f, FALSE, FALSE);
     s.robbery = robbery;
-    if (robbery) {
-        // Layout is inferred: Vector3 position first. If the native fails, distance stays -1.
-        alignas(16) float data[16] = {};
-        if (_UNNAMED::VI_GET_ROBBERY_LOCATION_DATA(robbery, reinterpret_cast<Any>(data))) {
-            s.robberyDist = dist3(s.x, s.y, s.z, data[0], data[1], data[2]);
-        }
-    }
+    // Session 2 logged dist=7316.7 at Brian's Lockup, equal to the distance from
+    // those coords to the origin, and dist=9640.4 at Kingpin Bowling, which is
+    // not. NativeDB and the hash database do not give the struct field order.
+    // Do not guess a layout: leave distance unknown.
+    s.robberyDist = -1.f;
     s.valid = true;
     return s;
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Unverified first-pass seed from Bryan's classification draft. Criminal-row bounds centres come from online game-file coordinates of build 1.0.2.1 (LeonidaPedia map layers, cross-checked with GTAVIMap). Live match hashes stay null. candidate_keys holds unconfirmed interior joaat hashes and, for three fronts, robbery-location hashes. The matcher ignores candidate_keys. Nothing here was checked in the game.",
+  "note": "Session 2 (1 Jan 2027) coordinate spot-check passed for Brian's Lockup and Kingpin Bowling. Those two rows carry live interior and room hashes from the log. Their logged robbery hashes stay unconfirmed candidates. Joaat interior candidates for those two rows are disproven. The other criminal rows are verified for bounds only; their joaat interior candidates stay suspect. Bounds alone never grant immunity. The matcher ignores candidate_keys.",
   "locations": [
     {
       "id": "convenience_stores",
@@ -313,10 +313,10 @@
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
-        "interior_name_hash": null,
-        "room_key": null
+        "interior_name_hash": "0xa404c49",
+        "room_key": "0xe6bf3105"
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
         "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
@@ -339,9 +339,9 @@
         "units": "game world metres"
       },
       "candidate_keys": {
-        "confirmed": false,
+        "confirmed": true,
         "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
-        "robbery_location_hash": null,
+        "robbery_location_hash": "0x2e12ef97",
         "interior_name_hash": [
           "0xc3555bdb"
         ],
@@ -356,8 +356,11 @@
             "joaat": "0xc3555bdb"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "robbery_unconfirmed": true,
+        "interior_joaat_status": "disproven"
+      },
+      "verified_for": "interior_and_room"
     },
     {
       "id": "donnies_trailer",
@@ -387,7 +390,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
         "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
@@ -443,8 +446,10 @@
             "joaat": "0x9854c161"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "dunk_fence",
@@ -474,7 +479,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
         "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
@@ -522,8 +527,10 @@
             "joaat": "0x29039ca5"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "tyrones_apartment",
@@ -553,7 +560,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
         "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
@@ -593,8 +600,10 @@
             "joaat": "0x8c19213b"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "moses_watkins_auto_parts",
@@ -624,7 +633,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
         "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
@@ -664,8 +673,10 @@
             "joaat": "0xdc83a38c"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "tropik_haze",
@@ -928,7 +939,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -988,8 +999,10 @@
             "joaat": "0x8ff8b625"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "biker_hideout",
@@ -1019,7 +1032,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1063,8 +1076,10 @@
             "joaat": "0x475a331"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "watson_bay_safehouse",
@@ -1094,7 +1109,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1138,8 +1153,10 @@
             "joaat": "0xad56dd7"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "casa_guardia",
@@ -1169,7 +1186,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1213,8 +1230,10 @@
             "joaat": "0x73d27133"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "parlor_apartments",
@@ -1244,7 +1263,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1304,8 +1323,10 @@
             "joaat": "0x8a07c9bd"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "mill_station_radar_base",
@@ -1335,7 +1356,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1387,8 +1408,10 @@
             "joaat": "0xb8e50d57"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "vespucci_mansion",
@@ -1418,7 +1441,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1462,8 +1485,10 @@
             "joaat": "0xfda5e91c"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "walker_farm",
@@ -1493,7 +1518,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
         "https://www.gta.wiki/wiki/Gang_Operations",
@@ -1537,8 +1562,10 @@
             "joaat": "0x44047a8a"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "palmer_fishing_warehouse",
@@ -1568,7 +1595,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -1620,8 +1647,10 @@
             "joaat": "0xacfded5d"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "hog_stars_garage",
@@ -1651,7 +1680,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -1695,8 +1724,10 @@
             "joaat": "0x739b8a49"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "irons_building_supply",
@@ -1726,7 +1757,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -1770,8 +1801,10 @@
             "joaat": "0xf6fe9bfa"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "janjaks_garage",
@@ -1801,7 +1834,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -1853,8 +1886,10 @@
             "joaat": "0xdc0b4f1e"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "saber_shipping_yard",
@@ -1884,7 +1919,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -1928,8 +1963,10 @@
             "joaat": "0x3609b870"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "saber_shipping_facility",
@@ -1959,7 +1996,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2003,8 +2040,10 @@
             "joaat": "0xbe9be8c2"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "chatfield_storage_logistics",
@@ -2034,7 +2073,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2078,8 +2117,10 @@
             "joaat": "0x52282747"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "carter_mining_boathouse",
@@ -2109,7 +2150,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2153,8 +2194,10 @@
             "joaat": "0xfc3f0751"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "manatee_motel",
@@ -2184,7 +2227,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2228,8 +2271,10 @@
             "joaat": "0x3dd1c4c1"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "illegal_sneaker_trade",
@@ -2259,7 +2304,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2293,7 +2338,8 @@
         "interior_names": [],
         "interior_candidates": [],
         "room_key": null
-      }
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "slator_towing",
@@ -2323,7 +2369,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2375,8 +2421,10 @@
             "joaat": "0xda06eddb"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "leonida_carrier_warehouse",
@@ -2406,7 +2454,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2450,8 +2498,10 @@
             "joaat": "0xb0aa8e9"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "illegal_goods_store",
@@ -2481,7 +2531,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -2525,8 +2575,10 @@
             "joaat": "0x66f07140"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "exotic_animals_front",
@@ -2556,7 +2608,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -2601,8 +2653,10 @@
             "joaat": "0x9f3ca075"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "cigar_import_front",
@@ -2632,7 +2686,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -2677,8 +2731,10 @@
             "joaat": "0x2366a9d3"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "gas_station_meth_front",
@@ -2708,7 +2764,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -2753,8 +2809,10 @@
             "joaat": "0xa237f792"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "backroom_weed_front",
@@ -2784,7 +2842,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -2843,8 +2901,10 @@
             "joaat": "0x7d467356"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "kamar_devon_community_center",
@@ -2874,7 +2934,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -2917,8 +2977,10 @@
             "joaat": "0x5d3f755a"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "san4san_studio",
@@ -2948,7 +3010,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
@@ -3000,8 +3062,10 @@
             "joaat": "0x33ed6e6c"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "june_warehouse",
@@ -3031,7 +3095,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3076,8 +3140,10 @@
             "joaat": "0xf4839818"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "fishing_shacks",
@@ -3107,7 +3173,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3159,8 +3225,10 @@
             "joaat": "0xb23e72cb"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "sunrise_rv_park",
@@ -3190,7 +3258,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3224,7 +3292,8 @@
         "interior_names": [],
         "interior_candidates": [],
         "room_key": null
-      }
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "kingpin_bowling",
@@ -3251,10 +3320,10 @@
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
-        "interior_name_hash": null,
-        "room_key": null
+        "interior_name_hash": "0xfc40d6ce",
+        "room_key": "0xdbd872aa"
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3281,9 +3350,9 @@
         "units": "game world metres"
       },
       "candidate_keys": {
-        "confirmed": false,
+        "confirmed": true,
         "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
-        "robbery_location_hash": null,
+        "robbery_location_hash": "0xf30fd614",
         "interior_name_hash": [
           "0x6361c9ca",
           "0x29039ca5"
@@ -3306,8 +3375,11 @@
             "joaat": "0x29039ca5"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "robbery_unconfirmed": true,
+        "interior_joaat_status": "disproven"
+      },
+      "verified_for": "interior_and_room"
     },
     {
       "id": "la_cascara_motel",
@@ -3337,7 +3409,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3371,7 +3443,8 @@
         "interior_names": [],
         "interior_candidates": [],
         "room_key": null
-      }
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "brooks_boatworks",
@@ -3401,7 +3474,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3469,8 +3542,10 @@
             "joaat": "0x17e52eaa"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "stash_house",
@@ -3500,7 +3575,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3544,8 +3619,10 @@
             "joaat": "0xdfa3318a"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "weed_grow",
@@ -3575,7 +3652,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3629,8 +3706,10 @@
             "joaat": "0x5283de9d"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "farm_fix_meth_lab",
@@ -3660,7 +3739,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3704,8 +3783,10 @@
             "joaat": "0x2790e0b6"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "la_perle_trap_house",
@@ -3735,7 +3816,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3795,8 +3876,10 @@
             "joaat": "0xa02b66f"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "southside_trap_house",
@@ -3826,7 +3909,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3870,8 +3953,10 @@
             "joaat": "0x17fb8ed9"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "industrial_weed_grow",
@@ -3901,7 +3986,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -3945,8 +4030,10 @@
             "joaat": "0xe9b800e5"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "ocean_beach_lab",
@@ -3976,7 +4063,7 @@
         "interior_name_hash": null,
         "room_key": null
       },
-      "verification": "unverified",
+      "verification": "verified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
@@ -4036,8 +4123,10 @@
             "joaat": "0x93ce879c"
           }
         ],
-        "room_key": null
-      }
+        "room_key": null,
+        "interior_joaat_status": "suspect"
+      },
+      "verified_for": "bounds"
     },
     {
       "id": "apollo_aggregates_stash",

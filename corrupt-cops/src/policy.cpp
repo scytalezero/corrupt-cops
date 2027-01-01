@@ -29,6 +29,18 @@ bool Policy::categoryOn(const Location& loc, const Settings& s) const {
     return false;
 }
 
+// Session 2: a Place entry at the player with no robbery hash, interior, property
+// or cache flag is not independent evidence of a crime. The robber-component
+// native only reports that the component exists, not that it is switched on.
+static bool placeWithoutEvidence(const Crime& c) {
+    return c.kind == TargetKind::Place && !c.robbery && !c.interior && !c.playerProperty && !c.looseCache;
+}
+
+static bool brawlEligible(const Crime& c, const Settings& s) {
+    return s.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed && c.copNativeOk && !c.copNative &&
+           c.role != Role::Cop && c.role != Role::GuardLaw && !c.dead && !c.vanished && !c.unreadable;
+}
+
 static float dist3(float ax, float ay, float az, float bx, float by, float bz) {
     const float dx = ax - bx, dy = ay - by, dz = az - bz;
     return std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -166,6 +178,12 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         if (tracked_.empty()) brawlVanilla_ = false;
     }
 
+    bool brawlContext = false;
+    for (const Tracked& t : tracked_)
+        if (t.brawl) brawlContext = true;
+    for (const Crime& c : world.crimes)
+        if (brawlEligible(c, settings)) brawlContext = true;
+
     bool anyCrime = !world.crimes.empty();
     bool allImmune = anyCrime;
     bool sawVanilla = false;
@@ -175,7 +193,15 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
     const Location* lastLoc = nullptr;
 
     for (const Crime& c : world.crimes) {
-        if (c.theft) theft = true;
+        const bool phantom = placeWithoutEvidence(c);
+        // A genuine theft carries a robbery hash, interior, alarm-backed place,
+        // player-property or cache flag. Those still force vanilla.
+        if (c.theft && !(phantom && brawlContext)) theft = true;
+        if (phantom && brawlContext) {
+            lastWhy = "place entry with no robbery or interior ignored during a brawl";
+            logDecision(&c, "none", lastWhy);
+            continue;
+        }
         if (!c.identified) {
             sawVanilla = true;
             allImmune = false;

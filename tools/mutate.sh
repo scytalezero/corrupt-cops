@@ -46,7 +46,7 @@ survived=0
 report() {
   local id="$1" name="$2"
   local killer
-  killer="$(rg -n '^FAIL' "$BACKUP/out.txt" | head -3 | tr '\n' ';')"
+  killer="$(rg -n '^FAIL|doesn.t compile' "$BACKUP/out.txt" | head -3 | tr '\n' ';')"
   if [[ -z "$killer" ]]; then
     echo "SURVIVED  $id  $name"
     survived=$((survived + 1))
@@ -284,6 +284,43 @@ if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
   survived=$((survived + 1))
 else
   echo "KILLED    u  count lines instead of distinct places"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# v: phantom filter widened to drop every faction=0x0 entry
+restore
+replace "$POLICY" \
+  '        const bool phantom = placeWithoutEvidence(c);' \
+  '        const bool phantom = c.faction == 0 || placeWithoutEvidence(c);'
+run_tests || true
+report v "phantom filter widened to drop all faction=0x0 entries"
+
+# w: phantom filter removed
+restore
+replace "$POLICY" \
+  '        if (phantom && brawlContext) {' \
+  '        if (false && phantom && brawlContext) {'
+replace "$POLICY" \
+  '        if (c.theft && !(phantom && brawlContext)) theft = true;' \
+  '        if (c.theft) theft = true;'
+run_tests || true
+report w "phantom filter removed"
+
+# x: spot-check still fails on a wrong interior candidate
+restore
+replace "$IMPORT" \
+  '    return bool(item.get("coords_agree"))' \
+  '    logged = item.get("logged") or {}
+    interior = logged.get("interior_name_hash")
+    if interior and norm_hash(interior) not in candidate_hashes(row, "interior_name_hash"):
+        return False
+    return bool(item.get("coords_agree"))'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  x  spot-check fails on a wrong interior candidate"
+  survived=$((survived + 1))
+else
+  echo "KILLED    x  spot-check fails on a wrong interior candidate"
   echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
   killed=$((killed + 1))
 fi

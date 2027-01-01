@@ -209,6 +209,10 @@ EXPECTED_EXAMPLES = {
 
 
 HASH_RE = re.compile(r"^0x[0-9a-fA-F]+$")
+
+
+def norm_hash_text(value: object) -> str:
+    return f"0x{int(str(value), 16):x}"
 CRIMINAL_IDS = {loc_id for loc_id, klass in EXPECTED_CLASS.items() if klass == "criminal"}
 WIDE_GROUNDS = {
     "m7_compound": 75.0,
@@ -311,8 +315,12 @@ def validate_bounds_and_candidates(row: dict) -> None:
     candidates = row.get("candidate_keys")
     if not isinstance(candidates, dict):
         fail(f"{loc_id}: criminal rows need candidate_keys")
-    if candidates.get("confirmed") is not False:
-        fail(f"{loc_id}: candidate_keys.confirmed must be false until an in-game check")
+    confirmed = candidates.get("confirmed")
+    if confirmed not in (True, False):
+        fail(f"{loc_id}: candidate_keys.confirmed must be a boolean")
+    status = candidates.get("interior_joaat_status")
+    if status is not None and status not in {"disproven", "suspect"}:
+        fail(f"{loc_id}: candidate_keys.interior_joaat_status must be disproven or suspect")
     validate_hash_or_null(loc_id, "candidate_keys.robbery_location_hash", candidates.get("robbery_location_hash"))
     interiors = candidates.get("interior_name_hash")
     if not isinstance(interiors, list):
@@ -330,6 +338,11 @@ def validate_bounds_and_candidates(row: dict) -> None:
     elif loc_id == "backroom_weed_front":
         if candidates.get("robbery_location_hash") is not None:
             fail(f"{loc_id}: salon front has no robbery-location candidate")
+    elif loc_id in {"brians_lockup", "kingpin_bowling"}:
+        if candidates.get("robbery_unconfirmed") is not True:
+            fail(f"{loc_id}: logged robbery hash must stay an unconfirmed candidate")
+        if not candidates.get("robbery_location_hash"):
+            fail(f"{loc_id}: logged robbery hash must be stored as an unconfirmed candidate")
     elif candidates.get("robbery_location_hash") is not None:
         fail(f"{loc_id}: only the three mapped fronts carry a candidate robbery hash")
 
@@ -368,7 +381,10 @@ def main(argv: list[str]) -> int:
         if loc_id in seen:
             fail(f"duplicate id {loc_id}")
         seen.add(loc_id)
-        if row["verification"] != "unverified":
+        if row["class"] == "criminal":
+            if row["verification"] not in {"unverified", "verified"}:
+                fail(f"{loc_id}: criminal verification must be unverified or verified")
+        elif row["verification"] != "unverified":
             fail(f"{loc_id}: verification must be unverified")
         if row["class"] not in {"legit", "criminal", "public"}:
             fail(f"{loc_id}: class must be legit, criminal or public")
@@ -401,7 +417,39 @@ def main(argv: list[str]) -> int:
             if key not in match:
                 fail(f"{loc_id}: match missing {key}")
             if match[key] is not None:
-                fail(f"{loc_id}: match.{key} must be null until an in-game confirmation")
+                validate_hash_or_null(loc_id, f"match.{key}", match[key])
+        if row["class"] == "criminal" and row["verification"] == "verified":
+            verified_for = row.get("verified_for")
+            candidates = row.get("candidate_keys") or {}
+            if loc_id in {"brians_lockup", "kingpin_bowling"}:
+                if verified_for != "interior_and_room":
+                    fail(f"{loc_id}: spot-checked row must be verified_for interior_and_room")
+                if match["robbery_location_hash"] is not None:
+                    fail(f"{loc_id}: logged robbery hash must not be a live match key")
+                if not match["interior_name_hash"] or not match["room_key"]:
+                    fail(f"{loc_id}: live interior and room keys must come from the session-2 log")
+                if candidates.get("confirmed") is not True:
+                    fail(f"{loc_id}: confirmed live interior and room keys need candidate_keys.confirmed true")
+                if candidates.get("interior_joaat_status") != "disproven":
+                    fail(f"{loc_id}: joaat interior candidates must be marked disproven")
+                want_interior = {"brians_lockup": "0xa404c49", "kingpin_bowling": "0xfc40d6ce"}[loc_id]
+                want_room = {"brians_lockup": "0xe6bf3105", "kingpin_bowling": "0xdbd872aa"}[loc_id]
+                want_robbery = {"brians_lockup": "0x2e12ef97", "kingpin_bowling": "0xf30fd614"}[loc_id]
+                if norm_hash_text(match["interior_name_hash"]) != want_interior:
+                    fail(f"{loc_id}: live interior must be the session-2 logged hash {want_interior}")
+                if norm_hash_text(match["room_key"]) != want_room:
+                    fail(f"{loc_id}: live room must be the session-2 logged hash {want_room}")
+                if norm_hash_text(candidates.get("robbery_location_hash")) != want_robbery:
+                    fail(f"{loc_id}: unconfirmed robbery candidate must be {want_robbery}")
+            else:
+                if verified_for != "bounds":
+                    fail(f"{loc_id}: bulk-verified criminal rows must be verified_for bounds")
+                if any(match[key] is not None for key in MATCH_KEYS):
+                    fail(f"{loc_id}: bounds-only rows must keep live match keys null")
+                if candidates.get("confirmed") is not False:
+                    fail(f"{loc_id}: bounds-only rows must keep candidate_keys.confirmed false")
+        elif any(match[key] is not None for key in MATCH_KEYS):
+            fail(f"{loc_id}: match keys must be null until an in-game confirmation")
         sources = row["sources"]
         if not isinstance(sources, list) or not sources:
             fail(f"{loc_id}: sources must be a non-empty array")
@@ -444,6 +492,11 @@ def main(argv: list[str]) -> int:
         fail(f"missing criminal rows: {sorted(missing_criminal)}")
     if len(CRIMINAL_IDS) != 45:
         fail("expected 45 criminal rows")
+    unverified_criminal = [
+        row["id"] for row in locations if row.get("class") == "criminal" and row.get("verification") != "verified"
+    ]
+    if unverified_criminal:
+        fail(f"criminal rows still unverified after the session-2 bulk bounds step: {unverified_criminal}")
 
     conflicts = {
         name: sorted(classes)

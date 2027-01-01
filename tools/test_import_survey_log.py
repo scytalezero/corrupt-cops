@@ -58,8 +58,10 @@ def main() -> int:
         if "brians_lockup" not in ids or "exotic_animals_front" not in ids:
             return fail(f"missing proposed rows: {ids}")
         exotic = next(item for item in report["proposals"] if item.get("id") == "exotic_animals_front")
-        if exotic["set_match"].get("robbery_location_hash") != "0xa6bc8c2f":
-            return fail("front robbery candidate was not proposed")
+        if exotic.get("candidate_robbery") != "0xa6bc8c2f":
+            return fail("front robbery hash was not kept as an unconfirmed candidate")
+        if exotic["set_match"].get("robbery_location_hash"):
+            return fail("logged robbery hash must not become a live match key")
 
         applied = run([str(log_path), "--locations", str(loc_path), "--apply"])
         if applied.returncode != 0:
@@ -71,13 +73,18 @@ def main() -> int:
         exotic_after = next(row for row in after["locations"] if row["id"] == "exotic_animals_front")
         if brian_after["match"]["interior_name_hash"] != interior:
             return fail("apply did not store the logged interior hash")
-        if exotic_after["match"]["robbery_location_hash"] != "0xa6bc8c2f":
-            return fail("apply did not store the logged robbery hash")
+        if exotic_after["match"]["robbery_location_hash"] is not None:
+            return fail("apply must not store a logged robbery hash as a live key")
+        if exotic_after["candidate_keys"].get("robbery_location_hash") != "0xa6bc8c2f":
+            return fail("apply did not keep the logged robbery hash as an unconfirmed candidate")
         if brian_after["verification"] != "verified" or exotic_after["verification"] != "verified":
             return fail("apply must mark only confirmed rows verified")
-        unchecked = next(row for row in after["locations"] if row["id"] == "kingpin_bowling")
-        if unchecked["verification"] != "unverified":
-            return fail("unchecked rows must stay unverified without --bulk-verify-bounds")
+        unchecked = next(row for row in after["locations"] if row["id"] == "watson_bay_safehouse")
+        watson_before = next(row for row in seed["locations"] if row["id"] == "watson_bay_safehouse")
+        if unchecked.get("verified_for") != watson_before.get("verified_for"):
+            return fail("apply without --bulk-verify-bounds changed a row that was not in the log")
+        if unchecked["match"]["interior_name_hash"] is not None:
+            return fail("apply without a watson sample wrote a live interior key")
         backups = list(tmp_path.glob("locations.json.before-import-survey-log-*"))
         if len(backups) != 1:
             return fail("apply did not write a timestamped backup")
@@ -99,8 +106,8 @@ def main() -> int:
         room_log = tmp_path / "room.log"
         room_loc = tmp_path / "room-locations.json"
         room_log.write_text(
-            f"[CorruptCops] debug robbery=0x0 interior=0xdeadbeef room=0x9999 "
-            f"coords={x},{y},{z} faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey\n",
+            f"[CorruptCops] debug robbery=0x0 interior=0x0 room=0x9999 "
+            f"coords={x},{y},{z} faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey dist=-1.0\n",
             encoding="utf-8",
         )
         room_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
@@ -114,10 +121,13 @@ def main() -> int:
             return fail("room-key-only log promoted a row")
         room_after = json.loads(room_loc.read_text(encoding="utf-8"))
         brian_room = next(row for row in room_after["locations"] if row["id"] == "brians_lockup")
-        if brian_room["candidate_keys"]["confirmed"] is not False:
-            return fail("room key alone set confirmed")
-        if brian_room["verification"] != "unverified":
-            return fail("room key alone marked the row verified")
+        brian_seed = next(row for row in seed["locations"] if row["id"] == "brians_lockup")
+        if brian_room["candidate_keys"]["confirmed"] != brian_seed["candidate_keys"]["confirmed"]:
+            return fail("room key alone changed confirmed")
+        if brian_room["verification"] != brian_seed["verification"]:
+            return fail("room key alone changed verification")
+        if brian_room["match"] != brian_seed["match"]:
+            return fail("room key alone changed live match keys")
 
         bad_log = tmp_path / "bad.log"
         bad_log.write_text(
@@ -256,7 +266,8 @@ def main() -> int:
         overwrite_log = tmp_path / "spot-overwrite.log"
         overwrite_log.write_text(
             pass_log.read_text(encoding="utf-8")
-            + line("brians_lockup", "0xdeadbeef")
+            + "[CorruptCops] debug robbery=0x0 interior=0xdeadbeef room=0x0 "
+            f"coords={x},{y - 20},{z} faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey\n"
             + line("brians_lockup", "0xc3555bdb"),
             encoding="utf-8",
         )
@@ -266,6 +277,25 @@ def main() -> int:
         overwrite_report = json.loads(overwrite.stdout)
         if overwrite_report.get("bulk_verify_bounds", {}).get("allowed"):
             return fail("bulk stayed allowed after a failed spot-check line")
+
+        wrong_candidate = tmp_path / "wrong-candidate.log"
+        wrong_candidate.write_text(
+            line("brians_lockup", "0xa404c49") + line("kingpin_bowling", "0xfc40d6ce"),
+            encoding="utf-8",
+        )
+        wrong_loc = tmp_path / "wrong-locations.json"
+        wrong_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        wrong = run([str(wrong_candidate), "--locations", str(wrong_loc), "--bulk-verify-bounds"])
+        if wrong.returncode != 0:
+            print(wrong.stdout)
+            print(wrong.stderr, file=sys.stderr)
+            return fail("a wrong interior candidate failed the coordinate spot-check")
+        wrong_report = json.loads(wrong.stdout)
+        if not wrong_report.get("bulk_verify_bounds", {}).get("allowed"):
+            return fail("candidate disproven blocked bulk bounds verify")
+        brian_wrong = next(item for item in wrong_report["proposals"] if item.get("id") == "brians_lockup")
+        if not brian_wrong.get("spot_check_passed") or not brian_wrong.get("candidate_disproven"):
+            return fail("wrong interior candidate was not marked disproven while coords passed")
 
         mixed_log = tmp_path / "mixed.log"
         mixed_loc = tmp_path / "mixed-locations.json"
@@ -284,8 +314,12 @@ def main() -> int:
             print(mixed.stdout)
             print(mixed.stderr, file=sys.stderr)
             return fail("mixed-hash apply crashed")
-        if mixed_loc.read_text(encoding="utf-8") != mixed_before:
-            return fail("a matching robbery hash promoted a row whose interior hash mismatched")
+        mixed_after = json.loads(mixed_loc.read_text(encoding="utf-8"))
+        exotic_mixed = next(row for row in mixed_after["locations"] if row["id"] == "exotic_animals_front")
+        if exotic_mixed["match"]["robbery_location_hash"] is not None:
+            return fail("a logged robbery hash was stored as a live key")
+        if mixed_before == mixed_loc.read_text(encoding="utf-8"):
+            return fail("a passing coord sample with a logged interior wrote nothing")
 
         ped_log = tmp_path / "survey-ped.log"
         ped_log.write_text(
