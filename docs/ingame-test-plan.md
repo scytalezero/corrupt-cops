@@ -71,7 +71,8 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
 26. I punch a civilian on the street without killing them → no stars. I punch until they die → stars at the death.
 27. I punch a civilian into traffic and they die → stars. A vanished body before the encounter ends → vanilla.
 28. I knock a civilian down and steal their car, or mug them, including after the punches stop while suppression is still held → vanilla for the theft.
-29. I punch a cop or an off-duty cop → vanilla. I punch a shop guard the engine does not mark as law → no stars. Unknown role → vanilla.
+29. I punch a cop or an off-duty cop → vanilla. I punch a shop guard the engine does not mark as law → no stars. **Bryan's decision (Jan 1, 2027):** a non-lethal fist fight with an unknown-role NPC whose cop native reads false → no stars. If the cop native cannot be read → vanilla.
+   Cop-native survey: turn Survey mode on, stand near the ped, press Log this spot. Read the `survey-ped` line `copnative=` value (`1` true, `0` false, `-1` unreadable). Confirm `copnative=1` on an on-duty cop. Record `copnative` on an off-duty cop and on a shop security guard. If an off-duty cop or a guard reads `0`, that ped would be eligible for the brawl rule; take that finding back to Bryan before treating those fights as settled.
 30. I hit a civilian with a bat or knife → vanilla.
 31. Out of combat means out of combat with every tracked victim: I keep fighting a second victim → tracking continues.
 

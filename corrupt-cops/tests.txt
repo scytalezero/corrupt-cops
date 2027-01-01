@@ -13,7 +13,7 @@ row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 expect "locations.json missing"
@@ -23,7 +23,7 @@ locations bad
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1
-punch
+shoot
 wait 1
 check wanted 1
 expect "staying vanilla"
@@ -33,7 +33,7 @@ locations null-match
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -42,7 +42,7 @@ locations malformed-flag
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1
-punch
+shoot
 wait 1
 check wanted 1
 expect "counted as false"
@@ -52,7 +52,7 @@ locations no-reason
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA2
-punch
+shoot
 wait 1
 check wanted 1
 expect "row rejected"
@@ -125,13 +125,22 @@ crime-unknown
 wait 1
 check wanted 1
 
+test: robbing a legit shop stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+place 0xAAA3 0xBBB2 0xCCC3
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
 test: failed incident coordinates stay vanilla
 locations hideout
 row "Corrupt Cops enabled" on
 incident fail
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -218,10 +227,12 @@ locations hideout
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger unknown
-punch
+shoot
 wait 1
 check wanted 1
 expect "NPC role unknown"
+expect-not "reason=holder"
+expect-not "target is criminal-owned"
 
 test: a street brawl death is vanilla
 locations hideout
@@ -266,13 +277,13 @@ punch
 wait 1
 check wanted 0
 
-test: unknown NPC role makes the brawl vanilla
+test: an unknown non-cop fist fight is a brawl
 locations hideout
 row "Corrupt Cops enabled" on
 stranger unknown
 punch
 wait 1
-check wanted 1
+check wanted 0
 
 test: a vanished brawl victim makes the brawl vanilla
 locations hideout
@@ -306,7 +317,7 @@ row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 expect "candidate_keys ignored by the matcher"
@@ -317,7 +328,7 @@ row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 expect "unconfirmed candidate_keys"
@@ -327,7 +338,7 @@ locations bounds-only
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -336,7 +347,7 @@ locations bounds-only
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -346,7 +357,7 @@ row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 expect "unverified; match hashes and bounds ignored"
@@ -585,7 +596,7 @@ locations empty-faction
 row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -787,10 +798,20 @@ locations hideout
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger unknown
-punch
+shoot
 wait 1
 check wanted 1
 expect "NPC role unknown"
+expect-not "reason=holder"
+expect-not "target is criminal-owned"
+
+test: an unknown non-cop fist fight gives no stars
+locations hideout
+row "Corrupt Cops enabled" on
+stranger unknown
+punch
+wait 1
+check wanted 0
 
 test: a civilian hash with a cop relationship group stays vanilla
 locations hideout
@@ -798,7 +819,17 @@ row "Corrupt Cops enabled" on
 stranger civcoprel
 punch
 wait 1
+check wanted 0
+
+test: an unreadable cop native makes the brawl vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unreadcop
+punch
+wait 1
 check wanted 1
+expect "cop native unreadable"
 
 test: survey logs nearby ped relationship and cop native
 locations survey

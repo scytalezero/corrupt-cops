@@ -44,6 +44,8 @@ struct Crime {
     uint64_t vehicleId = 0;
     float x = 0, y = 0, z = 0;
     int pedId = 0;
+    bool copNativeOk = false;
+    bool copNative = false;
 };
 
 struct World {

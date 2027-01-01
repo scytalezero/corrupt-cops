@@ -16,18 +16,18 @@
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 83 of 83 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 86 of 86 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
 ## Decided without asking
 
 - Folder `corrupt-cops/`, output `CorruptCops.asi`, Kerosene id `corruptcops.main`.
-- Until law-faction hashes are surveyed, an NPC whose role cannot be read is vanilla.
+- Until law-faction hashes are surveyed, an NPC whose role cannot be read is vanilla, except Bryan's Jan 1, 2027 brawl rule: a non-lethal fist fight is eligible unless the cop native reads true or cannot be read.
 - Scripted random events are detected by cutscene and by a surveyed script hash; the fake game uses `0xC0FFEE00`.
 - Debug logging follows the Debug overlay toggle and writes through `logLine` to `ViceHook.log`.
 - Survey mode is a separate toggle, off by default, and works with the master switch off. It logs player coords, interior name hash, room key, nearest robbery hash and distance. Automatic lines fire about every 3 s only when the reading changed. Log this spot and the U hotkey write at once. Survey never changes police, wanted level, stars or wanted blocks.
-- This build has no GET_PED_TYPE and no documented ped-type enum. Brawl victims stay unknown/vanilla unless a surveyed relationship or faction hash matches. Unnamed native `0xCC532654BF7AE433` (hash-database name `_IS_PED_A_COP`) marks law when true; false does not mean civilian. Survey logs nearby peds' raw cop-native answer, relationship group, model and faction.
+- This build has no GET_PED_TYPE and no documented ped-type enum. Unnamed native `0xCC532654BF7AE433` (hash-database name `_IS_PED_A_COP`) marks law when true. Bryan decided on Jan 1, 2027: for non-lethal fist fights only, any victim is eligible unless that native reads true or cannot be read. Unknown role or relationship, including `0x2836dad`, is eligible for that brawl rule only. Survey logs nearby peds' raw cop-native answer, relationship group, model and faction.
 - Survey teleport cycles Brian's Lockup, Kingpin Bowling, then the optional other spot-check centres. Ground probe: high hit, hit from stored z+2, hit from stored z-8; prefer the lowest hit within 8 m of the stored z so a roof loses to street level. After arrival, wait until the player has stood still about 3 s, then one survey line. Refuse in a vehicle (leave it first) and during a mission or cutscene. Only the player position changes.
 - With the master switch off, the nearby ped and vehicle crime scan is skipped. That scan was the obvious per-frame cost while idle.
 - Criminal-row bounds centres come from LeonidaPedia game-file points of build 1.0.2.1. Provisional radii are core 25 m and grounds 35 m, except M7 Compound grounds 75 m and Weed Grow grounds 65 m so the GTAVIMap disagreement plus 35 m is covered.

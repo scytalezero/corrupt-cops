@@ -472,6 +472,7 @@ void fillWorld() {
     w["_0xCC532654BF7AE433"] = [] {
         Thing* t = find(argEntity(0));
         if (!t) { give<int>(0); return; }
+        if (t->copNative == -2) { give<int>(0); return; }
         if (t->copNative >= 0) { give<int>(t->copNative); return; }
         give<int>(t->faction == 0xC0FFEE02 || t->faction == 0xC0FFEE04 ? 1 : 0);
     };
@@ -1199,6 +1200,7 @@ int command(const char* line) {
         if (a == "unknown") t.faction = 0;
         if (a == "swat" || a == "army") t.copNative = 1;
         if (a == "civcoprel") t.faction = 0xC1710001, t.relationship = 0xC0FFEE02;
+        if (a == "unreadcop") t.model = 0, t.copNative = -2;
         note("world: a stranger appears" + (a.empty() ? "" : " and " + a));
         tick();
     } else if (c == "role") {

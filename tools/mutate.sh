@@ -93,9 +93,19 @@ PY
 run_tests || true
 report b "do not recapture stars_before per encounter"
 
-# c: unknown role becomes Holder
+# c: unknown role becomes Holder. After classifyPed, the first
+# "return Role::Unknown" is classifyRole; that Holder never reaches the
+# crime, so the mutation must hit classifyPed's own unknown return.
 restore
-replace "$PLUGIN" '    return Role::Unknown;' '    return Role::Holder;'
+replace "$PLUGIN" \
+  '            return Role::Civilian;
+    }
+    return Role::Unknown;
+}' \
+  '            return Role::Civilian;
+    }
+    return Role::Holder;
+}'
 run_tests || true
 report c "unknown role returns Role::Holder"
 
@@ -148,8 +158,8 @@ report h "ignore theft during a brawl"
 # i: civilian death does not force vanilla
 restore
 replace "$POLICY" \
-  'if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc)) {' \
-  'if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc)) {'
+  'if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
+  'if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
 replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
 run_tests || true
 report i "disable civilian death and tracked death"
@@ -180,27 +190,72 @@ replace "$LOCATIONS" \
 run_tests || true
 report l "bypass verification gate"
 
-# m: unknown role treated as civilian
+# m: cop native unreadable treated as eligible for a brawl
 restore
-replace "$PLUGIN" \
-  '    return Role::Unknown;
-}
-
-static Role classifyPed(Ped ped) {' \
-  '    return Role::Civilian;
-}
-
-static Role classifyPed(Ped ped) {'
+replace "$POLICY" \
+  '                                    c.copNativeOk && !c.copNative && !c.dead;' \
+  '                                    !c.copNative && !c.dead;'
+replace "$POLICY" \
+  '                             c.copNativeOk && !c.copNative;' \
+  '                             !c.copNative;'
 run_tests || true
-report m "unknown role treated as civilian"
+report m "cop native unreadable treated as eligible"
 
-# n: cop native treated as civilian
+# n: cop native true treated as eligible
 restore
 replace "$PLUGIN" \
   '    if (pedCopNative(ped)) return Role::Cop;' \
   '    if (pedCopNative(ped)) return Role::Civilian;'
+replace "$POLICY" \
+  '        if (c.copNative || ((c.role == Role::Cop || c.role == Role::GuardLaw) && !brawlCopClear)) {' \
+  '        if (c.role == Role::GuardLaw && !brawlCopClear) {'
+replace "$POLICY" \
+  '                             c.copNativeOk && !c.copNative;' \
+  '                             c.copNativeOk;'
 run_tests || true
-report n "cop ped type treated as civilian"
+report n "cop native true treated as eligible"
+
+# o: brawl death made immune
+restore
+replace "$POLICY" \
+  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
+  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
+replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+run_tests || true
+report o "brawl death made immune"
+
+# p: weapon fight made immune
+restore
+replace "$POLICY" \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&' \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped &&'
+run_tests || true
+report p "weapon fight made immune"
+
+# q: vehicle hit made immune
+restore
+replace "$POLICY" \
+  '        if (c.attack == Attack::MeleeWeapon || c.attack == Attack::Gun || c.attack == Attack::Vehicle)' \
+  '        if (false && (c.attack == Attack::MeleeWeapon || c.attack == Attack::Gun || c.attack == Attack::Vehicle))'
+replace "$POLICY" \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&' \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && (c.attack == Attack::Unarmed || c.attack == Attack::Vehicle) &&'
+run_tests || true
+report q "vehicle hit made immune"
+
+# r: theft during brawl made immune
+restore
+replace "$POLICY" '    if (theft && brawlHeld) {' '    if (false && theft && brawlHeld) {'
+run_tests || true
+report r "theft during brawl made immune"
+
+# s: legit-shop robbery made immune
+restore
+replace "$POLICY" \
+  '        if (siteOk && inside && (place || holder || vehicle)) {' \
+  '        if (c.kind == TargetKind::Place || (siteOk && inside && (place || holder || vehicle))) {'
+run_tests || true
+report s "legit-shop robbery made immune"
 
 restore
 echo "killed $killed  survived $survived"

@@ -121,6 +121,7 @@ static void resetSurveyTeleport() {
 
 static void logSurveyPeds();
 static bool pedCopNative(Ped ped);
+static bool tryReadCopNative(Ped ped, bool& isCop);
 
 static void tickSurvey(const Settings& settings, uint32_t nowMs) {
     const bool force = g_reqSurveyLog.exchange(false);
@@ -166,7 +167,9 @@ static void logSurveyPeds() {
         const uint64_t rel = PED::GET_PED_RELATIONSHIP_GROUP_HASH(ped);
         const uint64_t model = ENTITY::GET_ENTITY_MODEL(ped);
         const uint64_t faction = static_cast<uint64_t>(static_cast<uint32_t>(ENTITY::VI_GET_ENTITY_FACTION(ped)));
-        const int copNative = pedCopNative(ped) ? 1 : 0;
+        bool isCop = false;
+        const bool copOk = tryReadCopNative(ped, isCop);
+        const int copNative = !copOk ? -1 : (isCop ? 1 : 0);
         char buf[320];
         snprintf(buf, sizeof buf,
                  "[CorruptCops] survey-ped i=%d pedtype=none copnative=%d rel=0x%llx model=0x%llx faction=0x%llx",
@@ -367,8 +370,23 @@ static bool listedHash(const std::vector<uint64_t>& list, uint64_t hash) {
 // 0xCC532654BF7AE433 is unnamed here; the hash database calls it _IS_PED_A_COP
 // (openrage exe-ghidra-consensus). A true answer is treated as law. A false
 // answer is not treated as civilian.
+static bool tryReadCopNative(Ped ped, bool& isCop) {
+    isCop = false;
+    if (!ped.valid() || !ENTITY::DOES_ENTITY_EXIST(ped)) return false;
+    // A ped with no model cannot be queried. Treat that as unreadable.
+    if (!ENTITY::GET_ENTITY_MODEL(ped)) return false;
+    isCop = _UNNAMED::_0xCC532654BF7AE433(ped) == TRUE;
+    return true;
+}
+
 static bool pedCopNative(Ped ped) {
-    return _UNNAMED::_0xCC532654BF7AE433(ped) == TRUE;
+    bool isCop = false;
+    return tryReadCopNative(ped, isCop) && isCop;
+}
+
+static void fillCopNative(Crime& c, Ped ped) {
+    c.copNativeOk = tryReadCopNative(ped, c.copNative);
+    if (!c.copNativeOk) c.unreadable = true;
 }
 
 static Role classifyRole(uint64_t faction) {
@@ -485,6 +503,7 @@ static World readWorld() {
                 for (const Location& loc : g_db.rows)
                     if (listedHolder(loc, keep.faction)) keep.role = Role::Holder;
                 keep.dead = PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || ENTITY::IS_ENTITY_DEAD(ped);
+                fillCopNative(keep, ped);
                 w.crimes.push_back(keep);
             }
             continue;
@@ -503,6 +522,7 @@ static World readWorld() {
         c.dead = PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || PED::IS_PED_FATALLY_INJURED(ped) || ENTITY::IS_ENTITY_DEAD(ped);
         c.inCombat = PED::IS_PED_IN_COMBAT(ped, me) || PED::IS_PED_IN_COMBAT(me, ped);
         c.unreadable = false;
+        fillCopNative(c, ped);
         w.crimes.push_back(c);
         ENTITY::CLEAR_ENTITY_LAST_DAMAGE_ENTITY(ped);
         bool seen = false;
@@ -534,6 +554,7 @@ static World readWorld() {
             dead.faction = pedFaction(ped);
             dead.role = classifyPed(ped);
             fillPlace(dead, ped);
+            fillCopNative(dead, ped);
             w.crimes.push_back(dead);
             continue;
         }
