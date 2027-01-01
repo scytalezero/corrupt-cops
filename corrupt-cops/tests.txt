@@ -149,9 +149,9 @@ locations hideout
 row "Corrupt Cops enabled" on
 wait 1
 wanted 2
-bump
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
+bump
 punch
 wait 1
 check wanted 3
@@ -160,12 +160,22 @@ test: stars_before guard does not clear held stars on a rise
 locations hideout
 row "Corrupt Cops enabled" on
 wanted 2
-bump
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
+bump
 punch
 wait 1
 check wanted 3
+
+test: a star rise with no held stars is cleared during an immune fight
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+bump
+punch
+wait 1
+check wanted 0
 
 test: Q3 wounding a civilian at a hideout stays immune
 locations hideout
@@ -199,6 +209,51 @@ locations hideout
 row "Corrupt Cops enabled" on
 stranger civilian
 punch
+wait 1
+check wanted 0
+
+test: an unknown role stays unknown in the debug log
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unknown
+punch
+wait 1
+check wanted 1
+expect "NPC role unknown"
+
+test: a street brawl death is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch kill
+wait 1
+check wanted 1
+
+test: a delayed street brawl death is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+finish
+wait 1
+check wanted 1
+
+test: an uninvolved bystander and cop are not tracked
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+stranger cop
+stranger civilian
+punch
+wait 1
+check wanted 0
+vanish-role cop
+wait 1
+check wanted 0
+vanish-last
 wait 1
 check wanted 0
 
@@ -236,6 +291,18 @@ stranger civilian
 punch
 wait 1
 check wanted 0
+theft
+wait 1
+check wanted 1
+
+test: theft during a brawl at a matched hideout is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+place 0xAAA1 0xBBB1 0xCCC1
 theft
 wait 1
 check wanted 1
@@ -452,6 +519,15 @@ row "Corrupt Cops enabled" on
 stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
 punch
+wait 1
+check wanted 1
+
+test: another location holder is vanilla at a different faction list
+locations split-faction
+row "Corrupt Cops enabled" on
+stranger holder2
+place 0xAAA1 0xBBB1 0xCCC1
+shoot
 wait 1
 check wanted 1
 

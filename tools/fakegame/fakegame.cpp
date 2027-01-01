@@ -138,7 +138,7 @@ struct Thing {
     float stopAt = 2, speed = 1;
     Vector3 place;
     uint32_t weapon = 0;
-    int faction = 0;  // 0 unknown, 1 civilian, 2 law, 3 guard, 0x1111 holder
+    uint64_t faction = 0;  // 0 unknown; test roles use the hashes in roles.json
     std::set<int> hurtBy;
     int reply = 0;  // 1 he was greeted, -1 antagonized, until replyEnds
     ULONGLONG replyEnds = 0;
@@ -1130,6 +1130,7 @@ int command(const char* line) {
         if (a == "attacks") t.task = COMBAT, t.target = 1;
         if (a == "attacks-him" && his) t.task = COMBAT, t.target = his->id;
         if (a == "holder") t.faction = 0x1111;
+        if (a == "holder2") t.faction = 0x2222;
         if (a == "civilian") t.faction = 0xC1710001;
         if (a == "cop") t.faction = 0xC0FFEE02;
         if (a == "guard") t.faction = 0xC0FFEE03;
@@ -1141,6 +1142,7 @@ int command(const char* line) {
         Thing* t = nearestWorldPed();
         if (!t) return failed("there is no stranger");
         if (a == "holder") t->faction = 0x1111;
+        else if (a == "holder2") t->faction = 0x2222;
         else if (a == "civilian") t->faction = 0xC1710001;
         else if (a == "cop") t->faction = 0xC0FFEE02;
         else if (a == "guard") t->faction = 0xC0FFEE03;
@@ -1198,6 +1200,19 @@ int command(const char* line) {
                            "\"vehicles\":[\"0xCAFE\"],\"match\":{\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\"}}]}"))
                 return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "split-faction") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\"}},"
+                           "{\"id\":\"other_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"other hideout\",\"illegal_operation\":false,\"faction\":[\"0x2222\"],"
+                           "\"bounds\":{\"core\":{\"x\":400,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":400,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA9\",\"interior_name_hash\":\"0xBBB9\",\"room_key\":\"0xCCC9\"}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else if (a == "null-match") {
             if (!writeData("locations.json",
                            "{\"schema_version\":1,\"locations\":[{\"id\":\"seed\",\"class\":\"criminal\",\"category\":\"hideout\","
@@ -1219,6 +1234,18 @@ int command(const char* line) {
         note("world: the player " + c + "s " + who(*t));
         tick();
         raiseWanted();
+        tick();
+    } else if (c == "vanish-role" || c == "vanish-last") {
+        Thing* t = nullptr;
+        if (c == "vanish-last") {
+            for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED) t = &it;
+        } else {
+            uint64_t want = a == "cop" ? 0xC0FFEE02 : a == "civilian" ? 0xC1710001 : a == "holder" ? 0x1111 : 0;
+            for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED && it.faction == want) t = &it;
+        }
+        if (!t) return failed("there is no matching stranger");
+        t->exists = false;
+        note("world: a stranger vanishes");
         tick();
     } else if (c == "vanish") {
         Thing* t = nearestWorldPed();

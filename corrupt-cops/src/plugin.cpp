@@ -22,7 +22,7 @@
 #define MOD_VERSION "0.2.0"
 
 static HMODULE g_module;
-static const KeroseneApiV1* volatile g_kerosene;
+static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
 // Threading: Kerosene callbacks and the HUD draw run on the UI fiber. scriptMain runs on the
 // script fiber. Only the script fiber calls natives, loads g_db, or mutates g_policy.
 // UI callbacks copy settings under g_lock and set atomic request flags. The script tick
@@ -55,7 +55,7 @@ static KeroHud g_hud;
 
 static void logBoth(const char* text) {
     logLine(text);
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     if (k && KEROSENE_API_HAS(k, log) && k->log) k->log(k->context, 0, text);
 }
 
@@ -93,7 +93,7 @@ static std::string moduleDir() {
 static void loadLocations() {
     g_loadedLocations = true;
     std::vector<std::string> paths;
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     if (k && KEROSENE_API_HAS(k, get_data_dir) && k->get_data_dir) {
         char dir[MAX_PATH] = "";
         if (k->get_data_dir(k->context, dir, sizeof dir) == 0 && dir[0]) {
@@ -311,6 +311,7 @@ static World readWorld() {
             dead.kind = TargetKind::Ped;
             dead.pedId = static_cast<int>(ped.a & 0x7fffffff);
             dead.dead = true;
+            dead.attack = attack;
             dead.faction = pedFaction(ped);
             dead.role = classifyRole(dead.faction);
             fillPlace(dead, ped);
@@ -388,7 +389,7 @@ static bool applyDecision(const Decision& d, const World& w) {
             g_weBlocked = true;  // only when we set the block
         }
         const int now = PLAYER::GET_PLAYER_WANTED_LEVEL(me);
-        if (now > w.stars && d.mayClearStars && g_policy.starsBefore() == 0) {
+        if (now > w.stars && g_policy.starsBefore() == 0) {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(me);
         }
         // Never raise stars. Never clear when stars_before > 0.
@@ -410,7 +411,7 @@ static void showFeedback(const Decision& d) {
     }
     if (feedback == 0) return;
     const char* line = "No units dispatched. This address isn't on the payroll.";
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     if (feedback == 2) {
         if (hudTextCard("Precinct (Do Not Save)", "Heard shots at the old stash house. Anyway, lunch.", 0, 6.f, 0)) return;
     }
@@ -422,7 +423,7 @@ static void showFeedback(const Decision& d) {
 }
 
 static void KEROSENE_CALL drawDebug(void*, const KeroHudFrameV1* frame) {
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     if (!k || !frame) return;
     char line[160];
     char immunity[128];
@@ -448,7 +449,7 @@ static void tickMod() {
     }
     if (g_reqNotice.exchange(false)) {
         const char* line = "Corrupt Cops: the cops only protect who pays them. Criminal turf doesn't pay.";
-        const KeroseneApiV1* k = g_kerosene;
+        const KeroseneApiV1* k = g_kerosene.load();
         if (k && k->notify) k->notify(k->context, line);
         else showNotification(line);
     }
@@ -492,7 +493,7 @@ static void tickMod() {
     const bool tracking = g_policy.trackingAny();
     if (wasTracking && !tracking) g_trackedN = 0;
     wasTracking = tracking;
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     if (k && g_hud && KEROSENE_API_HAS(k, hud_set_visible)) k->hud_set_visible(k->context, g_hud, settings.debug ? 1 : 0);
 }
 
@@ -521,7 +522,7 @@ static void KEROSENE_CALL onStrict(void*, int32_t v) { std::lock_guard<std::mute
 static void KEROSENE_CALL onFeedback(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.feedback = v; }
 static void KEROSENE_CALL onDebug(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.debug = v != 0; }
 static void KEROSENE_CALL onReset(void*) {
-    const KeroseneApiV1* k = g_kerosene;
+    const KeroseneApiV1* k = g_kerosene.load();
     {
         std::lock_guard<std::mutex> lock(g_lock);
         g_settings = Settings{};
@@ -624,7 +625,7 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* o
 
 KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* api) {
     if (api->abi_major != KEROSENE_ADDON_ABI_MAJOR || !KEROSENE_API_HAS(api, add_info)) return KEROSENE_UNSUPPORTED_ABI;
-    g_kerosene = api;
+    g_kerosene.store(api);
     buildMenu(api);
     logBoth("[CorruptCops] page made in the Kerosene menu");
     return KEROSENE_OK;
@@ -632,12 +633,17 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a
 
 KEROSENE_EXPORT void KEROSENE_CALL kerosene_addon_shutdown(void) {
     g_reqRestore.store(true);
-    g_kerosene = nullptr;
+    g_kerosene.store(nullptr);
 }
 }
 
 static void onSelectViceHook(int, int item, int, void*) {
-    if (item == 0) onEnabled(nullptr, g_settings.enabled ? 0 : 1);
+    bool enabled = false;
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        enabled = g_settings.enabled;
+    }
+    if (item == 0) onEnabled(nullptr, enabled ? 0 : 1);
 }
 
 static void scriptMain() {

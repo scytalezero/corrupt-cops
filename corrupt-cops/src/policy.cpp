@@ -279,7 +279,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&
                              (c.role == Role::Civilian || c.role == Role::GuardNpc ||
                               (loc && listedHolder(*loc, c.faction)));
-        if (brawlOn && !c.dead && !brawlVanilla_) {
+        // Death is vanilla only through the civilian-death and tracked-death checks above.
+        if (brawlOn && !brawlVanilla_) {
             track(c, true, false);
             sawBrawl = true;
             lastWhy = "non-lethal brawl";

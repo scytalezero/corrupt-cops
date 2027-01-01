@@ -69,7 +69,7 @@ check in-car
 | `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |
 | `worldcar HASH`, `smash` | A world car appears, or the player damages it |
 | `crime-unknown`, `bump`, `timer N`, `alarm on` | An unidentified crime, a star rise between reads, a timer base, or a robbery alarm |
-| `vanish`, `theft` | The stranger disappears, or a theft starts |
+| `vanish`, `vanish-role cop`, `vanish-last`, `theft` | The nearest stranger disappears, a stranger of that role disappears, the last stranger disappears, or a theft starts |
 | `random-event on`, `incident fail` | A scripted random event, or wanted-incident coords that fail |
 | `block on`, `block off` | Sets or clears a wanted-level block from outside the mod |
 | `check blocked 1`, `check unblocks 1` | Whether a wanted block is on, and how many times a script released one |
