@@ -214,10 +214,8 @@ HASH_RE = re.compile(r"^0x[0-9a-fA-F]+$")
 def norm_hash_text(value: object) -> str:
     return f"0x{int(str(value), 16):x}"
 CRIMINAL_IDS = {loc_id for loc_id, klass in EXPECTED_CLASS.items() if klass == "criminal"}
-WIDE_GROUNDS = {
-    "m7_compound": 75.0,
-    "weed_grow": 65.0,
-}
+COMPOUND_GROUNDS_MAX = 200.0
+FRONT_GROUNDS_MAX = 35.0
 FRONT_ROBBERY_CANDIDATES = {
     "exotic_animals_front": "0xa6bc8c2f",
     "cigar_import_front": "0x74b5f13b",
@@ -246,8 +244,8 @@ def validate_sphere(loc_id: str, name: str, sphere: object) -> tuple[float, floa
         if key not in sphere or not is_number(sphere[key]):
             fail(f"{loc_id}: bounds.{name}.{key} must be a number")
     radius = float(sphere["radius"])
-    if radius <= 0 or radius > 150:
-        fail(f"{loc_id}: bounds.{name}.radius must be between 0 and 150 m")
+    if radius <= 0 or radius > 200:
+        fail(f"{loc_id}: bounds.{name}.radius must be between 0 and 200 m")
     return float(sphere["x"]), float(sphere["y"]), float(sphere["z"]), radius
 
 
@@ -278,11 +276,27 @@ def validate_bounds_and_candidates(row: dict) -> None:
         fail(f"{loc_id}: grounds radius must be at least the core radius")
     if core[:3] != grounds[:3]:
         fail(f"{loc_id}: core and grounds must share the same centre")
-    want_grounds = WIDE_GROUNDS.get(loc_id, 35.0)
     if core[3] != 25.0:
         fail(f"{loc_id}: provisional core radius must be 25 m")
-    if grounds[3] != want_grounds:
-        fail(f"{loc_id}: provisional grounds radius must be {want_grounds} m")
+    radius_source = row.get("radius_source")
+    if not isinstance(radius_source, dict) or not isinstance(radius_source.get("grounds"), str) or not radius_source["grounds"].strip():
+        fail(f"{loc_id}: criminal rows need radius_source.grounds")
+    if radius_source.get("grounds_m") != grounds[3]:
+        fail(f"{loc_id}: radius_source.grounds_m must match bounds.grounds.radius")
+    compound = row["activity_type"] in {"gang_hideout_raid", "drug_or_stash"}
+    if compound:
+        if grounds[3] < 25.0 or grounds[3] > 200.0:
+            fail(f"{loc_id}: compound grounds radius must be between 25 and 200 m")
+        kind = radius_source["grounds"]
+        if not (kind.startswith("lp_trigger_volume:") or kind == "default_compound_100m" or kind.startswith("lp_trigger_volume:") or "+alt_cover" in kind):
+            fail(f"{loc_id}: compound radius_source must be a trigger volume or default_compound_100m")
+        if kind == "default_compound_100m" and grounds[3] != 100.0:
+            fail(f"{loc_id}: default compound grounds must be 100 m")
+    else:
+        if grounds[3] != 35.0:
+            fail(f"{loc_id}: front and shop-adjacent grounds must stay 35 m")
+        if radius_source["grounds"] not in {"front_tight", "shop_or_fence_tight"}:
+            fail(f"{loc_id}: tight rows need radius_source front_tight or shop_or_fence_tight")
 
     source = row.get("coord_source")
     if not isinstance(source, dict):
@@ -299,15 +313,18 @@ def validate_bounds_and_candidates(row: dict) -> None:
     disagree = source.get("disagreement_m")
     if disagree is not None and not is_number(disagree):
         fail(f"{loc_id}: coord_source.disagreement_m must be a number or null")
-    if loc_id in WIDE_GROUNDS:
-        if not is_number(disagree) or float(disagree) + 35.0 > grounds[3] + 0.01:
-            fail(f"{loc_id}: grounds radius must cover the source disagreement plus 35 m")
+    if loc_id in {"m7_compound", "weed_grow"}:
         alts = source.get("alt_centres")
         if not isinstance(alts, list) or not alts:
             fail(f"{loc_id}: disagreement rows need coord_source.alt_centres for the other source")
         for alt in alts:
             if not isinstance(alt, dict) or not all(is_number(alt.get(k)) for k in ("x", "y", "z")):
                 fail(f"{loc_id}: each alt centre needs numeric x, y, z")
+            dx = float(alt["x"]) - grounds[0]
+            dy = float(alt["y"]) - grounds[1]
+            dz = float(alt["z"]) - grounds[2]
+            if (dx * dx + dy * dy + dz * dz) ** 0.5 > grounds[3] + 0.01:
+                fail(f"{loc_id}: grounds radius must cover the other source point")
     for url in urls:
         if url not in row["sources"]:
             fail(f"{loc_id}: sources must include coord_source url {url}")
@@ -406,8 +423,40 @@ def main(argv: list[str]) -> int:
             fail(f"{loc_id}: illegal_operation true needs a non-empty reason")
         if not isinstance(row["illegal_operation"], bool):
             fail(f"{loc_id}: illegal_operation must be a boolean")
-        if row["faction"] != []:
-            fail(f"{loc_id}: seed faction must be empty until a survey")
+        faction = row["faction"]
+        if not isinstance(faction, list):
+            fail(f"{loc_id}: faction must be an array")
+        source = row.get("faction_source")
+        if faction:
+            if row["class"] != "criminal":
+                fail(f"{loc_id}: only criminal rows may list a faction")
+            if not isinstance(source, dict):
+                fail(f"{loc_id}: every faction value needs faction_source")
+            status = source.get("status")
+            if status not in {"confirmed", "source-only"}:
+                fail(f"{loc_id}: faction_source.status must be confirmed or source-only")
+            if not isinstance(source.get("from"), str) or not source["from"].strip():
+                fail(f"{loc_id}: faction_source.from must name the source")
+            for item in faction:
+                if not isinstance(item, str) or not HASH_RE.match(item):
+                    fail(f"{loc_id}: faction values must be 0x hex strings")
+            kolt_rows = {
+                "brooks_boatworks",
+                "stash_house",
+                "june_warehouse",
+                "kingpin_bowling",
+                "la_cascara_motel",
+            }
+            if status == "confirmed":
+                if loc_id not in kolt_rows:
+                    fail(f"{loc_id}: only Kolt & Associates rows may mark faction confirmed")
+                if [norm_hash_text(item) for item in faction] != ["0x15ec0179"]:
+                    fail(f"{loc_id}: confirmed faction must be 0x15ec0179")
+            elif loc_id in kolt_rows:
+                fail(f"{loc_id}: Kolt & Associates faction 0x15ec0179 must be confirmed from s3.log")
+        elif source is not None:
+            if not isinstance(source, dict) or source.get("status") != "none":
+                fail(f"{loc_id}: empty faction may only carry faction_source.status none")
         if row["vehicles"] != []:
             fail(f"{loc_id}: seed vehicles must be empty until a survey")
         match = row["match"]

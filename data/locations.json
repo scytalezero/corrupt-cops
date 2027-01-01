@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Session 2 (1 Jan 2027) coordinate spot-check passed for Brian's Lockup and Kingpin Bowling. Those two rows carry live interior and room hashes from the log. Their logged robbery hashes stay unconfirmed candidates. Joaat interior candidates for those two rows are disproven. The other criminal rows are verified for bounds only; their joaat interior candidates stay suspect. Bounds alone never grant immunity. The matcher ignores candidate_keys.",
+  "note": "Session 2 (1 Jan 2027) coordinate spot-check passed for Brian's Lockup and Kingpin Bowling. Those two rows carry live interior and room hashes from the log. Their logged robbery hashes stay unconfirmed candidates. Joaat interior candidates for those two rows are disproven. The other criminal rows are verified for bounds only; their joaat interior candidates stay suspect. Bryan decided on 1 Jan 2027 that a listed gang holder inside a verified trusted area counts. Position alone still never grants immunity. Faction hashes come from LeonidaPedia map_businesses.csv; Kolt & Associates 0x15ec0179 is confirmed by s3.log, other factions are source-only. Rows with no source faction stay empty and cannot use gang+area. Compound grounds (gang_hideout_raid and drug_or_stash) are sized from plausible LeonidaPedia trigger volumes, otherwise 100 m, cap 200 m. Fronts and shop-adjacent rows stay tight. The matcher ignores candidate_keys.",
   "locations": [
     {
       "id": "convenience_stores",
@@ -360,7 +360,17 @@
         "robbery_unconfirmed": true,
         "interior_joaat_status": "disproven"
       },
-      "verified_for": "interior_and_room"
+      "verified_for": "interior_and_room",
+      "faction_source": {
+        "status": "none",
+        "from": null,
+        "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "donnies_trailer",
@@ -449,7 +459,17 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "none",
+        "from": null,
+        "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "dunk_fence",
@@ -530,7 +550,17 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "none",
+        "from": null,
+        "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "tyrones_apartment",
@@ -603,7 +633,17 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "none",
+        "from": null,
+        "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "moses_watkins_auto_parts",
@@ -676,7 +716,17 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "none",
+        "from": null,
+        "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "tropik_haze",
@@ -918,7 +968,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x9386ea4c"
+      ],
       "bounds": {
         "core": {
           "x": -2491.49,
@@ -930,7 +982,7 @@
           "x": -2491.49,
           "y": -3372.64,
           "z": 9.0,
-          "radius": 75.0
+          "radius": 62.0
         }
       },
       "vehicles": [],
@@ -962,8 +1014,8 @@
         "disagreement_m": 36.5,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 75.0,
-        "radius_reason": "sources disagree by 36.5 m; grounds radius is disagreement + 35 m, rounded up",
+        "grounds_radius_m": 62.0,
+        "radius_reason": "lp_trigger_volume:compoundm7junkyard",
         "alt_centres": [
           {
             "from": "gtavimap",
@@ -1002,7 +1054,70 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundm7junkyard",
+        "enterprise_name": "Nova Auto Junkyard",
+        "csv_faction": "0x9386EA4C",
+        "hash_name": "MurabuntaGrandeM7",
+        "research_gang_owner_name": "compoundm7junkyard",
+        "research_gang_owner_hash": "8e304ce4",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundm7junkyard",
+        "grounds_m": 62.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 61.1,
+            "extent_m": 28.2,
+            "dist_m": 32.9
+          },
+          {
+            "i": 5,
+            "type": "box",
+            "cover_m": 25.8,
+            "extent_m": 23.4,
+            "dist_m": 2.4
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 32.6
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 32.6
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 34.6
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 10.7
+          }
+        ],
+        "alt_centres": [
+          {
+            "from": "gtavimap",
+            "dist_m": 36.65
+          }
+        ]
+      }
     },
     {
       "id": "biker_hideout",
@@ -1011,7 +1126,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x3a6b47cb"
+      ],
       "bounds": {
         "core": {
           "x": -2019.22,
@@ -1023,7 +1140,7 @@
           "x": -2019.22,
           "y": 3915.75,
           "z": 25.0,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -1056,7 +1173,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1079,7 +1198,29 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0x06F093E8",
+        "enterprise_name": "0x06F093E8",
+        "csv_faction": "0x3A6B47CB",
+        "hash_name": "finalchapter",
+        "research_gang_owner_name": "frontfinalchapterbikerbar",
+        "research_gang_owner_hash": "06f093e8",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [],
+        "alt_centres": []
+      }
     },
     {
       "id": "watson_bay_safehouse",
@@ -1088,7 +1229,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x869eb84"
+      ],
       "bounds": {
         "core": {
           "x": -4576.41,
@@ -1100,7 +1243,7 @@
           "x": -4576.41,
           "y": -2931.78,
           "z": 8.0,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -1133,7 +1276,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1156,7 +1301,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundlapolillanegrasafehouse",
+        "enterprise_name": "Watson Bay Safehouse",
+        "csv_faction": "0x0869EB84",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundlapolillanegrasafehouse",
+        "research_gang_owner_hash": "70e97b95",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 34.2
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 16.6
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 11.5
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 41.1
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 13.8
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 40.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "casa_guardia",
@@ -1165,7 +1363,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x6ffb4018"
+      ],
       "bounds": {
         "core": {
           "x": -1134.28,
@@ -1177,7 +1377,7 @@
           "x": -1134.28,
           "y": 388.7,
           "z": 5.5,
-          "radius": 35.0
+          "radius": 68.0
         }
       },
       "vehicles": [],
@@ -1210,7 +1410,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 68.0,
+        "radius_reason": "lp_trigger_volume:compoundguardiabrothersstagingpoint"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1233,7 +1435,63 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundguardiabrothersstagingpoint",
+        "enterprise_name": "Casa Guardia",
+        "csv_faction": "0x6FFB4018",
+        "hash_name": "guardiabrothers",
+        "research_gang_owner_name": "compoundguardiabrothersstagingpoint",
+        "research_gang_owner_hash": "2163727e",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundguardiabrothersstagingpoint",
+        "grounds_m": 68.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 0,
+            "type": "sphere",
+            "cover_m": 68.0,
+            "extent_m": 35.0,
+            "dist_m": 33.0
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 9.7
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 7.3
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 4.6
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 7.1
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 12.0
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "parlor_apartments",
@@ -1242,7 +1500,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x4bb8431d"
+      ],
       "bounds": {
         "core": {
           "x": -1339.7,
@@ -1254,7 +1514,7 @@
           "x": -1339.7,
           "y": 702.4,
           "z": 4.0,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -1287,7 +1547,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1326,7 +1588,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundsan4santowerblock",
+        "enterprise_name": "Parlor Apartments",
+        "csv_faction": "0x4BB8431D",
+        "hash_name": "san4san",
+        "research_gang_owner_name": "compoundsan4santowerblock",
+        "research_gang_owner_hash": "0c5eab74",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 18.7
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 15.1
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 13.6
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 11.0
+          },
+          {
+            "i": 4,
+            "why": "origin placeholder",
+            "cover_m": 1516.6
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 65.3
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "mill_station_radar_base",
@@ -1335,7 +1650,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x609649c9"
+      ],
       "bounds": {
         "core": {
           "x": -4949.4,
@@ -1347,7 +1664,7 @@
           "x": -4949.4,
           "y": -2548.4,
           "z": 3.9,
-          "radius": 35.0
+          "radius": 85.0
         }
       },
       "vehicles": [],
@@ -1380,7 +1697,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 85.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminalgraffitilab"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1411,7 +1730,65 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalgraffitilab",
+        "enterprise_name": "Mill Station Radar Base",
+        "csv_faction": "0x609649C9",
+        "hash_name": "criminalgraffitilab",
+        "research_gang_owner_name": "compoundcriminalgraffitilab",
+        "research_gang_owner_hash": "c6168629",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminalgraffitilab",
+        "grounds_m": 85.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 1,
+            "type": "box",
+            "cover_m": 84.7,
+            "extent_m": 38.5,
+            "dist_m": 46.2
+          },
+          {
+            "i": 3,
+            "type": "box",
+            "cover_m": 68.7,
+            "extent_m": 42.1,
+            "dist_m": 26.6
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 7.9
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 8.9
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 66.2
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 12.9
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "vespucci_mansion",
@@ -1420,7 +1797,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x9ce94070"
+      ],
       "bounds": {
         "core": {
           "x": 489.2,
@@ -1432,7 +1811,7 @@
           "x": 489.2,
           "y": 1212.5,
           "z": 3.0,
-          "radius": 35.0
+          "radius": 40.0
         }
       },
       "vehicles": [],
@@ -1465,7 +1844,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 40.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminaldrugkingpin"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1488,7 +1869,65 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminaldrugkingpin",
+        "enterprise_name": "Vespucci Mansion",
+        "csv_faction": "0x9CE94070",
+        "hash_name": "criminaldrugkingpin",
+        "research_gang_owner_name": "compoundcriminaldrugkingpin",
+        "research_gang_owner_hash": "4058221e",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminaldrugkingpin",
+        "grounds_m": 40.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 33.3,
+            "extent_m": 16.3,
+            "dist_m": 17.0
+          },
+          {
+            "i": 4,
+            "type": "box",
+            "cover_m": 39.5,
+            "extent_m": 17.0,
+            "dist_m": 22.5
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "district-sized volume",
+            "cover_m": 353.9
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 10.6
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 15.8
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 13.1
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "walker_farm",
@@ -1497,7 +1936,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xa78f255e"
+      ],
       "bounds": {
         "core": {
           "x": -4716.52,
@@ -1509,7 +1950,7 @@
           "x": -4716.52,
           "y": 4152.24,
           "z": 44.14,
-          "radius": 35.0
+          "radius": 69.0
         }
       },
       "vehicles": [],
@@ -1542,7 +1983,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 69.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminalmushroomgrow"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1565,7 +2008,63 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalmushroomgrow",
+        "enterprise_name": "Walker Farm",
+        "csv_faction": "0xA78F255E",
+        "hash_name": "criminalmushroomgrow",
+        "research_gang_owner_name": "compoundcriminalmushroomgrow",
+        "research_gang_owner_hash": "e1be0096",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminalmushroomgrow",
+        "grounds_m": 69.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 5,
+            "type": "box",
+            "cover_m": 68.6,
+            "extent_m": 51.3,
+            "dist_m": 17.2
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 49.5
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 10.0
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 48.0
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 25.0
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 45.9
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "palmer_fishing_warehouse",
@@ -1574,7 +2073,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Check in game that it does not still operate as a public business.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x869eb84"
+      ],
       "bounds": {
         "core": {
           "x": -5355.67,
@@ -1586,7 +2087,7 @@
           "x": -5355.67,
           "y": -3131.72,
           "z": 4.0,
-          "radius": 35.0
+          "radius": 57.0
         }
       },
       "vehicles": [],
@@ -1619,7 +2120,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 57.0,
+        "radius_reason": "lp_trigger_volume:compoundlapolillanegrafishwarehouse"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1650,7 +2153,63 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundlapolillanegrafishwarehouse",
+        "enterprise_name": "Palmer Fishing Warehouse",
+        "csv_faction": "0x0869EB84",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundlapolillanegrafishwarehouse",
+        "research_gang_owner_hash": "dfbba237",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundlapolillanegrafishwarehouse",
+        "grounds_m": 57.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 4,
+            "type": "sphere",
+            "cover_m": 56.9,
+            "extent_m": 12.0,
+            "dist_m": 44.9
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 6.7
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 49.9
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 49.2
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 55.4
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 75.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "hog_stars_garage",
@@ -1659,7 +2218,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x3a6b47cb"
+      ],
       "bounds": {
         "core": {
           "x": -2777.34,
@@ -1671,7 +2232,7 @@
           "x": -2777.34,
           "y": 4062.2,
           "z": 25.0,
-          "radius": 35.0
+          "radius": 158.0
         }
       },
       "vehicles": [],
@@ -1704,7 +2265,9 @@
         "cross_check": "GTAVIMap 5.5 m away",
         "disagreement_m": 5.5,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 158.0,
+        "radius_reason": "lp_trigger_volume:compoundfinalchaptercarwash"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1727,7 +2290,37 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundfinalchaptercarwash",
+        "enterprise_name": "Hog Stars Garage",
+        "csv_faction": "0x3A6B47CB",
+        "hash_name": "finalchapter",
+        "research_gang_owner_name": "compoundfinalchaptercarwash",
+        "research_gang_owner_hash": "9571600d",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundfinalchaptercarwash",
+        "grounds_m": 158.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 0,
+            "type": "box",
+            "cover_m": 157.3,
+            "extent_m": 100.7,
+            "dist_m": 56.6
+          }
+        ],
+        "ignored_volumes": [],
+        "alt_centres": []
+      }
     },
     {
       "id": "irons_building_supply",
@@ -1736,7 +2329,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Wiki: Final Chapter's clubhouse.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x3a6b47cb"
+      ],
       "bounds": {
         "core": {
           "x": -3023.21,
@@ -1748,7 +2343,7 @@
           "x": -3023.21,
           "y": 3966.3,
           "z": 25.4,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -1781,7 +2376,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1804,7 +2401,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundfinalchapterclubhouse",
+        "enterprise_name": "Irons Building Supply",
+        "csv_faction": "0x3A6B47CB",
+        "hash_name": "finalchapter",
+        "research_gang_owner_name": "compoundfinalchapterclubhouse",
+        "research_gang_owner_hash": "7bdf2ca6",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 10.2
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 17.0
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 14.9
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 18.2
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 40.2
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 39.7
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "janjaks_garage",
@@ -1813,7 +2463,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x4bb8431d"
+      ],
       "bounds": {
         "core": {
           "x": -1270.5,
@@ -1825,7 +2477,7 @@
           "x": -1270.5,
           "y": 1205.5,
           "z": 5.5,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -1858,7 +2510,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1889,7 +2543,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundsan4sanimportgarage",
+        "enterprise_name": "Janjak's Garage",
+        "csv_faction": "0x4BB8431D",
+        "hash_name": "san4san",
+        "research_gang_owner_name": "compoundsan4sanimportgarage",
+        "research_gang_owner_hash": "0199cf00",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "far-away zone",
+            "cover_m": 1751.9
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 5.7
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 14.6
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 35.4
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 31.9
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 20.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "saber_shipping_yard",
@@ -1898,7 +2605,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x6ffb4018"
+      ],
       "bounds": {
         "core": {
           "x": -1422.4,
@@ -1910,7 +2619,7 @@
           "x": -1422.4,
           "y": 182.5,
           "z": 3.7,
-          "radius": 35.0
+          "radius": 180.0
         }
       },
       "vehicles": [],
@@ -1943,7 +2652,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 180.0,
+        "radius_reason": "lp_trigger_volume:compoundguardiabrothersboatyard"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1966,7 +2677,69 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundguardiabrothersboatyard",
+        "enterprise_name": "Saber Shipping Yard",
+        "csv_faction": "0x6FFB4018",
+        "hash_name": "guardiabrothers",
+        "research_gang_owner_name": "compoundguardiabrothersboatyard",
+        "research_gang_owner_hash": "f7cab3c1",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundguardiabrothersboatyard",
+        "grounds_m": 180.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 0,
+            "type": "box",
+            "cover_m": 179.1,
+            "extent_m": 99.6,
+            "dist_m": 79.5
+          },
+          {
+            "i": 3,
+            "type": "box",
+            "cover_m": 124.4,
+            "extent_m": 32.6,
+            "dist_m": 91.8
+          },
+          {
+            "i": 4,
+            "type": "box",
+            "cover_m": 94.1,
+            "extent_m": 39.1,
+            "dist_m": 55.0
+          },
+          {
+            "i": 5,
+            "type": "box",
+            "cover_m": 66.4,
+            "extent_m": 17.9,
+            "dist_m": 48.5
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 16.4
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 16.0
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "saber_shipping_facility",
@@ -1975,7 +2748,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x6ffb4018"
+      ],
       "bounds": {
         "core": {
           "x": -1541.46,
@@ -1987,7 +2762,7 @@
           "x": -1541.46,
           "y": 579.44,
           "z": 4.05,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -2020,7 +2795,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2043,7 +2820,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundguardiabrothersdistributioncenter",
+        "enterprise_name": "Saber Shipping Facility",
+        "csv_faction": "0x6FFB4018",
+        "hash_name": "guardiabrothers",
+        "research_gang_owner_name": "compoundguardiabrothersdistributioncenter",
+        "research_gang_owner_hash": "ae6567c4",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 36.5
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 35.1
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 28.1
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 30.7
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 27.1
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 31.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "chatfield_storage_logistics",
@@ -2052,7 +2882,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xe72d316d"
+      ],
       "bounds": {
         "core": {
           "x": 119.12,
@@ -2064,7 +2896,7 @@
           "x": 119.12,
           "y": 358.24,
           "z": 7.42,
-          "radius": 35.0
+          "radius": 96.0
         }
       },
       "vehicles": [],
@@ -2097,7 +2929,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 96.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminalcartheftring"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2120,7 +2954,67 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalcartheftring",
+        "enterprise_name": "Chatfield Storage & Logistics",
+        "csv_faction": "0xE72D316D",
+        "hash_name": "criminalcartheftring",
+        "research_gang_owner_name": "compoundcriminalcartheftring",
+        "research_gang_owner_hash": "c41c3def",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminalcartheftring",
+        "grounds_m": 96.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 0,
+            "type": "box",
+            "cover_m": 60.9,
+            "extent_m": 30.6,
+            "dist_m": 30.2
+          },
+          {
+            "i": 1,
+            "type": "box",
+            "cover_m": 95.7,
+            "extent_m": 34.0,
+            "dist_m": 61.7
+          },
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 84.6,
+            "extent_m": 25.3,
+            "dist_m": 59.3
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 43.5
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 5.0
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 52.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "carter_mining_boathouse",
@@ -2129,7 +3023,9 @@
       "activity_type": "gang_hideout_raid",
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x398362d7"
+      ],
       "bounds": {
         "core": {
           "x": -3889.87,
@@ -2141,7 +3037,7 @@
           "x": -3889.87,
           "y": 8591.28,
           "z": 7.18,
-          "radius": 35.0
+          "radius": 187.0
         }
       },
       "vehicles": [],
@@ -2174,7 +3070,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 187.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminalnarcoboatrunner"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2197,7 +3095,67 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalnarcoboatrunner",
+        "enterprise_name": "Carter Mining Boathouse",
+        "csv_faction": "0x398362D7",
+        "hash_name": "criminalnarcoboatrunner",
+        "research_gang_owner_name": "compoundcriminalnarcoboatrunner",
+        "research_gang_owner_hash": "d8e66f3b",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminalnarcoboatrunner",
+        "grounds_m": 187.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 1,
+            "type": "box",
+            "cover_m": 187.0,
+            "extent_m": 92.1,
+            "dist_m": 94.9
+          },
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 18.8,
+            "extent_m": 15.7,
+            "dist_m": 3.0
+          },
+          {
+            "i": 4,
+            "type": "box",
+            "cover_m": 18.7,
+            "extent_m": 15.8,
+            "dist_m": 2.9
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 17.2
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 16.9
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 16.0
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "manatee_motel",
@@ -2206,7 +3164,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this as an illegal operation; described as exotic-animal trafficking.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x7f850cc4"
+      ],
       "bounds": {
         "core": {
           "x": -3016.67,
@@ -2274,7 +3234,27 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkingfishersseedymotel",
+        "enterprise_name": "Manatee Motel",
+        "csv_faction": "Kingfishers",
+        "hash_name": "kingfishers",
+        "research_gang_owner_name": "compoundkingfishersseedymotel",
+        "research_gang_owner_hash": "0043448f",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "resolve": "map_businesses faction column is the name Kingfishers; joaat and hashes_7.tsv give 0x7f850cc4",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "illegal_sneaker_trade",
@@ -2283,7 +3263,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this as an illegal operation.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x4bb8431d"
+      ],
       "bounds": {
         "core": {
           "x": -1001.4,
@@ -2339,7 +3321,26 @@
         "interior_candidates": [],
         "room_key": null
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "frontsan4sanrareshoes",
+        "enterprise_name": "Illegal Sneaker Trade",
+        "csv_faction": "0x4BB8431D",
+        "hash_name": "san4san",
+        "research_gang_owner_name": "frontsan4sanrareshoes",
+        "research_gang_owner_hash": "8d415898",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "slator_towing",
@@ -2348,7 +3349,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this as an illegal operation; described as a chop shop.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x72c2e9d0"
+      ],
       "bounds": {
         "core": {
           "x": -1434.39,
@@ -2424,7 +3427,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalvehiclechopshop",
+        "enterprise_name": "Slator Towing Inc",
+        "csv_faction": "0x72C2E9D0",
+        "hash_name": "criminalvehiclechopshop",
+        "research_gang_owner_name": "compoundcriminalvehiclechopshop",
+        "research_gang_owner_hash": "28173bc2",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "leonida_carrier_warehouse",
@@ -2433,7 +3455,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this as an illegal operation; described as illegal firearms export.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xbe152b5"
+      ],
       "bounds": {
         "core": {
           "x": -2348.67,
@@ -2501,7 +3525,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalweaponsexport",
+        "enterprise_name": "Leonida Carrier Warehouse",
+        "csv_faction": "0x0BE152B5",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundcriminalweaponsexport",
+        "research_gang_owner_hash": "5fe3c3ea",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "illegal_goods_store",
@@ -2510,7 +3553,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this as an illegal operation (Ultimate Edition).",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xf9c45d3"
+      ],
       "bounds": {
         "core": {
           "x": -1711.68,
@@ -2578,7 +3623,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundpttyillegalgoodsstore",
+        "enterprise_name": "compoundpttyillegalgoodsstore",
+        "csv_faction": "0x0F9C45D3",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundpttyillegalgoodsstore",
+        "research_gang_owner_hash": "4f0275f5",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "exotic_animals_front",
@@ -2587,7 +3651,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
-      "faction": [],
+      "faction": [
+        "0x62f90d11"
+      ],
       "bounds": {
         "core": {
           "x": -2460.37,
@@ -2656,7 +3722,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0xCA5C31E9",
+        "enterprise_name": "0xCA5C31E9",
+        "csv_faction": "0x62F90D11",
+        "hash_name": "criminalexoticanimals",
+        "research_gang_owner_name": "frontcriminalexoticanimals",
+        "research_gang_owner_hash": "ca5c31e9",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "front_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "cigar_import_front",
@@ -2665,7 +3750,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
-      "faction": [],
+      "faction": [
+        "0xef3446d8"
+      ],
       "bounds": {
         "core": {
           "x": -1070.98,
@@ -2734,7 +3821,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0xFB08EB6E",
+        "enterprise_name": "0xFB08EB6E",
+        "csv_faction": "0xEF3446D8",
+        "hash_name": null,
+        "research_gang_owner_name": "frontcriminalcigarimport",
+        "research_gang_owner_hash": "fb08eb6e",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "front_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "gas_station_meth_front",
@@ -2743,7 +3849,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
-      "faction": [],
+      "faction": [
+        "0x72e53a0c"
+      ],
       "bounds": {
         "core": {
           "x": -3382.0,
@@ -2812,7 +3920,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0xAAC2BAFB",
+        "enterprise_name": "0xAAC2BAFB",
+        "csv_faction": "0x72E53A0C",
+        "hash_name": "criminalgasstationmeth",
+        "research_gang_owner_name": "frontcriminalgasstationmeth",
+        "research_gang_owner_hash": "aac2bafb",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "front_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "backroom_weed_front",
@@ -2821,7 +3948,9 @@
       "activity_type": "criminal_business",
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
-      "faction": [],
+      "faction": [
+        "0xbc6d09e9"
+      ],
       "bounds": {
         "core": {
           "x": -6336.38,
@@ -2904,7 +4033,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0x7FC09FAC",
+        "enterprise_name": "0x7FC09FAC",
+        "csv_faction": "0xBC6D09E9",
+        "hash_name": null,
+        "research_gang_owner_name": "frontcriminalbarbershopdrugs",
+        "research_gang_owner_hash": "7fc09fac",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "front_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "kamar_devon_community_center",
@@ -2913,7 +4061,9 @@
       "activity_type": "criminal_business",
       "reason": "Bryan decision 2: Kamar Devon Community Center is Criminal. Wiki: PTT Youngin$ stolen goods.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xf9c45d3"
+      ],
       "bounds": {
         "core": {
           "x": -1692.49,
@@ -2980,7 +4130,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundpttyabandonedcommunitycenter",
+        "enterprise_name": "Kamar Devon Community Center",
+        "csv_faction": "0x0F9C45D3",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundpttyabandonedcommunitycenter",
+        "research_gang_owner_hash": "cbc14f15",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "san4san_studio",
@@ -2989,7 +4158,9 @@
       "activity_type": "criminal_business",
       "reason": "Bryan decision 2: Sound4Sound/San4San studio is Criminal. Wiki spells it Sound4Sound.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x4bb8431d"
+      ],
       "bounds": {
         "core": {
           "x": -397.55,
@@ -3065,7 +4236,26 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundsan4sanrecordingstudio",
+        "enterprise_name": "Sound4Sound Studio",
+        "csv_faction": "0x4BB8431D",
+        "hash_name": "san4san",
+        "research_gang_owner_name": "compoundsan4sanrecordingstudio",
+        "research_gang_owner_hash": "ae66d898",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "shop_or_fence_tight",
+        "grounds_m": 35.0,
+        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+      }
     },
     {
       "id": "june_warehouse",
@@ -3074,7 +4264,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs. Bryan decision 9: gang-owned vehicles take this home location's type; vehicles stay empty until a survey lists specific instances.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x15ec0179"
+      ],
       "bounds": {
         "core": {
           "x": -6500.52,
@@ -3086,7 +4278,7 @@
           "x": -6500.52,
           "y": 3558.1,
           "z": 6.0,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3120,7 +4312,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3143,7 +4337,29 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "confirmed",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkoltworkvangarage",
+        "enterprise_name": "June Warehouse",
+        "csv_faction": "0x15EC0179",
+        "hash_name": "koltandassociates",
+        "research_gang_owner_name": "compoundkoltworkvangarage",
+        "research_gang_owner_hash": "3953cce8",
+        "research_agrees_with_faction": false,
+        "note": "s3.log confirmed faction 0x15ec0179 on Kolt victims at Brooks Boatworks.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [],
+        "alt_centres": []
+      }
     },
     {
       "id": "fishing_shacks",
@@ -3152,7 +4368,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x7f850cc4"
+      ],
       "bounds": {
         "core": {
           "x": -4504.72,
@@ -3164,7 +4382,7 @@
           "x": -4504.72,
           "y": -4432.5,
           "z": 4.4,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3197,7 +4415,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3228,7 +4448,61 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkingfishersfishingshacks",
+        "enterprise_name": "Fishing Shacks",
+        "csv_faction": "Kingfishers",
+        "hash_name": "kingfishers",
+        "research_gang_owner_name": "compoundkingfishersfishingshacks",
+        "research_gang_owner_hash": "2e7a0f25",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "resolve": "map_businesses faction column is the name Kingfishers; joaat and hashes_7.tsv give 0x7f850cc4",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 3.3
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 14.9
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 17.3
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 9.3
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 25.8
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 36.4
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "sunrise_rv_park",
@@ -3237,7 +4511,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x7f850cc4"
+      ],
       "bounds": {
         "core": {
           "x": -3478.9,
@@ -3249,7 +4525,7 @@
           "x": -3478.9,
           "y": -4494.4,
           "z": 3.0,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3282,7 +4558,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3293,7 +4571,61 @@
         "interior_candidates": [],
         "room_key": null
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkingfishersbreedingcamp",
+        "enterprise_name": "Sunrise RV Park",
+        "csv_faction": "Kingfishers",
+        "hash_name": "kingfishers",
+        "research_gang_owner_name": "compoundkingfishersbreedingcamp",
+        "research_gang_owner_hash": "96c8a5c5",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "resolve": "map_businesses faction column is the name Kingfishers; joaat and hashes_7.tsv give 0x7f850cc4",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 47.6
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 47.6
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 31.9
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 45.0
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 45.0
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 24.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "kingpin_bowling",
@@ -3302,7 +4634,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation. Kingpin Bowling opens through an optional mission; stay vanilla during that mission.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x15ec0179"
+      ],
       "bounds": {
         "core": {
           "x": -6388.35,
@@ -3314,7 +4648,7 @@
           "x": -6388.35,
           "y": 3216.22,
           "z": 5.6,
-          "radius": 35.0
+          "radius": 25.0
         }
       },
       "vehicles": [],
@@ -3347,7 +4681,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 25.0,
+        "radius_reason": "lp_trigger_volume:compoundkoltbowlingalley"
       },
       "candidate_keys": {
         "confirmed": true,
@@ -3379,7 +4715,63 @@
         "robbery_unconfirmed": true,
         "interior_joaat_status": "disproven"
       },
-      "verified_for": "interior_and_room"
+      "verified_for": "interior_and_room",
+      "faction_source": {
+        "status": "confirmed",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkoltbowlingalley",
+        "enterprise_name": "Kingpin Bowling",
+        "csv_faction": "0x15EC0179",
+        "hash_name": "koltandassociates",
+        "research_gang_owner_name": "compoundkoltbowlingalley",
+        "research_gang_owner_hash": "ab25ee93",
+        "research_agrees_with_faction": false,
+        "note": "s3.log confirmed faction 0x15ec0179 on Kolt victims at Brooks Boatworks.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundkoltbowlingalley",
+        "grounds_m": 25.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 17.1,
+            "extent_m": 12.2,
+            "dist_m": 4.8
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 27.7
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 24.5
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 29.5
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 18.2
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 31.6
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "la_cascara_motel",
@@ -3388,7 +4780,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x15ec0179"
+      ],
       "bounds": {
         "core": {
           "x": -6864.4,
@@ -3400,7 +4794,7 @@
           "x": -6864.4,
           "y": 3957.67,
           "z": 7.1,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3433,7 +4827,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3444,7 +4840,60 @@
         "interior_candidates": [],
         "room_key": null
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "confirmed",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkoltabandonedhotel",
+        "enterprise_name": "La Cascara Motel",
+        "csv_faction": "0x15EC0179",
+        "hash_name": "koltandassociates",
+        "research_gang_owner_name": "compoundkoltabandonedhotel",
+        "research_gang_owner_hash": "d07a0139",
+        "research_agrees_with_faction": false,
+        "note": "s3.log confirmed faction 0x15ec0179 on Kolt victims at Brooks Boatworks.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 24.5
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 24.5
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 27.4
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 45.2
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 45.8
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 51.9
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "brooks_boatworks",
@@ -3453,7 +4902,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x15ec0179"
+      ],
       "bounds": {
         "core": {
           "x": -6555.95,
@@ -3465,7 +4916,7 @@
           "x": -6555.95,
           "y": 4333.89,
           "z": 4.11,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3498,7 +4949,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3545,7 +4998,29 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "confirmed",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "0x56E1500E",
+        "enterprise_name": "0x56E1500E",
+        "csv_faction": "0x15EC0179",
+        "hash_name": "koltandassociates",
+        "research_gang_owner_name": "compoundkoltandassociatesdocks",
+        "research_gang_owner_hash": "56e1500e",
+        "research_agrees_with_faction": false,
+        "note": "s3.log confirmed faction 0x15ec0179 on Kolt victims at Brooks Boatworks.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [],
+        "alt_centres": []
+      }
     },
     {
       "id": "stash_house",
@@ -3554,7 +5029,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x15ec0179"
+      ],
       "bounds": {
         "core": {
           "x": -6359.2,
@@ -3566,7 +5043,7 @@
           "x": -6359.2,
           "y": 4321.4,
           "z": 13.3,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3599,7 +5076,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3622,7 +5101,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "confirmed",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundkoltstashhouse",
+        "enterprise_name": "Stash House",
+        "csv_faction": "0x15EC0179",
+        "hash_name": "koltandassociates",
+        "research_gang_owner_name": "compoundkoltstashhouse",
+        "research_gang_owner_hash": "4a01380e",
+        "research_agrees_with_faction": false,
+        "note": "s3.log confirmed faction 0x15ec0179 on Kolt victims at Brooks Boatworks.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 6.9
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 5.3
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 4.9
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 7.1
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 3.7
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 2.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "weed_grow",
@@ -3631,7 +5163,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x9386ea4c"
+      ],
       "bounds": {
         "core": {
           "x": -1360.16,
@@ -3643,7 +5177,7 @@
           "x": -1360.16,
           "y": 7115.22,
           "z": 32.24,
-          "radius": 65.0
+          "radius": 45.0
         }
       },
       "vehicles": [],
@@ -3677,8 +5211,8 @@
         "disagreement_m": 28.5,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 65.0,
-        "radius_reason": "sources disagree by 28.5 m; grounds radius is disagreement + 35 m, rounded up",
+        "grounds_radius_m": 45.0,
+        "radius_reason": "lp_trigger_volume:compoundm7weedgrow",
         "alt_centres": [
           {
             "from": "gtavimap",
@@ -3709,7 +5243,68 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundm7weedgrow",
+        "enterprise_name": "Weed Grow",
+        "csv_faction": "0x9386EA4C",
+        "hash_name": "MurabuntaGrandeM7",
+        "research_gang_owner_name": "compoundm7weedgrow",
+        "research_gang_owner_hash": "2c2805fa",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundm7weedgrow",
+        "grounds_m": 45.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 4,
+            "type": "sphere",
+            "cover_m": 44.2,
+            "extent_m": 25.0,
+            "dist_m": 19.2
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "far-away zone",
+            "cover_m": 193.7
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 63.4
+          },
+          {
+            "i": 2,
+            "why": "far-away zone",
+            "cover_m": 335.6
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 74.6
+          },
+          {
+            "i": 5,
+            "why": "far-away zone",
+            "cover_m": 243.8
+          }
+        ],
+        "alt_centres": [
+          {
+            "from": "gtavimap",
+            "dist_m": 29.37
+          }
+        ]
+      }
     },
     {
       "id": "farm_fix_meth_lab",
@@ -3718,7 +5313,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x3a6b47cb"
+      ],
       "bounds": {
         "core": {
           "x": -1200.57,
@@ -3730,7 +5327,7 @@
           "x": -1200.57,
           "y": 3728.34,
           "z": 35.43,
-          "radius": 35.0
+          "radius": 33.0
         }
       },
       "vehicles": [],
@@ -3763,7 +5360,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 33.0,
+        "radius_reason": "lp_trigger_volume:compoundfinalchaptermethfacility"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3786,7 +5385,63 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundfinalchaptermethfacility",
+        "enterprise_name": "Farm Fix Meth Lab",
+        "csv_faction": "0x3A6B47CB",
+        "hash_name": "finalchapter",
+        "research_gang_owner_name": "compoundfinalchaptermethfacility",
+        "research_gang_owner_hash": "43cbea22",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundfinalchaptermethfacility",
+        "grounds_m": 33.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 2,
+            "type": "box",
+            "cover_m": 32.6,
+            "extent_m": 15.8,
+            "dist_m": 16.8
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 34.7
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 34.4
+          },
+          {
+            "i": 3,
+            "why": "tiny interaction box",
+            "cover_m": 33.2
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 31.7
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 25.1
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "la_perle_trap_house",
@@ -3795,7 +5450,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x4bb8431d"
+      ],
       "bounds": {
         "core": {
           "x": -789.09,
@@ -3807,7 +5464,7 @@
           "x": -789.09,
           "y": 1708.66,
           "z": 5.5,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -3840,7 +5497,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3879,7 +5538,60 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundsan4sandrughouse",
+        "enterprise_name": "La Perle Trap House",
+        "csv_faction": "0x4BB8431D",
+        "hash_name": "san4san",
+        "research_gang_owner_name": "compoundsan4sandrughouse",
+        "research_gang_owner_hash": "67370147",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 17.8
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 20.4
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 46.1
+          },
+          {
+            "i": 3,
+            "why": "origin placeholder",
+            "cover_m": 1886.4
+          },
+          {
+            "i": 4,
+            "why": "origin placeholder",
+            "cover_m": 1886.8
+          },
+          {
+            "i": 5,
+            "why": "tiny interaction box",
+            "cover_m": 20.8
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "southside_trap_house",
@@ -3888,7 +5600,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xf9c45d3"
+      ],
       "bounds": {
         "core": {
           "x": -1719.91,
@@ -3900,7 +5614,7 @@
           "x": -1719.91,
           "y": -2156.68,
           "z": 7.54,
-          "radius": 35.0
+          "radius": 31.0
         }
       },
       "vehicles": [],
@@ -3933,7 +5647,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 31.0,
+        "radius_reason": "lp_trigger_volume:compoundpttyhouselockup"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3956,7 +5672,67 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundpttyhouselockup",
+        "enterprise_name": "Southside Trap House",
+        "csv_faction": "0x0F9C45D3",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundpttyhouselockup",
+        "research_gang_owner_hash": "889f3695",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundpttyhouselockup",
+        "grounds_m": 31.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 0,
+            "type": "box",
+            "cover_m": 26.2,
+            "extent_m": 12.2,
+            "dist_m": 13.9
+          },
+          {
+            "i": 3,
+            "type": "box",
+            "cover_m": 22.3,
+            "extent_m": 12.1,
+            "dist_m": 10.2
+          },
+          {
+            "i": 5,
+            "type": "box",
+            "cover_m": 30.8,
+            "extent_m": 16.7,
+            "dist_m": 14.1
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 18.5
+          },
+          {
+            "i": 2,
+            "why": "tiny interaction box",
+            "cover_m": 18.5
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 22.7
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "industrial_weed_grow",
@@ -3965,7 +5741,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0xd58c2a6f"
+      ],
       "bounds": {
         "core": {
           "x": -5337.0,
@@ -3977,7 +5755,7 @@
           "x": -5337.0,
           "y": -1176.0,
           "z": 38.0,
-          "radius": 35.0
+          "radius": 124.0
         }
       },
       "vehicles": [],
@@ -4010,7 +5788,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 124.0,
+        "radius_reason": "lp_trigger_volume:compoundcriminalindustrialweedgrow"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4033,7 +5813,63 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalindustrialweedgrow",
+        "enterprise_name": "Industrial Weed Grow",
+        "csv_faction": "0xD58C2A6F",
+        "hash_name": "criminalindustrialweedgrow",
+        "research_gang_owner_name": "compoundcriminalindustrialweedgrow",
+        "research_gang_owner_hash": "4b3cabc3",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "lp_trigger_volume:compoundcriminalindustrialweedgrow",
+        "grounds_m": 124.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [
+          {
+            "i": 5,
+            "type": "box",
+            "cover_m": 123.7,
+            "extent_m": 15.4,
+            "dist_m": 108.3
+          }
+        ],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 73.0
+          },
+          {
+            "i": 1,
+            "why": "tiny interaction box",
+            "cover_m": 76.6
+          },
+          {
+            "i": 2,
+            "why": "far-away zone",
+            "cover_m": 158.2
+          },
+          {
+            "i": 3,
+            "why": "far-away zone",
+            "cover_m": 144.2
+          },
+          {
+            "i": 4,
+            "why": "tiny interaction box",
+            "cover_m": 119.5
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "ocean_beach_lab",
@@ -4042,7 +5878,9 @@
       "activity_type": "drug_or_stash",
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
-      "faction": [],
+      "faction": [
+        "0x97a9c4a6"
+      ],
       "bounds": {
         "core": {
           "x": 1804.23,
@@ -4054,7 +5892,7 @@
           "x": 1804.23,
           "y": 601.21,
           "z": 4.5,
-          "radius": 35.0
+          "radius": 100.0
         }
       },
       "vehicles": [],
@@ -4087,7 +5925,9 @@
         "cross_check": "GTAVIMap 9.8 m away",
         "disagreement_m": 9.8,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 100.0,
+        "radius_reason": "default_compound_100m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4126,7 +5966,35 @@
         "room_key": null,
         "interior_joaat_status": "suspect"
       },
-      "verified_for": "bounds"
+      "verified_for": "bounds",
+      "faction_source": {
+        "status": "source-only",
+        "from": "LeonidaPedia map_businesses.csv faction column",
+        "match": "enterprise_key",
+        "enterprise_key": "compoundcriminalecstasygarage",
+        "enterprise_name": "Ocean Beach Lab",
+        "csv_faction": "0x97A9C4A6",
+        "hash_name": null,
+        "research_gang_owner_name": "compoundcriminalecstasygarage",
+        "research_gang_owner_hash": "865ff13b",
+        "research_agrees_with_faction": false,
+        "note": "Source-only. Bounds are verified, so this faction may drive gang+area. Not seen in game.",
+        "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
+      },
+      "radius_source": {
+        "grounds": "default_compound_100m",
+        "grounds_m": 100.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "plausible_volumes": [],
+        "ignored_volumes": [
+          {
+            "i": 0,
+            "why": "tiny interaction box",
+            "cover_m": 7.6
+          }
+        ],
+        "alt_centres": []
+      }
     },
     {
       "id": "apollo_aggregates_stash",

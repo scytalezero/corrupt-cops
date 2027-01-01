@@ -61,10 +61,10 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `swat`, `army`, `civcoprel`, `unreadcop` | A stranger with that role, for Corrupt Cops tests. `unreadcop` has model 0 so the cop native counts as unreadable |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `kolt`, `swat`, `army`, `civcoprel`, `unreadcop` | A stranger with that role, for Corrupt Cops tests. `kolt` uses faction `0x15EC0179` from s3.log. `unreadcop` has model 0 so the cop native counts as unreadable |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
-| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `split-faction`, `survey` |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `empty-faction-bounds`, `brooks`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `unverified-bounds`, `bounds-legit`, `front-bounds`, `overlap-nearest`, `overlap-tie`, `overlap-faction`, `split-faction`, `survey` |
 | `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
 | `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
 | `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |

@@ -16,7 +16,7 @@ This doc covers what the player sees, not the engine mechanism. Research below m
 
 > **The cops come for the people who pay them. Criminals don't pay.**
 
-- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position can only narrow immunity (inside the location, or within spillover). It never grants it.
+- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position can only narrow immunity (inside the location, or within spillover). Position alone never grants it. **Bryan's decision (Jan 1, 2027):** attacking a ped whose faction matches a row's listed gang faction, while inside that row's verified bounds (`verification: "verified"`, including `verified_for: "bounds"`), resolves to that row and grants immunity under the normal rules.
 - **When in doubt, vanilla.** If the mod can't identify or classify the target, the game behaves as usual. A surprise police response is normal GTA; an unexplained missing one feels broken.
 - **Clothes don't matter.** The player's disguise or uniform never changes the target's class.
 
@@ -41,10 +41,11 @@ A place is immune only if its `class` is `criminal` **and** its `activity_type` 
 2. Identify the crime target. If it can't be identified → vanilla.
 3. Data-file match by the target's robbery-location hash.
 4. Data-file match by interior name hash (and room key if needed).
-5. Data-file match by bounds, which can narrow immunity but never grant it.
-6. Required holder / owner verification. A listed script hash may confirm the activity but never classifies alone.
-7. Class and activity policy: immune only if both allow it.
-8. Unknown → vanilla.
+5. If the robbery-location hash or interior matches a legit or other non-criminal row, that wins and the crime is vanilla.
+6. Data-file match by verified bounds, only when the target is an identified holder of that row's listed gang faction. Unknown or `0x0` faction never matches. Bounds still narrow a hash or interior match. Overlapping criminal bounds keep only rows whose faction list matches; if two still match, the nearest centre wins, or vanilla if the distances are equal.
+7. Required holder / owner verification. A listed script hash may confirm the activity but never classifies alone.
+8. Class and activity policy: immune only if both allow it.
+9. Unknown → vanilla.
 
 Research owns the detection mechanics. This design requires only that any miss falls through to vanilla, and that finding the location never grants immunity by itself: the crime's target must still be identified and criminal. The exception is non-lethal harm to civilians at a criminal location (edge 2).
 
@@ -54,6 +55,7 @@ Research owns the detection mechanics. This design requires only that any miss f
 |---|---|---|
 | Legit business | Anywhere | Vanilla |
 | Criminal place, or the criminals holding it | Inside or on its grounds | **Immune** |
+| Listed gang holder of a verified criminal row | Inside that row's verified bounds, with no legit hash or interior | **Immune** (Bryan, Jan 1, 2027) |
 | The same criminals, same fight | Just outside, within spillover | **Immune** |
 | Target not identified | Anywhere | Vanilla |
 | Non-lethal harm to civilians or bystanders | At an enabled criminal location | **Immune** (edge 2) |
@@ -230,7 +232,7 @@ Status cites research (PR #2, `4440dfd`), re-checked at that commit. Research ra
 |---|---|---|
 | 1 | Tell which location or interior a crime is at. **Answered on paper: research (a), (b), lookup order.** | Curated bounds in the data file; no match means vanilla. |
 | 2 | Classify a location as legit, criminal or public. **Answered: research (b); no engine ownership flag, so use the curated file.** | Curated data file filtered by the compiled activity-type policy (section 1). Both `class` and `activity_type` must allow immunity; otherwise vanilla. |
-| 3 | Identify the **target** of a crime, not just the player's position. **Partial: research (a) has incident and damage data; overlapping crimes remain open.** | If the target can't be identified, the crime is vanilla. Position may narrow immunity but never grants it. If the target is unidentified, edges 2, 7 and 10 stay vanilla. |
+| 3 | Identify the **target** of a crime, not just the player's position. **Partial: research (a) has incident and damage data; overlapping crimes remain open.** | If the target can't be identified, the crime is vanilla. Position alone never grants immunity. Bryan decided on Jan 1, 2027 that a listed gang holder inside verified bounds can resolve to that row. If the target is unidentified, edges 2, 7 and 10 stay vanilla. |
 | 4 | Tell criminals from civilians and police, and tell a civilian kill from non-lethal harm. **Partial: research (b); relationship groups are untested.** | Treat every ped not listed as a holder as a civilian. If a civilian death can't be distinguished from a wound, that civilian harm is vanilla. |
 | 5 | Stop wanted level rising for specific crimes without clearing held stars, including when the player already has stars. **Partial: research (c) proposes a script block; per-crime attribution is open. Völund to confirm or align: research at `4440dfd` stands down fully when `stars_before > 0`, whereas edge 5 is the design intent.** | Lower the level only when the increase is known to come from an immune crime, and never raise it. `KEROSENE_EVENT_WANTED_CHANGED` gives only `level` and `was`, so without another way to attribute the increase, that encounter is vanilla. Never reset to a remembered level. If the player is already wanted and the increase can't be reliably attributed to the immune crime, stand down fully for that encounter, as research does, leaving held stars unchanged. |
 | 6 | Stop dispatch for those crimes. **Partial: research (c); dispatch natives are mostly unverified.** | If stars are suppressed but cops still arrive, record a known limitation: the README's "police don't show up" isn't fully met. If dispatch can only be stopped globally, hiding a legit crime too, that encounter is vanilla. |
@@ -264,3 +266,5 @@ Status cites research (PR #2, `4440dfd`), re-checked at that commit. Research ra
 10. **Phase 2 timing. Decided:** pay up front where possible, with the price scaled to the estimated possible take. The estimate and variance rules are in section 4.
 11. **Activity-type list. Decided:** Phase 1 keeps the three compiled types, `gang_hideout_raid`, `drug_or_stash` and `criminal_business`. Bryan also classified the examples in section 1.
 12. **Global brawls. Decided by Bryan:** non-lethal unarmed fist fights with NPCs never give stars, anywhere; cops and deaths are excluded (section 1a).
+13. **Listed gang inside a trusted area. Decided by Bryan (Jan 1, 2027):** "Yes, the listed gang inside a trusted area counts." A known faction on that row's list, inside verified bounds, counts as that row. Civilians, cops, missions, category toggles, front own-bounds, held stars and "uncertain → vanilla" stay as they are. A legit robbery hash or interior still wins.
+14. **Compound grounds size.** Gang hideouts (`gang_hideout_raid`) and gang-held drug or stash rows (`drug_or_stash`) use compound grounds: a plausible LeonidaPedia trigger volume when one exists, otherwise 100 m, capped at 200 m. Fronts and shop-adjacent `criminal_business` rows stay at the tight 35 m grounds.

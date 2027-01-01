@@ -20,7 +20,7 @@
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.2"
+#define MOD_VERSION "0.3.3"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};

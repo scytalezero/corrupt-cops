@@ -56,7 +56,22 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
     const Location* loc = nullptr;
     if (c.robbery) loc = findByRobbery(db, c.robbery);
     if (!loc && c.interior) loc = findByInterior(db, c.interior, c.room, c.roomKnown);
-    // Bounds may narrow a match already tied to an identified target. They never grant one.
+    // A live robbery hash or interior that hits any row wins, including a legit or public row.
+    // Bounds never override that match. Bryan 2027-01-01: if hash and interior miss, a ped whose
+    // known faction is on a verified criminal row's list, standing inside that row's bounds, may
+    // resolve to that row. Position alone still grants nothing.
+    if (loc && loc->klass != "criminal") {
+        why = "legit or public match wins over criminal bounds";
+        return loc;
+    }
+    if (!loc && c.kind == TargetKind::Ped && c.faction) {
+        bool tie = false;
+        loc = findByHolderBounds(db, c.faction, c.x, c.y, c.z, s.strictness != Strictness::Strict, tie);
+        if (tie) {
+            why = "overlapping criminal bounds at equal distance";
+            return nullptr;
+        }
+    }
     if (!loc) {
         why = "no data-file match for the identified target";
         return nullptr;

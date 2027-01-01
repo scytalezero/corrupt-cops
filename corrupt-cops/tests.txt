@@ -326,7 +326,7 @@ test: a copied unconfirmed candidate hash still grants no immunity
 locations copied-candidate
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
-stranger holder
+stranger civilian
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
@@ -336,17 +336,238 @@ expect "unconfirmed candidate_keys"
 test: bounds alone never grant immunity
 locations bounds-only
 row "Corrupt Cops enabled" on
-stranger holder
-place 0xAAA1 0xBBB1 0xCCC1
-shoot
+place 0xAAA1
+alarm on
+crime-unknown
 wait 1
 check wanted 1
 
 test: a verified bounds-only row still grants nothing by position
 locations bounds-only
 row "Corrupt Cops enabled" on
+theft
+wait 1
+check wanted 1
+
+test: listed gang holder inside verified bounds is immune
+locations bounds-only
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
 stranger holder
-place 0xAAA1 0xBBB1 0xCCC1
+shoot
+wait 1
+check wanted 0
+expect "Immune: target is criminal-owned"
+expect "match=test_hideout"
+
+test: wrong faction inside verified bounds stays vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger holder2
+shoot
+wait 1
+check wanted 1
+
+test: unknown faction inside verified bounds stays vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger unknown
+shoot
+wait 1
+check wanted 1
+
+test: right faction outside verified bounds stays vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger holder
+shove 50
+shoot
+wait 1
+check wanted 1
+
+test: unverified bounds do not grant holder immunity
+locations unverified-bounds
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+shoot
+wait 1
+check wanted 1
+expect "unverified; match hashes and bounds ignored"
+
+test: legit robbery hash inside criminal bounds wins and stays vanilla
+locations bounds-legit
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA3
+shoot
+wait 1
+check wanted 1
+
+test: legit interior inside criminal bounds wins and stays vanilla
+locations bounds-legit
+row "Corrupt Cops enabled" on
+stranger holder
+place 0x0 0xBBB2 0xCCC3
+shoot
+wait 1
+check wanted 1
+
+test: civilian shot inside verified bounds stays vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger civilian
+shoot
+wait 1
+check wanted 1
+
+test: cop inside verified bounds stays vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger cop
+shoot
+wait 1
+check wanted 1
+
+test: civilian killed inside verified bounds is vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger civilian
+crime kill
+wait 1
+check wanted 1
+
+test: mission active keeps a bounds holder vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+mission on
+stranger holder
+shoot
+wait 1
+check wanted 1
+
+test: category toggle off keeps a bounds holder vanilla
+locations bounds-only
+row "Corrupt Cops enabled" on
+row "Gang hideouts" off
+stranger holder
+shoot
+wait 1
+check wanted 1
+
+test: front own-bounds-only still holds when resolved by bounds
+locations front-bounds
+row "Corrupt Cops enabled" on
+stranger holder
+shoot
+wait 1
+check wanted 0
+
+test: front bounds do not cover a neighbour interior
+locations front-bounds
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA3 0xBBB2 0xCCC3
+shoot
+wait 1
+check wanted 1
+
+test: overlapping criminal bounds pick the nearest matching centre
+locations overlap-nearest
+row "Corrupt Cops enabled" on
+row "Gang hideouts" on
+row "Criminal businesses" off
+stranger holder
+shoot
+wait 1
+check wanted 0
+
+test: overlapping criminal bounds of equal distance stay vanilla
+locations overlap-tie
+row "Corrupt Cops enabled" on
+stranger holder
+shoot
+wait 1
+check wanted 1
+
+test: overlapping criminal bounds resolve only the matching faction
+locations overlap-faction
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+shoot
+wait 1
+check wanted 0
+expect "match=near_hideout"
+
+test: empty faction cannot use gang and area
+locations empty-faction-bounds
+row "Corrupt Cops enabled" on
+stranger holder
+shoot
+wait 1
+check wanted 1
+
+test: s3 Kolt victim inside Brooks grounds is immune
+locations brooks
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+shoot
+wait 1
+check wanted 0
+expect "Immune: target is criminal-owned"
+expect "match=brooks_boatworks"
+
+test: s3 Kolt victim 75 m from Brooks centre stays inside the new grounds
+locations brooks
+row "Corrupt Cops enabled" on
+stranger kolt
+shove 70
+shoot
+wait 1
+check wanted 0
+
+test: s3 Kolt victim outside Brooks grounds stays vanilla
+locations brooks
+row "Corrupt Cops enabled" on
+stranger kolt
+shove 100
+shoot
+wait 1
+check wanted 1
+
+test: s3 Kolt victim 100 m out stays vanilla
+locations brooks
+row "Corrupt Cops enabled" on
+stranger kolt
+shove 100
+shoot
+wait 1
+check wanted 1
+
+test: cop at Brooks stays vanilla
+locations brooks
+row "Corrupt Cops enabled" on
+stranger cop
+shoot
+wait 1
+check wanted 1
+
+test: legit robbery hash inside a large compound radius stays vanilla
+locations brooks
+row "Corrupt Cops enabled" on
+stranger kolt
+place 0xAAA3
+shoot
+wait 1
+check wanted 1
+
+test: legit interior inside a large compound radius stays vanilla
+locations brooks
+row "Corrupt Cops enabled" on
+stranger kolt
+place 0x0 0xBBB2 0xCCC3
 shoot
 wait 1
 check wanted 1
