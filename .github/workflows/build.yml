@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  fakegame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 and Wine
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            g++-mingw-w64-x86-64-posix \
+            wine \
+            wine64 \
+            python3
+
+      - name: Build and run fake-game tests
+        env:
+          WINEDEBUG: "-all"
+        run: |
+          export PATH="/usr/lib/wine:$PATH"
+          python3 tools/build.py corrupt-cops
