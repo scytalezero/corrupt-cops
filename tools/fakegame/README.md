@@ -63,7 +63,7 @@ check in-car
 | `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown` | A stranger with that role, for Corrupt Cops tests |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
-| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles` |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `split-faction` |
 | `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
 | `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
 | `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |

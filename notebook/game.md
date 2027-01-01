@@ -23,3 +23,4 @@ Tested in the game on VODKA, December 2026, unless noted.
 - On a 5.1 output the game sends dialogue to the centre speaker, and `audioPlayAt` doesn't: a voice of your own sounds
   closer than the game's.
 - A new character's health can also drop in the very frame it is created (150 to 129 was seen), not only after 7 s.
+- Online game-file maps (LeonidaPedia map layers and GTAVIMap native data, build 1.0.2.1) publish world x/y/z metres for the 45 criminal places in `data/locations.json`. Checked 2027-01-01 by reading those downloads, not by standing in the game. Level: probable. Nobody has yet compared one of those points with a `GET_ENTITY_COORDS` reading from this install. LeonidaPedia and GTAVIMap agree on 36 of 40 compound and front rows; they disagree on M7 Compound (36.5 m), Weed Grow (28.5 m), Ocean Beach Lab (9.8 m) and Hog Stars Garage (5.5 m). Interior joaat values and the three front robbery hashes are candidates only.

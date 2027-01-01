@@ -9,13 +9,16 @@ export WINEDEBUG=-all
 
 PLUGIN=corrupt-cops/src/plugin.cpp
 POLICY=corrupt-cops/src/policy.cpp
+LOCATIONS=corrupt-cops/src/locations.cpp
 BACKUP="$(mktemp -d)"
 cp "$PLUGIN" "$BACKUP/plugin.cpp"
 cp "$POLICY" "$BACKUP/policy.cpp"
+cp "$LOCATIONS" "$BACKUP/locations.cpp"
 
 restore() {
   cp "$BACKUP/plugin.cpp" "$PLUGIN"
   cp "$BACKUP/policy.cpp" "$POLICY"
+  cp "$BACKUP/locations.cpp" "$LOCATIONS"
 }
 trap restore EXIT
 
@@ -162,6 +165,20 @@ else
   echo "SURVIVED  j  raw banned hash"
   survived=$((survived + 1))
 fi
+
+# k: disable the brawlVanilla_ latch
+restore
+replace "$POLICY" '        if (brawlOn && !brawlVanilla_) {' '        if (brawlOn) {'
+run_tests || true
+report k "disable brawlVanilla_ latch"
+
+# l: bypass the verification gate
+restore
+replace "$LOCATIONS" \
+  '        const bool verified = verification && verification->isStr() && verification->s == "verified";' \
+  '        const bool verified = verification || true;'
+run_tests || true
+report l "bypass verification gate"
 
 restore
 echo "killed $killed  survived $survived"

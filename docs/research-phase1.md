@@ -239,7 +239,7 @@ Fences that operate through public-facing shops (Tropik Haze, Leonida Auto World
 
 ### Seed data file
 
-`data/locations.json` is the first-pass seed from Bryan's classification draft. Every row has `verification: "unverified"`. Matcher hashes and bounds are null until an in-game survey fills them. Each row keeps the draft's source links. The file is not loaded by the scaffold plugin. `python3 tools/validate_locations.py` checks that the JSON parses, that every row is unverified and has the required fields, that criminal rows use an approved type and matching category, that only the four named fronts set `illegal_operation`, that Bryan's decided rows keep their classes, and that the same example name is not listed under two different classes.
+`data/locations.json` is the first-pass seed from Bryan's classification draft. Every row has `verification: "unverified"`. Criminal-row bounds centres are pre-filled from online game-file coordinates of build 1.0.2.1 and stay unverified. Live `match` hashes stay null until an in-game confirmation. Unconfirmed interior and robbery hashes sit in `candidate_keys`, which the matcher ignores. Each row keeps the draft's source links plus the game-file URLs. `python3 tools/validate_locations.py` checks that the JSON parses, that every row is unverified and has the required fields, that criminal rows use an approved type and matching category, that only the four named fronts set `illegal_operation`, that Bryan's decided rows keep their classes, and that the same example name is not listed under two different classes.
 
 ### Example data-file schema
 
@@ -317,7 +317,7 @@ Rules for that file:
 - Match keys are optional per entry; the first non-null key that hits wins, in the fallback order above. `bounds` may narrow a match and never grants immunity alone.
 - Empty `faction` / `vehicles` does **not** grant immunity from a location match alone. A criminal entry still needs an identified target that is the place or a listed holder or owned vehicle.
 - Unknown hashes are ignored.
-- Seed rows stay `verification: "unverified"` until a permitted in-game survey fills hashes and bounds.
+- Seed rows stay `verification: "unverified"` until a permitted in-game check. Pre-filled bounds only narrow a match tied to an identified target. `candidate_keys` never grant immunity.
 
 ## (c) Suppressing dispatch and wanted stars only in the criminal case
 
