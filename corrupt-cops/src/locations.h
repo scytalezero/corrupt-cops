@@ -48,6 +48,11 @@ LocationDb loadLocationsFile(const std::string& path);
 const Location* findByRobbery(const LocationDb& db, uint64_t hash);
 const Location* findByInterior(const LocationDb& db, uint64_t interior, uint64_t room, bool roomKnown);
 const Location* findByBounds(const LocationDb& db, float x, float y, float z, bool grounds);
+// Bryan 2027-01-01: a listed gang holder inside that row's verified bounds may resolve the row.
+// Unknown or 0 faction never matches. Overlap keeps only rows whose faction list matches; nearest
+// centre wins; equal distance is a tie and returns nullptr.
+const Location* findByHolderBounds(const LocationDb& db, uint64_t faction, float x, float y, float z, bool grounds,
+                                   bool& tie);
 const Location* findById(const LocationDb& db, const char* id);
 bool inSphere(const Sphere& s, float x, float y, float z);
 float distToSphereEdge(const Sphere& s, float x, float y, float z);

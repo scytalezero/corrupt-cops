@@ -1193,6 +1193,7 @@ int command(const char* line) {
         if (a == "attacks-him" && his) t.task = COMBAT, t.target = his->id;
         if (a == "holder") t.faction = 0x1111;
         if (a == "holder2") t.faction = 0x2222;
+        if (a == "kolt") t.faction = 0x15EC0179;
         if (a == "civilian") t.faction = 0xC1710001;
         if (a == "cop") t.faction = 0xC0FFEE02;
         if (a == "guard") t.faction = 0xC0FFEE03;
@@ -1327,6 +1328,111 @@ int command(const char* line) {
                            "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
                            "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
                            "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "unverified-bounds") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"unverified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "bounds-legit") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop next door\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "front-bounds") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_front\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+                           "\"reason\":\"Game lists this place as an Illegal Operation\",\"illegal_operation\":true,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":20},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":20}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop next door\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "overlap-nearest") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"far_stash\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+                           "\"reason\":\"far stash\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":130,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":130,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"near_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"near hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "overlap-tie") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"west_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"west hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":95,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":95,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"east_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"east hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":115,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":115,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "overlap-faction") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"other_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"other hideout\",\"illegal_operation\":false,\"faction\":[\"0x2222\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"near_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"near hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":120,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":120,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "empty-faction-bounds") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"empty faction bounds\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":100}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "brooks") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"brooks_boatworks\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+                           "\"reason\":\"s3 Kolt compound\",\"illegal_operation\":false,\"faction\":[\"0x15ec0179\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":100}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop inside the large compound radius\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
                            "\"verification\":\"verified\"}]}"))
                 return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");

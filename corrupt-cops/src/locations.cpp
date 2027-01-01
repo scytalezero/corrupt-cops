@@ -250,6 +250,37 @@ const Location* findByBounds(const LocationDb& db, float x, float y, float z, bo
     return nullptr;
 }
 
+static float centreDistance(const Location& loc, float x, float y, float z) {
+    const Sphere& s = loc.core.set ? loc.core : loc.grounds;
+    if (!s.set) return 1e9f;
+    const float dx = x - s.x, dy = y - s.y, dz = z - s.z;
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+const Location* findByHolderBounds(const LocationDb& db, uint64_t faction, float x, float y, float z, bool grounds,
+                                   bool& tie) {
+    tie = false;
+    if (!faction) return nullptr;
+    const Location* best = nullptr;
+    float bestD = 1e9f;
+    for (const Location& loc : db.rows) {
+        if (loc.klass != "criminal") continue;
+        if (!listedHolder(loc, faction)) continue;
+        const bool inside = inSphere(loc.core, x, y, z) || (grounds && inSphere(loc.grounds, x, y, z));
+        if (!inside) continue;
+        const float d = centreDistance(loc, x, y, z);
+        if (!best || d + 0.05f < bestD) {
+            best = &loc;
+            bestD = d;
+            tie = false;
+        } else if (d <= bestD + 0.05f && bestD <= d + 0.05f) {
+            tie = true;
+        }
+    }
+    if (tie) return nullptr;
+    return best;
+}
+
 bool listedHolder(const Location& loc, uint64_t faction) {
     if (!faction) return false;
     for (uint64_t h : loc.faction)

@@ -16,12 +16,16 @@ cp "$PLUGIN" "$BACKUP/plugin.cpp"
 cp "$POLICY" "$BACKUP/policy.cpp"
 cp "$LOCATIONS" "$BACKUP/locations.cpp"
 cp "$IMPORT" "$BACKUP/import_survey_log.py"
+cp data/locations.json "$BACKUP/locations.json"
+cp tools/validate_locations.py "$BACKUP/validate_locations.py"
 
 restore() {
   cp "$BACKUP/plugin.cpp" "$PLUGIN"
   cp "$BACKUP/policy.cpp" "$POLICY"
   cp "$BACKUP/locations.cpp" "$LOCATIONS"
   cp "$BACKUP/import_survey_log.py" "$IMPORT"
+  cp "$BACKUP/locations.json" data/locations.json
+  cp "$BACKUP/validate_locations.py" tools/validate_locations.py
 }
 trap restore EXIT
 
@@ -322,6 +326,65 @@ if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
 else
   echo "KILLED    x  spot-check fails on a wrong interior candidate"
   echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# y: drop the faction check on a bounds match
+restore
+replace "$LOCATIONS" \
+  '        if (!listedHolder(loc, faction)) continue;' \
+  '        if (false && !listedHolder(loc, faction)) continue;'
+run_tests || true
+report y "drop the faction check on bounds match"
+
+# z: drop the verification check so unverified bounds load
+restore
+replace "$LOCATIONS" \
+  '        const bool verified = verification && verification->isStr() && verification->s == "verified";' \
+  '        const bool verified = verification || true;'
+run_tests || true
+report z "drop the verification check"
+
+# aa: drop the bounds radius check
+restore
+replace "$LOCATIONS" \
+  '        const bool inside = inSphere(loc.core, x, y, z) || (grounds && inSphere(loc.grounds, x, y, z));' \
+  '        const bool inside = true;'
+run_tests || true
+report aa "drop the bounds radius check"
+
+# ab: drop legit-wins precedence so criminal bounds override a legit hash or interior
+restore
+replace "$POLICY" \
+  '    if (loc && loc->klass != "criminal") {
+        why = "legit or public match wins over criminal bounds";
+        return loc;
+    }' \
+  '    if (loc && loc->klass != "criminal") {
+        loc = nullptr;
+    }'
+run_tests || true
+report ab "drop legit-wins precedence"
+
+# ac: a compound grounds radius over the 200 m cap must fail the validator
+restore
+python3 - <<'PY'
+import json
+from pathlib import Path
+p = Path("data/locations.json")
+data = json.loads(p.read_text())
+for row in data["locations"]:
+    if row["id"] == "brooks_boatworks":
+        row["bounds"]["grounds"]["radius"] = 250.0
+        row["radius_source"]["grounds_m"] = 250.0
+p.write_text(json.dumps(data, indent=2) + "\n")
+PY
+if python3 tools/validate_locations.py >"$BACKUP/validate.txt" 2>&1; then
+  echo "SURVIVED  ac  compound radius over 200 m"
+  survived=$((survived + 1))
+else
+  echo "KILLED    ac  compound radius over 200 m"
+  echo "          $(tr '\n' ' ' < "$BACKUP/validate.txt" | head -c 200)"
   killed=$((killed + 1))
 fi
 
