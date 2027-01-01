@@ -198,16 +198,18 @@ def propose(data: dict, samples: list[dict], agree_m: float) -> list[dict]:
                 interior_ok = True
             else:
                 item["notes"].append("logged interior hash is not among the stored candidates")
-        # A room key alone never promotes a row.
-        if (robbery_ok or interior_ok) and item["coords_agree"]:
+        item["spot_check_passed"] = spot_check_passed(row, item)
+        # A room key alone never promotes a row. A mismatch on the other hash also blocks promotion.
+        if (robbery_ok or interior_ok) and item["spot_check_passed"]:
             item["promote"] = True
             room = item["logged"]["room_key"]
             if room:
                 item["set_match"]["room_key"] = room
                 item["notes"].append("logged room key stored with the confirmed hash")
-        elif item["logged"]["room_key"]:
+        elif item["logged"]["room_key"] and not (robbery_ok or interior_ok):
             item["notes"].append("room key alone does not promote the row")
-        item["spot_check_passed"] = spot_check_passed(row, item)
+        elif (robbery_ok or interior_ok) and not item["spot_check_passed"]:
+            item["notes"].append("a mismatched hash on the same line blocks promotion")
         proposals.append(item)
     return proposals
 
@@ -227,12 +229,16 @@ def spot_check_passed(row: dict, item: dict) -> bool:
 
 
 def bulk_bounds_decision(data: dict, proposals: list[dict]) -> dict:
-    by_id = {item.get("id"): item for item in proposals if item.get("id")}
+    by_id: dict[str, list[dict]] = {}
+    for item in proposals:
+        loc_id = item.get("id")
+        if loc_id:
+            by_id.setdefault(loc_id, []).append(item)
     missing = [loc_id for loc_id in SPOT_CHECK_IDS if loc_id not in by_id]
     failed = [
         loc_id
         for loc_id in SPOT_CHECK_IDS
-        if loc_id in by_id and not by_id[loc_id].get("spot_check_passed")
+        if loc_id in by_id and any(not item.get("spot_check_passed") for item in by_id[loc_id])
     ]
     remaining = [
         row["id"]
@@ -319,6 +325,9 @@ def main(argv: list[str]) -> int:
 
     if not args.log.is_file():
         print(f"import_survey_log: missing log {args.log}", file=sys.stderr)
+        return 1
+    if not args.locations.is_file():
+        print(f"import_survey_log: missing locations {args.locations}", file=sys.stderr)
         return 1
     data = load_json(args.locations)
     samples, warnings = parse_log(args.log.read_text(encoding="utf-8", errors="replace"))

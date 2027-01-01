@@ -205,6 +205,48 @@ def main() -> int:
         if "bulk verify refused" not in refused.stderr:
             return fail("bulk refuse did not say why")
 
+        overwrite_log = tmp_path / "spot-overwrite.log"
+        overwrite_log.write_text(
+            pass_log.read_text(encoding="utf-8")
+            + line("brians_lockup", "0xdeadbeef")
+            + line("brians_lockup", "0xc3555bdb"),
+            encoding="utf-8",
+        )
+        overwrite = run([str(overwrite_log), "--locations", str(refuse_loc), "--bulk-verify-bounds"])
+        if overwrite.returncode == 0:
+            return fail("a later passing line hid an earlier failed spot-check")
+        overwrite_report = json.loads(overwrite.stdout)
+        if overwrite_report.get("bulk_verify_bounds", {}).get("allowed"):
+            return fail("bulk stayed allowed after a failed spot-check line")
+
+        mixed_log = tmp_path / "mixed.log"
+        mixed_loc = tmp_path / "mixed-locations.json"
+        exotic = next(row for row in seed["locations"] if row["id"] == "exotic_animals_front")
+        core = exotic["bounds"]["core"]
+        mixed_log.write_text(
+            f"[CorruptCops] debug robbery=0xa6bc8c2f interior=0xdeadbeef room=0x0 "
+            f"coords={core['x']},{core['y']},{core['z']} faction=0x0 mission=0 event=0 "
+            "match=none decision=vanilla reason=survey\n",
+            encoding="utf-8",
+        )
+        mixed_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        mixed_before = mixed_loc.read_text(encoding="utf-8")
+        mixed = run([str(mixed_log), "--locations", str(mixed_loc), "--apply"])
+        if mixed.returncode != 0:
+            print(mixed.stdout)
+            print(mixed.stderr, file=sys.stderr)
+            return fail("mixed-hash apply crashed")
+        if mixed_loc.read_text(encoding="utf-8") != mixed_before:
+            return fail("a matching robbery hash promoted a row whose interior hash mismatched")
+
+        missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
+        if missing.returncode == 0:
+            return fail("missing locations path succeeded")
+        if "missing locations" not in missing.stderr:
+            return fail("missing locations path did not print a clear error")
+        if "Traceback" in missing.stderr:
+            return fail("missing locations path raised a traceback")
+
     print("test_import_survey_log: ok")
     return 0
 
