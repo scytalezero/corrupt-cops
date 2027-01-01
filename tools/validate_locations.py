@@ -36,6 +36,39 @@ FRONT_IDS = {
     "gas_station_meth_front",
     "backroom_weed_front",
 }
+# Bryan's decisions that the seed must keep. Other rows may be added later.
+EXPECTED_CLASS = {
+    "exotic_animals_front": "criminal",
+    "cigar_import_front": "criminal",
+    "gas_station_meth_front": "criminal",
+    "backroom_weed_front": "criminal",
+    "palmer_fishing_warehouse": "criminal",
+    "hog_stars_garage": "criminal",
+    "irons_building_supply": "criminal",
+    "janjaks_garage": "criminal",
+    "saber_shipping_yard": "criminal",
+    "saber_shipping_facility": "criminal",
+    "chatfield_storage_logistics": "criminal",
+    "carter_mining_boathouse": "criminal",
+    "kamar_devon_community_center": "criminal",
+    "san4san_studio": "criminal",
+    "brians_lockup": "criminal",
+    "donnies_trailer": "criminal",
+    "dunk_fence": "criminal",
+    "tyrones_apartment": "criminal",
+    "moses_watkins_auto_parts": "criminal",
+    "pawn_shops": "legit",
+    "payday_lenders": "legit",
+    "jack_of_hearts": "legit",
+    "strip_clubs": "legit",
+    "pay_n_spray": "legit",
+    "leonida_auto_world": "legit",
+    "status_auto_imports": "legit",
+    "tropik_haze": "legit",
+    "player_garages": "public",
+    "player_safehouses": "public",
+    "loose_drug_caches": "public",
+}
 
 
 def fail(message: str) -> None:
@@ -62,6 +95,8 @@ def main(argv: list[str]) -> int:
 
     seen: set[str] = set()
     fronts_seen: set[str] = set()
+    classes_by_id: dict[str, str] = {}
+    example_classes: dict[str, set[str]] = {}
     for index, row in enumerate(locations):
         if not isinstance(row, dict):
             fail(f"row {index} is not an object")
@@ -78,6 +113,14 @@ def main(argv: list[str]) -> int:
             fail(f"{loc_id}: verification must be unverified")
         if row["class"] not in {"legit", "criminal", "public"}:
             fail(f"{loc_id}: class must be legit, criminal or public")
+        classes_by_id[loc_id] = row["class"]
+        examples = row.get("examples", [])
+        if examples and not isinstance(examples, list):
+            fail(f"{loc_id}: examples must be an array when present")
+        for example in examples:
+            if not isinstance(example, str) or not example.strip():
+                fail(f"{loc_id}: each example must be a non-empty string")
+            example_classes.setdefault(example, set()).add(row["class"])
         if not isinstance(row["reason"], str) or not row["reason"].strip():
             fail(f"{loc_id}: reason must be a non-empty string")
         if not isinstance(row["illegal_operation"], bool):
@@ -122,6 +165,21 @@ def main(argv: list[str]) -> int:
     extra_fronts = fronts_seen - FRONT_IDS
     if extra_fronts:
         fail(f"unexpected front override rows: {sorted(extra_fronts)}")
+
+    for loc_id, expected in EXPECTED_CLASS.items():
+        actual = classes_by_id.get(loc_id)
+        if actual is None:
+            fail(f"missing decided row {loc_id}")
+        if actual != expected:
+            fail(f"{loc_id}: class must stay {expected}, got {actual}")
+
+    conflicts = {
+        name: sorted(classes)
+        for name, classes in example_classes.items()
+        if len(classes) > 1
+    }
+    if conflicts:
+        fail(f"same place listed under different classes: {conflicts}")
 
     print(f"validate_locations: {len(locations)} rows ok ({path})")
     return 0

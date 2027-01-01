@@ -192,7 +192,7 @@ Fallback order when classifying a crime:
 1. **Mission / random-event gate.** Story mission, scripted random event, or unreadable state → vanilla.
 2. **Identify the target.** If the target cannot be identified, → vanilla. Never use the player's position as a substitute target.
 3. **Data-file match by `match.robbery_location_hash`** of that target.
-4. **Data-file match by `match.interior_name_hash`** (and `match.room_key` if needed). A front override never spills into a surrounding legit business that has its own interior or room.
+4. **Data-file match by `match.interior_name_hash`** (and `match.room_key` if needed). A front override covers only that entry's own interior and room. A shared interior, mall, or neighbouring storefront is never covered.
 5. **Data-file match by `bounds`** for outdoor hideouts and street stash encounters. Bounds narrow a match; they do not grant immunity by themselves. A front override covers only that entry's own bounds.
 6. **Property match (optional survey key).** If a surveyed `property` id is stored on the row, `VI_GET_PROPERTIES_PLAYER_IS_IN` / `VI_GET_PROPERTY_OWNERS` may confirm which property the player is in, or that the player owns it. Player-owned property is vanilla. A property owner list never classifies a place as criminal.
 7. **Holder / owner verification (required).** The target must be the criminal place, a ped whose relationship group is in `faction`, or a vehicle listed in `vehicles`. Empty holder lists are not enough. A listed script hash may confirm the activity; it does not classify alone.
@@ -231,13 +231,15 @@ By default, a business that looks legit is legit. A curated row overrides that o
 2. `activity_type` is on the compiled approved list
 3. `illegal_operation` is `true`, and `reason` notes that the game itself lists the place as an **Illegal Operation**
 
-The override covers **only that entry's own bounds, interior and room**. It never covers a surrounding legit business. Bryan marked Exotic Animals Front, Cigar Import Front, Gas Station Meth Front and Backroom Weed Front this way. Killing a civilian and attacking cops still follow edges 2 and 10. A test row missing any one of the three conditions stays vanilla.
+The override covers **only that entry's own bounds, interior and room**. A shared interior, mall, or neighbouring storefront is never covered. Player property and loose caches stay vanilla even if they sit inside a flagged front. Bryan marked Exotic Animals Front, Cigar Import Front, Gas Station Meth Front and Backroom Weed Front this way. Killing a civilian and attacking cops still follow edges 2 and 10. A test row missing any one of the three conditions stays vanilla.
+
+`illegal_operation` is optional and defaults to `false`. A missing or malformed value counts as `false`. `true` without a `reason` that notes the game's Illegal Operation mark is rejected at load and stays vanilla.
 
 Fences that operate through public-facing shops (Tropik Haze, Leonida Auto World, Pay 'n' Spray) stay legit unless a later row meets the same three conditions. Back-alley fences are ordinary `criminal_business` rows, not front overrides.
 
 ### Seed data file
 
-`data/locations.json` is the first-pass seed from Bryan's classification draft. Every row has `verification: "unverified"`. Matcher hashes and bounds are null until an in-game survey fills them. Each row keeps the draft's source links. The file is not loaded by the scaffold plugin. `python3 tools/validate_locations.py` checks that the JSON parses and that every row is unverified and has the required fields.
+`data/locations.json` is the first-pass seed from Bryan's classification draft. Every row has `verification: "unverified"`. Matcher hashes and bounds are null until an in-game survey fills them. Each row keeps the draft's source links. The file is not loaded by the scaffold plugin. `python3 tools/validate_locations.py` checks that the JSON parses, that every row is unverified and has the required fields, that criminal rows use an approved type and matching category, that only the four named fronts set `illegal_operation`, that Bryan's decided rows keep their classes, and that the same example name is not listed under two different classes.
 
 ### Example data-file schema
 
@@ -310,7 +312,7 @@ Rules for that file:
 - `class` is `legit`, `criminal`, `public`, or omitted (unknown → vanilla).
 - A place is immune only if `class` is `criminal` **and** `activity_type` is on the compiled approved list (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`). If they disagree, or either is missing, vanilla.
 - `category` is `hideout` for `gang_hideout_raid` (Gang hideouts toggle) and `criminal_business` for both `drug_or_stash` and `criminal_business` (Criminal businesses toggle). A mismatch with `activity_type` is vanilla.
-- A legit-looking front is criminal only with `class: criminal`, an approved `activity_type`, and `illegal_operation: true` with a `reason` that records the game's Illegal Operation mark. The override covers only that entry's own bounds, interior and room.
+- A legit-looking front is criminal only with `class: criminal`, an approved `activity_type`, and `illegal_operation: true` with a `reason` that records the game's Illegal Operation mark. The override covers only that entry's own bounds, interior and room. Missing or malformed `illegal_operation` counts as `false`.
 - `faction` lists holder relationship groups. `vehicles` lists vehicles owned by the location or its holders. An unlisted vehicle is vanilla wherever it is parked.
 - Match keys are optional per entry; the first non-null key that hits wins, in the fallback order above. `bounds` may narrow a match and never grants immunity alone.
 - Empty `faction` / `vehicles` does **not** grant immunity from a location match alone. A criminal entry still needs an identified target that is the place or a listed holder or owned vehicle.
@@ -419,13 +421,13 @@ Track each civilian the player damages at the criminal location until the encoun
 | `ENTITY::IS_ENTITY_DEAD` | `0x18AFB44582A4E077` | corroborated | Entity is dead. |
 | `PED::GET_PED_SOURCE_OF_DEATH` | `0x147B8D736C3749B2` | corroborated | Entity that caused the death. Attribute to the player when it matches. |
 | `PED::GET_PED_CAUSE_OF_DEATH` | `0x4D2D23A6E9001BD5` | corroborated | Weapon or cause hash of the death. |
-| `ENTITY::DOES_ENTITY_EXIST` | `0xD1F0E9882BD42914` | corroborated; seen in notebook | Victim still present. A vanished victim is an unconfirmed death → vanilla. |
+| `ENTITY::DOES_ENTITY_EXIST` | `0xD1F0E9882BD42914` | corroborated; seen in notebook | Victim still present. A tracked victim that disappears, or whose state cannot be read, at any point before the encounter ends is an unconfirmed death → vanilla, including after suppression was already released. |
 | `ENTITY::GET_ENTITY_HEALTH` | `0x158C3F087DC97878` | named & documented (`verified-high`); seen in notebook | Health can drop by itself (`notebook/faults.md`). Do not use a health drop alone as proof of a hit. |
 | `VI_GET_PED_WITNESSED_CRIME` | `0xC10B2518DEDEC47C` | named & documented (`inferred-descriptive`) | Crime type and name hash, if a witness recorded the kill. Type numbers unknown. |
 | `KEROSENE_EVENT_WANTED_CHANGED` / `wanted_changed` | API 1.3 / SDK | named & documented | Stars changed. Does not say death vs wound. |
 | Kerosene / ViceHook ped-death event for NPCs | — | guessed (absent) | Named death events exist for the **player** (`player_died`, `KEROSENE_EVENT_PLAYER_DIED`). No kit event reports an NPC death. Poll the death natives. |
 
-**Timing.** Death can lag the hit: bleed-out, traffic, drowning. Keep tracking a wounded civilian after the fight, on the same window as the brawl rule (until the encounter ends). A death in that window is vanilla even if the immediate cause is a car or a fall. If the victim disappears before death can be read, vanilla.
+**Timing.** Death can lag the hit: bleed-out, traffic, drowning. Keep tracking a wounded civilian after the fight, on the same window as the brawl rule (until the encounter ends). A death in that window is vanilla even if the immediate cause is a car or a fall. If a tracked victim disappears, or its state cannot be read, at any point before the encounter ends, vanilla, including after suppression was already released.
 
 **Crime / law-record types.** If a survey shows a distinct crime type for murder vs assault, that can confirm a kill. Until those numbers are known, death natives plus attribution to the player are the planned path. If the law record cannot be read, do not guess.
 
@@ -458,9 +460,9 @@ A brawl counts only when the player is unarmed, the hit is melee, and no melee w
 
 ### Tracking, death, theft, cops
 
-- Track each victim from the first punch until the encounter ends (design: 50 m / out of combat, then 60 s).
-- Any death of a tracked victim in that window, or a death the mod cannot confirm or attribute, is **vanilla**. Lift brawl suppression so the game can apply death stars.
-- Theft or robbery during a brawl is **vanilla**. If brawl stars cannot be separated from theft stars, the whole encounter is vanilla.
+- Track each victim from the first punch until the encounter ends. Once the player is more than 50 m from every tracked victim, or is out of combat with all of them, start a 60-second countdown; another punch cancels it. The encounter ends when the countdown expires. Do not start the countdown while the player is still fighting another tracked victim.
+- Any death of a tracked victim in that window, or a death the mod cannot confirm or attribute, is **vanilla**. A tracked victim that disappears, or whose state cannot be read, at any point before the encounter ends makes the whole brawl vanilla, including after suppression was already released. Lift brawl suppression so the game can apply death stars.
+- Theft or robbery while brawl suppression is still held is **vanilla**, including after the punches stop and before the encounter ends. If brawl stars cannot be separated from theft stars, the whole encounter is vanilla.
 - Cops, including off-duty and undercover cops, are excluded. Attacking them always gets a response.
 - Crimes against legit businesses still bring police as normal. A brawl inside a legit shop gives no stars for the punches; robbing or damaging the shop is vanilla.
 
