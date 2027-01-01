@@ -1,0 +1,2094 @@
+{
+  "schema_version": 1,
+  "note": "Unverified first-pass seed from Bryan's classification draft. Hashes and bounds stay null until an in-game survey. Nothing here was checked in the game.",
+  "locations": [
+    {
+      "id": "convenience_stores",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Ordinary retail with civilian staff. 72 reported across Leonida.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-robbery-types/",
+        "https://www.gta.wiki/wiki/Stick_Ups"
+      ],
+      "draft_activity": "Convenience store stick-ups",
+      "examples": [
+        "72 reported across Leonida"
+      ]
+    },
+    {
+      "id": "liquor_stores",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Ordinary retail. Exotic Animals Front and Cigar Import Front are separate criminal front rows.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-robbery-types/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Liquor store stick-ups",
+      "examples": [
+        "14 reported"
+      ]
+    },
+    {
+      "id": "fast_food",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Ordinary food businesses. 23 tracked in the Progress menu; PowerPyx says 21 are on the map.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-robbery-types/"
+      ],
+      "draft_activity": "Fast food stick-ups",
+      "examples": [
+        "23 tracked in the Progress menu"
+      ]
+    },
+    {
+      "id": "pawn_shops",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Public shops. Bryan decision 3: pawn shops are Legit. Wiki lists them as ordinary Smash 'n' Grabs, separate from fences.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Smash_%27N%27_Grabs",
+        "https://www.powerpyx.com/gta-6-all-robbery-types/"
+      ],
+      "draft_activity": "Pawn shop smash-and-grabs",
+      "examples": [
+        "Hamlet Pawn",
+        "Pawn City",
+        "Ernesto's Pawn",
+        "15 pawn shops"
+      ]
+    },
+    {
+      "id": "jewelry_stores",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Ordinary retail with civilian staff and security.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Smash_%27N%27_Grabs",
+        "https://www.powerpyx.com/gta-6-all-robbery-types/"
+      ],
+      "draft_activity": "Jewelry store smash-and-grabs",
+      "examples": [
+        "Victoria Lee Jeweler",
+        "Peacock",
+        "20 jewelry stores"
+      ]
+    },
+    {
+      "id": "yasmani_jewelry_jobs",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Missions given by Yasmani. Scripted content stays vanilla; the mission gate stands the mod down.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Yasmani_Cabrera"
+      ],
+      "draft_activity": "Yasmani's scripted Jewelry Jobs",
+      "examples": [
+        "Three jewelry stores"
+      ]
+    },
+    {
+      "id": "payday_lenders",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Public financial businesses. Bryan decision 3: payday lenders are Legit.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Payday_Loan"
+      ],
+      "draft_activity": "Payday loan robberies",
+      "examples": [
+        "MoneyShift",
+        "Little Cuba",
+        "7 total"
+      ]
+    },
+    {
+      "id": "public_shops_and_clubs",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Public venues. Bryan decisions 4 and 5: Jack of Hearts, strip clubs, Pay 'n' Spray and dealers are Legit. Jack of Hearts is owned by Boobie Ike, who is also involved in drug deals, but it operates as a public club.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Jack_of_Hearts",
+        "https://outputlag.com/guides/gta-6-jack-of-hearts-location/",
+        "https://gtasix.org/en/guide/businesses/"
+      ],
+      "draft_activity": "Stealing from other public businesses and shops",
+      "examples": [
+        "Jack of Hearts",
+        "Delights Cabaret",
+        "Ammu-Nation",
+        "Pay 'n' Spray",
+        "Stock 305"
+      ]
+    },
+    {
+      "id": "jack_of_hearts",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bryan decision 4: Jack of Hearts and strip clubs are Legit. Public club despite Boobie Ike's drug involvement.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Jack_of_Hearts",
+        "https://outputlag.com/guides/gta-6-jack-of-hearts-location/"
+      ],
+      "draft_activity": "Stealing from other public businesses and shops",
+      "examples": [
+        "Jack of Hearts"
+      ]
+    },
+    {
+      "id": "strip_clubs",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bryan decision 4: strip clubs are Legit.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Jack_of_Hearts",
+        "https://outputlag.com/guides/gta-6-jack-of-hearts-location/",
+        "https://gtasix.org/en/guide/businesses/"
+      ],
+      "draft_activity": "Stealing from other public businesses and shops",
+      "examples": [
+        "Jack of Hearts",
+        "Delights Cabaret"
+      ]
+    },
+    {
+      "id": "pay_n_spray",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bryan decision 5: Pay 'n' Spray is Legit. Public-facing shop.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://gtasix.org/en/guide/businesses/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences operating through public-facing shops",
+      "examples": [
+        "Pay 'n' Spray"
+      ]
+    },
+    {
+      "id": "brians_lockup",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal. Buys stolen goods.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences and stolen-car buyers",
+      "examples": [
+        "Brian's Lockup"
+      ]
+    },
+    {
+      "id": "donnies_trailer",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences and stolen-car buyers",
+      "examples": [
+        "Donnie's trailer"
+      ]
+    },
+    {
+      "id": "dunk_fence",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences and stolen-car buyers",
+      "examples": [
+        "Dunk"
+      ]
+    },
+    {
+      "id": "tyrones_apartment",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences and stolen-car buyers",
+      "examples": [
+        "Tyrone's apartment"
+      ]
+    },
+    {
+      "id": "moses_watkins_auto_parts",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Back-alley stolen-car buyer. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences and stolen-car buyers",
+      "examples": [
+        "Moses at Watkins Auto Parts"
+      ]
+    },
+    {
+      "id": "tropik_haze",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Public-looking vape and smoke shop that also buys stolen goods. Front rule: stays legit unless a later row meets the edge-4 override.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Yasmani_Cabrera",
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences operating through public-facing shops",
+      "examples": [
+        "Yasmani at Tropik Haze vape & smoke shop, Little Cuba"
+      ]
+    },
+    {
+      "id": "leonida_auto_world",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bryan decision 5: Randy's Leonida Auto World is Legit. Public-facing dealer that also buys stolen cars.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+      ],
+      "draft_activity": "Fences operating through public-facing shops",
+      "examples": [
+        "Randy at Leonida Auto World"
+      ]
+    },
+    {
+      "id": "status_auto_imports",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bryan decision 5: Status Auto Imports is Legit. Dealership / civilian property.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI",
+        "https://www.gta.wiki/wiki/Challenges_in_GTA_VI"
+      ],
+      "draft_activity": "Stealing civilian vehicles and reselling them; mugging pedestrians",
+      "examples": [
+        "Status Auto Imports"
+      ]
+    },
+    {
+      "id": "civilian_vehicles_and_muggings",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Civilian or dealership property. Selling to a fence does not change who owned the car. Mugging is vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI",
+        "https://www.gta.wiki/wiki/Challenges_in_GTA_VI"
+      ],
+      "draft_activity": "Stealing civilian vehicles and reselling them; mugging pedestrians",
+      "examples": [
+        "Status Auto Imports cars",
+        "civilian cars sold to Moses or Randy"
+      ]
+    },
+    {
+      "id": "small_banks",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Lawful banks.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Bank_Jobs",
+        "https://www.powerpyx.com/gta-6-all-robbery-types/"
+      ],
+      "draft_activity": "Small bank jobs",
+      "examples": [
+        "Fleeca",
+        "Shorefront",
+        "Lombank",
+        "independents",
+        "14 small branches"
+      ]
+    },
+    {
+      "id": "large_bank_vaults",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Lawful banks. Free-roam activities once unlocked.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Bank_Jobs"
+      ],
+      "draft_activity": "Large bank vault jobs",
+      "examples": [
+        "Fleeca Ocean Beach",
+        "Lombank Downtown",
+        "8 vaults"
+      ]
+    },
+    {
+      "id": "atm_theft",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Bank-owned machines.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-robbery-types/",
+        "https://www.powerpyx.com/gta-6-all-fence-locations/"
+      ],
+      "draft_activity": "ATM theft",
+      "examples": [
+        "ATMs pulled out with a winch"
+      ]
+    },
+    {
+      "id": "armored_trucks",
+      "class": "legit",
+      "category": "legit_shop",
+      "activity_type": "legit_shop",
+      "reason": "Carriers of bank cash.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-fence-locations/",
+        "https://www.gta.wiki/wiki/Bank_Jobs"
+      ],
+      "draft_activity": "Security / armored trucks",
+      "examples": [
+        "Security vans carrying marked bills or making vault deliveries"
+      ]
+    },
+    {
+      "id": "story_heists",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Story missions. The Cartel Heist targets cartel money held in a bank, but it is still a mission.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/The_Cartel_Heist",
+        "https://www.gta.wiki/wiki/VCIA_Takedown"
+      ],
+      "draft_activity": "Story heists and their preparations",
+      "examples": [
+        "The Cartel Heist (Sinfrontera National Bank)",
+        "VCIA Takedown"
+      ]
+    },
+    {
+      "id": "m7_compound",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "M7 Compound"
+      ]
+    },
+    {
+      "id": "biker_hideout",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Biker Hideout"
+      ]
+    },
+    {
+      "id": "watson_bay_safehouse",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Watson Bay Safehouse"
+      ]
+    },
+    {
+      "id": "casa_guardia",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Casa Guardia"
+      ]
+    },
+    {
+      "id": "parlor_apartments",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Parlor Apartments"
+      ]
+    },
+    {
+      "id": "mill_station_radar_base",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Mill Station Radar Base"
+      ]
+    },
+    {
+      "id": "vespucci_mansion",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Vespucci Mansion"
+      ]
+    },
+    {
+      "id": "walker_farm",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Listed as an illegal gang operation and named as a base or hideout.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Overt gang bases, compounds and homes",
+      "examples": [
+        "Walker Farm"
+      ]
+    },
+    {
+      "id": "palmer_fishing_warehouse",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Check in game that it does not still operate as a public business.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Palmer Fishing Warehouse"
+      ]
+    },
+    {
+      "id": "hog_stars_garage",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Hog Stars Garage"
+      ]
+    },
+    {
+      "id": "irons_building_supply",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Wiki: Final Chapter's clubhouse.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Irons Building Supply"
+      ]
+    },
+    {
+      "id": "janjaks_garage",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "JanJak's Garage"
+      ]
+    },
+    {
+      "id": "saber_shipping_yard",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Saber Shipping Yard"
+      ]
+    },
+    {
+      "id": "saber_shipping_facility",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Saber Shipping Facility"
+      ]
+    },
+    {
+      "id": "chatfield_storage_logistics",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Chatfield Storage & Logistics"
+      ]
+    },
+    {
+      "id": "carter_mining_boathouse",
+      "class": "criminal",
+      "category": "hideout",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
+      "examples": [
+        "Carter Mining Boathouse"
+      ]
+    },
+    {
+      "id": "manatee_motel",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this as an illegal operation; described as exotic-animal trafficking.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Overt illegal trades tied to gangs",
+      "examples": [
+        "Manatee Motel (exotic animals)"
+      ]
+    },
+    {
+      "id": "illegal_sneaker_trade",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this as an illegal operation.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Overt illegal trades tied to gangs",
+      "examples": [
+        "Illegal Sneaker Trade"
+      ]
+    },
+    {
+      "id": "slator_towing",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this as an illegal operation; described as a chop shop.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Overt illegal trades tied to gangs",
+      "examples": [
+        "Slator Towing Inc (chop shop)"
+      ]
+    },
+    {
+      "id": "leonida_carrier_warehouse",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this as an illegal operation; described as illegal firearms export.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Overt illegal trades tied to gangs",
+      "examples": [
+        "Leonida Carrier Warehouse (illegal firearms)"
+      ]
+    },
+    {
+      "id": "illegal_goods_store",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this as an illegal operation (Ultimate Edition).",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Overt illegal trades tied to gangs",
+      "examples": [
+        "Illegal Goods Store (Ultimate Edition)"
+      ]
+    },
+    {
+      "id": "exotic_animals_front",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
+      "illegal_operation": true,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Storefronts hiding a criminal back room",
+      "examples": [
+        "Exotic Animals Front (liquor store)"
+      ]
+    },
+    {
+      "id": "cigar_import_front",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
+      "illegal_operation": true,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Storefronts hiding a criminal back room",
+      "examples": [
+        "Cigar Import Front (liquor store)"
+      ]
+    },
+    {
+      "id": "gas_station_meth_front",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
+      "illegal_operation": true,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Storefronts hiding a criminal back room",
+      "examples": [
+        "Gas Station Meth Front (convenience store)"
+      ]
+    },
+    {
+      "id": "backroom_weed_front",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
+      "illegal_operation": true,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Storefronts hiding a criminal back room",
+      "examples": [
+        "Backroom Weed Front (salon)"
+      ]
+    },
+    {
+      "id": "kamar_devon_community_center",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Bryan decision 2: Kamar Devon Community Center is Criminal. Wiki: PTT Youngin$ stolen goods.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Community or entertainment venues used by gangs",
+      "examples": [
+        "Kamar Devon Community Center"
+      ]
+    },
+    {
+      "id": "san4san_studio",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Bryan decision 2: Sound4Sound/San4San studio is Criminal. Wiki spells it Sound4Sound.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Community or entertainment venues used by gangs",
+      "examples": [
+        "Sound4Sound Studio",
+        "San4San"
+      ]
+    },
+    {
+      "id": "june_warehouse",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs. Bryan decision 9: gang-owned vehicles take this home location's type; vehicles stay empty until a survey lists specific instances.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "June Warehouse",
+        "Kolt & Associates pill vans at June Warehouse"
+      ]
+    },
+    {
+      "id": "fishing_shacks",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Fishing Shacks"
+      ]
+    },
+    {
+      "id": "sunrise_rv_park",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Sunrise RV Park"
+      ]
+    },
+    {
+      "id": "kingpin_bowling",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation. Kingpin Bowling opens through an optional mission; stay vanilla during that mission.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Kingpin Bowling (abandoned)"
+      ]
+    },
+    {
+      "id": "la_cascara_motel",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "La Cascara Motel (abandoned)"
+      ]
+    },
+    {
+      "id": "brooks_boatworks",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Brooks Boatworks"
+      ]
+    },
+    {
+      "id": "stash_house",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Stash House"
+      ]
+    },
+    {
+      "id": "weed_grow",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Weed Grow"
+      ]
+    },
+    {
+      "id": "farm_fix_meth_lab",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Farm Fix Meth Lab"
+      ]
+    },
+    {
+      "id": "la_perle_trap_house",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "La Perle Trap House"
+      ]
+    },
+    {
+      "id": "southside_trap_house",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Southside Trap House"
+      ]
+    },
+    {
+      "id": "industrial_weed_grow",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Industrial Weed Grow"
+      ]
+    },
+    {
+      "id": "ocean_beach_lab",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "drug_or_stash",
+      "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+      ],
+      "draft_activity": "Gang drug labs, grows and drug storage sites",
+      "examples": [
+        "Ocean Beach Lab"
+      ]
+    },
+    {
+      "id": "apollo_aggregates_stash",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left this Unsure: Final Chapter cocaine is stashed there, but the site belongs to a construction company. Unknown stays vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Apollo_Aggregates",
+        "https://lootandmoneymap.com/guides/drug-locations/"
+      ],
+      "draft_activity": "Apollo Aggregates warehouse stash",
+      "examples": [
+        "Apollo Aggregates site northeast of Hamlet"
+      ]
+    },
+    {
+      "id": "other_fixed_drug_stashes",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left these Unsure: sources do not consistently identify the owner. Unknown stays vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://lootandmoneymap.com/guides/drug-locations/",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Other fixed drug stashes",
+      "examples": [
+        "Stilt house off Corsair Key",
+        "Small Weed Farm",
+        "Sunlite Motel room 3C"
+      ]
+    },
+    {
+      "id": "loose_drug_caches",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Bryan decision 9: loose drug caches stay vanilla. Drug content alone does not establish ownership.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://lootandmoneymap.com/guides/drug-locations/"
+      ],
+      "draft_activity": "Loose drug caches",
+      "examples": [
+        "Chest behind Donnie's trailer",
+        "Donnie's sunken boat"
+      ]
+    },
+    {
+      "id": "find_the_lost_drugs",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Optional scripted activity started by Cal Hampton. Mission gate stands the mod down.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gtaboom.com/gta-6-find-the-lost-drugs-guide-394e"
+      ],
+      "draft_activity": "Find the Lost Drugs",
+      "examples": [
+        "Grassrivers",
+        "Burned Houses",
+        "Pelican Valley",
+        "fourth search area"
+      ]
+    },
+    {
+      "id": "cocaine_flamingos",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left these Unsure: collectibles with no specific criminal owner. Unknown stays vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Cocaine_Flamingos"
+      ],
+      "draft_activity": "Cocaine flamingos",
+      "examples": [
+        "125 collectible flamingos across Leonida"
+      ]
+    },
+    {
+      "id": "gang_members_away_from_sites",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left this Unsure. Approved types describe places. Phase 1 keeps the three types; street encounters stay vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://bromodding.com/gta-6-gangs/"
+      ],
+      "draft_activity": "Gang members encountered away from their sites",
+      "examples": [
+        "Final Chapter MC around Ambrosia",
+        "PTT Youngin$ in Southside and Vice-Dale County"
+      ]
+    },
+    {
+      "id": "strangers_and_freaks",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Scripted missions, whatever the target. Mission gate stands the mod down.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Strangers_%26_Freaks_in_GTA_VI",
+        "https://www.gta.wiki/wiki/Gang_Operations"
+      ],
+      "draft_activity": "Strangers & Freaks and other optional missions",
+      "examples": [
+        "Kirk's Skunk Ape hunt",
+        "Moses Watkins",
+        "Tyrone Russo",
+        "Randy Kozlov",
+        "Hit Kingpin Bowling"
+      ]
+    },
+    {
+      "id": "street_racing",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left this Unsure. A race has no single criminal owner. Keep normal police behavior.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://gtaready.com/explainers/gta-6-side-activities",
+        "https://www.gta.wiki/wiki/100%25_Completion_in_GTA_VI"
+      ],
+      "draft_activity": "Street racing and race challenges",
+      "examples": [
+        "Yago's races from Chapter 3 in Salton",
+        "40 unique races"
+      ]
+    },
+    {
+      "id": "leisure_activities",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Legitimate recreation or unscripted free roam. Not a criminal business. Scripted introductory missions remain vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://gtaready.com/explainers/gta-6-side-activities",
+        "https://www.gta.wiki/wiki/100%25_Completion_in_GTA_VI"
+      ],
+      "draft_activity": "Leisure and outdoor activities",
+      "examples": [
+        "Fishing",
+        "hunting with Bret Vogel",
+        "mud bogging",
+        "mini golf",
+        "pool",
+        "shooting ranges",
+        "Top Fun drones",
+        "diving"
+      ]
+    },
+    {
+      "id": "classic_car_collection",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Draft left this Unsure: original ownership is not clear. Unknown stays vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://gtasix.org/en/guide/businesses/"
+      ],
+      "draft_activity": "Classic car collection",
+      "examples": [
+        "Abandoned classic cars for the collector Wyman (Ultimate Edition)"
+      ]
+    },
+    {
+      "id": "progress_challenges",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Challenges are goals, not a single target. Classify by the actual target of each crime; this row itself stays vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Challenges_in_GTA_VI"
+      ],
+      "draft_activity": "Progress challenges",
+      "examples": [
+        "Stick Ups",
+        "Carjacking Pro"
+      ]
+    },
+    {
+      "id": "random_event_drug_deals",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Scripted random events. Never overridden while the event is active.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI"
+      ],
+      "draft_activity": "Drug deals, smuggling and drugs in transit",
+      "examples": [
+        "Deal Gone Wrong",
+        "Swamp Deal",
+        "Smuggling Plane Deal at Wild Hog Point",
+        "Plane Crash at Key Lento"
+      ]
+    },
+    {
+      "id": "random_event_gang_encounters",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Scripted random events. A later raid on a known gang operation is classified normally once the event has ended.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI"
+      ],
+      "draft_activity": "Gang encounters and pursuits",
+      "examples": [
+        "Gang Ambush Outside a Store",
+        "San4San Drive-By",
+        "Following the Pill Dealers",
+        "Car Theft at Status Auto Imports"
+      ]
+    },
+    {
+      "id": "random_event_robberies_in_progress",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Scripted random events. Stores and trucks involved also remain legit.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI"
+      ],
+      "draft_activity": "Robberies in progress by other criminals",
+      "examples": [
+        "PTT Store Robbery",
+        "Banana Robbery",
+        "Armored Truck Robbery",
+        "ATM Theft"
+      ]
+    },
+    {
+      "id": "random_event_police_civilian",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Scripted random events.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Random_Events_in_GTA_VI"
+      ],
+      "draft_activity": "Police and civilian encounters",
+      "examples": [
+        "Corrupt Cops Shake Down a Driver (Capri)",
+        "Police Raid a Gang Hangout",
+        "Help the Sahara Delivery Driver"
+      ]
+    },
+    {
+      "id": "player_garages",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Bryan decision 7: player garages, safehouses and player-owned property are vanilla.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://gtasix.org/en/guide/businesses/",
+        "https://www.gta.wiki/wiki/Safehouses_in_GTA_VI"
+      ],
+      "draft_activity": "Purchased garages",
+      "examples": [
+        "Mitchel Auto Center",
+        "7th Avenue Garage"
+      ]
+    },
+    {
+      "id": "player_safehouses",
+      "class": "public",
+      "category": "public",
+      "activity_type": "vanilla",
+      "reason": "Bryan decision 7: player garages, safehouses and player-owned property are vanilla. Civilians there stay protected.",
+      "illegal_operation": false,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified",
+      "sources": [
+        "https://www.gta.wiki/wiki/Safehouses_in_GTA_VI"
+      ],
+      "draft_activity": "Player safehouses",
+      "examples": [
+        "Jason's house in Key Lento",
+        "Starlet Motel",
+        "Bayside Safehouse"
+      ]
+    }
+  ]
+}

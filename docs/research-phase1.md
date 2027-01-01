@@ -2,9 +2,12 @@
 
 This note uses NativeDB (`nativedb/natives-1794606036.json`, 6,829 natives), ViceHook's added names (`nativedb/native-names.json`), the SDK headers, the SDK docs, and `notebook/`. Nothing here was run in the real game. Passing the fake-game tests does not prove any of these natives.
 
+This revision follows `docs/design-phase1.md` on `main` (PR #4) and Forseti's round-2 notes on PR #2. It adds Q3 (civilian death vs non-lethal harm), the global brawl rule, the front override, `VI_GET_PROPERTY_OWNERS`, and the unverified seed file `data/locations.json`. Gameplay C++ is still out of scope.
+
 Confidence tags used below:
 
 - **named & documented**: the name and id appear in NativeDB and/or the ViceHook SDK (`natives.h` / `native-names.json`). NativeDB confidence is given in parentheses.
+- **corroborated**: NativeDB marks the name `corroborated`. The name sits where the game's order says it should. Behaviour is not checked unless the notebook says so.
 - **seen in notebook**: the kit notebook recorded a game or fake-game observation. The entry is cited.
 - **guessed**: a proposed use that the tables and notebook do not confirm.
 
@@ -12,7 +15,9 @@ NativeDB `verified-*` means ViceHook checked behaviour. `corroborated` / `inferr
 
 ## Phase 1 goal
 
-Robbing or attacking a **legit establishment** should leave police response and wanted stars as the game normally does them. Taking on a **criminal-owned location** (gang hideout, drug front, other criminal establishment) should produce **no police dispatch and no wanted stars**. After that incident, normal wanted behaviour must come back.
+Robbing or attacking a **legit establishment** should leave police response and wanted stars as the game normally does them. Taking on a **criminal-owned location** (gang hideout, drug site, criminal business, or a game-marked front) should produce **no police dispatch and no wanted stars** for crimes against that place or its listed holders. After that incident, normal wanted behaviour must come back.
+
+Separately, **non-lethal unarmed fist fights** with NPCs other than cops give no stars anywhere (design section 1a). Killing a civilian is vanilla, including at a criminal location. Attacking a cop is always vanilla.
 
 The open question in `docs/project-plan.md` is how the game marks a place as legit vs criminal-owned.
 
@@ -49,7 +54,7 @@ GTA VI in this build has a first-class **robbery location** list (shops and simi
 | `PED::IS_PED_IN_MELEE_COMBAT` | `0xE152AEA6B1DF64D3` | named & documented (`corroborated`); seen in notebook (`notebook/functions.md`, "Orders to characters") | Melee fight in progress. |
 | `ENTITY::HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY` | `0xEEBC537984918413` | named & documented (`corroborated`); seen in notebook (`notebook/functions.md`, marked probable) | Who damaged whom. Better than watching health, which can drop by itself (`notebook/faults.md`). |
 | ViceHook event `wanted_changed` | SDK `eventSubscribe` | named & documented (SDK `docs/wiki/cpp-events-and-storage.md`) | Fires when wanted stars change: `{"level":N,"was":M}`. |
-| Kerosene `KEROSENE_EVENT_WANTED_CHANGED` | addon API 1.3 | named & documented (`docs/KEROSENE-ADDONS.md`) | Same idea from Kerosene. |
+| Kerosene `KEROSENE_EVENT_WANTED_CHANGED` | addon API 1.3 | named & documented (`docs/KEROSENE-ADDONS.md`) | Same idea from Kerosene: `level` and `was` only. |
 
 There is **no** NativeDB native named `GET_NAME_OF_ZONE` or `GET_ZONE_AT_COORDS` in this build. Street names exist: `PATHFIND::GET_STREET_NAME_AT_COORD` `0x4B3E1B3FD14BEF8D` (named & documented, `corroborated`). Law jurisdiction exists: `VI_GET_LAW_AREA_AT_COORDS` `0x59419E5A4F5129FB` and `VI_GET_LAW_AREA_OF_PED` `0xDF23DD34C99FFEF8` (named & documented, `verified-descriptive`). Those law areas say **which faction answers**, not whether a shop is legit.
 
@@ -68,7 +73,7 @@ The notebook does **not** yet record a robbery or a wanted incident from a shop.
 
 Bryan approved a fallback: if the engine cannot reliably say who owns a location, a **hard-coded / curated list of activity types that count as criminal** is acceptable. Examples: gang hideout raids, drug or stash locations, and criminal-business encounters.
 
-Bragi's design (`docs/design-phase1.md`, drafted in parallel on `bragi/design-phase1`, not on this branch) already puts classification in a **per-location data file** of id, class and reason. Unknown means vanilla. The recommendation below is shaped so that file is the source of truth, and a curated activity-type list is one field on each entry.
+Bragi's design (`docs/design-phase1.md` on `main`) puts classification in a **per-location data file** of id, class and reason. Unknown means vanilla. The recommendation below is shaped so that file is the source of truth. The approved activity-type list is compiled into the mod; the data file only classifies locations.
 
 ### Side-by-side evaluation
 
@@ -79,13 +84,14 @@ Bragi's design (`docs/design-phase1.md`, drafted in parallel on `bragi/design-ph
 | **Ped relationship groups** | Weak. Groups exist, but `notebook/missions.md` lists relationships between groups as **untested**. A clerk and a gang member may or may not share a group. | High: group hashes are undocumented for this purpose and may differ by encounter. | A hostile ped near a legit shop (robbery in progress, random fight) could look "criminal". | A hideout whose guards use a generic combat group would be missed. | Another combat or gang mod can change groups under us. |
 | **Script / mission state** | Strong as a **gate** (stand down in a story mission). Weak as a free-roam classifier: mission state does not say a shop is criminal-owned. Script-name hashes can mark a *running activity* if we know the names. | High for script names: they are build-specific and not listed in NativeDB. | A mission script that reuses a hideout interior could look like a free-roam raid. | Many free-roam crimes never start a named script we can see. | Mission mods and story updates change script names. |
 | **Robbery-location hash** | Best engine **identity** for shops. About-text: "such as a shop". Whether hideouts are in that list is unknown. | Medium: hashes from a survey. | A robbery location that is a legit store must stay legit. | Hideouts that are not robbery locations are missed. | Other mods that add robbery locations would be unknown → vanilla. |
-| **Curated activity-type list** (approved fallback) | High **once the list is right**: we decide that `gang_hideout_raid`, `drug_or_stash`, `criminal_business` count as criminal. The engine only has to tell us *which* activity is happening. | Medium and ongoing: each new hideout or DLC site needs a row. Reviewable in PRs. | Low if unknown → vanilla, and if legit fronts stay tagged legit (Bragi edge case 4). A wrong row is a visible, fixable bug. | Any criminal site not yet in the file. Acceptable: missed immunity is vanilla GTA. | Best compatibility: other mods do not have to expose ownership. Unknown stays vanilla, so we do not fight another mod's wanted-level changes. |
+| **Property owners** (`VI_GET_PROPERTY_OWNERS`) | Weak as a criminal/legit classifier. It returns **character name hashes** of owners of a property id, or 0 if the property is not in the owned-property table. Scripts compare those hashes with `VI_GET_PLAYER_CHARACTER_HASH`. That can mark **player-owned** property. It does not say a shop is a gang hideout. | Medium: property ids and character hashes need a survey. Walking the returned list from a plugin is untested; this build has no named list-walk native. | Treating every owned property as criminal would be wrong. Player garages and safehouses are vanilla (design, Bryan decision 7). | Gang hideouts that are not in the owned-property table are missed. | Other mods that change property ownership would desync a hash list. Unknown stays vanilla. |
+| **Curated activity-type list** (approved fallback) | High **once the list is right**: the compiled policy treats `gang_hideout_raid`, `drug_or_stash` and `criminal_business` as criminal. The data file assigns those types to locations. The engine only has to tell us *which* location is involved. | Medium and ongoing: each new hideout or DLC site needs a row. Reviewable in PRs. | Low if unknown → vanilla, and if unflagged legit-looking fronts stay tagged legit. A game-marked front is criminal only under the edge-4 override. A wrong row is a visible, fixable bug. | Any criminal site not yet in the file. Acceptable: missed immunity is vanilla GTA. | Best compatibility: other mods do not have to expose ownership. Unknown stays vanilla, so we do not fight another mod's wanted-level changes. |
 
-Engine-driven ownership is not available as a single reliable native. The curated activity list is the workable classifier. Engine signals remain the way we *detect* that an activity is happening and *where*.
+Engine-driven ownership is not available as a single reliable native. The curated data file, filtered by the compiled activity-type list, is the workable classifier. Engine signals remain the way we *detect* that an activity is happening and *where*. `VI_GET_PROPERTY_OWNERS` can help mark player-owned property as vanilla; it does not classify gang turf.
 
 ### Runtime detection for the curated option
 
-The data file says which activity types are criminal. At runtime the mod still has to notice that the player is in one of those activities. Use a combination; no single signal is enough.
+The approved activity-type list (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is compiled into the mod. The data file only classifies locations: each row's `class`, `activity_type`, `category` and matcher keys. At runtime the mod still has to notice that the player is acting against one of those locations. Use a combination; no single signal is enough.
 
 **1. Mission / scripted-random-event gate (always first)**
 
@@ -158,7 +164,11 @@ Relationship groups help answer Bragi's "who you hit": if the target's group is 
 | `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` | `0x9CC1940246AC4957` | named & documented (`inferred-descriptive`) | Location near a point. |
 | `VI_GET_ROBBERY_LOCATION_DATA` | `0x31A680B23ADA811A` | named & documented (`inferred-descriptive`) | Position, id, state. |
 | `VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE` | `0xBB37C9E0E033A2A5` | named & documented (`inferred-descriptive`) | Alarm on. |
-| Robbery hash ⇒ activity type | | guessed | Data file assigns `legit_shop` vs `criminal_business`. |
+| Robbery hash ⇒ activity type | | guessed | Data file assigns `legit` vs `criminal`. |
+
+**7. Property identity and owners**
+
+See the dedicated `VI_GET_PROPERTY_OWNERS` section below. Property ids can identify a place. Owner character hashes can mark player-owned property. Neither signal classifies a gang hideout as criminal.
 
 **Combination at runtime**
 
@@ -167,10 +177,10 @@ Who you hit decides, not where you stand (Bragi's Phase 1 rule). **Position may 
 1. If a story mission or scripted random event is running, or that state cannot be read, stand down.
 2. Identify the crime **target** (the ped, vehicle, or business that was hit), for example the victim ped's relationship group or faction, or the entity and its owner. If the target cannot be identified, stay vanilla.
 3. Resolve a location key for that target: `match.robbery_location_hash`, else `match.interior_name_hash` (and `match.room_key` if needed), else `bounds`. Player position alone is not a location key for immunity. Position may only narrow a match already tied to an identified target (inside `bounds`, or within spillover).
-4. Look up that key. Immunity requires **both** `class` = `criminal` **and** `activity_type` on the compiled approved list (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`). If the two disagree, or either is missing, vanilla. Category toggles filter by `category`.
+4. Look up that key. Immunity requires **both** `class` = `criminal` **and** `activity_type` on the compiled approved list (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`). If the two disagree, or either is missing, vanilla. Category toggles filter by `category`. A legit-looking front is criminal only when the edge-4 override also holds (`illegal_operation: true` and a `reason` that says the game lists it as an Illegal Operation). The override covers only that entry's own bounds, interior and room.
 5. Require holder verification: the target must be the criminal place itself, a ped whose relationship group is listed in `faction`, or a vehicle listed in `vehicles`. Empty holder lists do **not** grant immunity from a location match alone.
 6. Only vehicles the data lists as owned are immune. An unlisted vehicle is vanilla wherever it is parked and whoever drives it.
-7. Civilians, cops, and legit businesses stay vanilla even inside a criminal location. A listed script hash may confirm an activity; it never overrides a legit, public, or unknown target.
+7. Cops stay vanilla everywhere, including inside a criminal location. Killing a civilian is vanilla everywhere. Non-lethal harm to a civilian at an enabled criminal location is immune (design edge 2). A listed script hash may confirm an activity; it never overrides a legit, public, or unknown target.
 8. No matching entry, or unidentified target → unknown → vanilla.
 
 ### Recommended approach and fallback order
@@ -182,21 +192,56 @@ Fallback order when classifying a crime:
 1. **Mission / random-event gate.** Story mission, scripted random event, or unreadable state → vanilla.
 2. **Identify the target.** If the target cannot be identified, → vanilla. Never use the player's position as a substitute target.
 3. **Data-file match by `match.robbery_location_hash`** of that target.
-4. **Data-file match by `match.interior_name_hash`** (and `match.room_key` if needed).
-5. **Data-file match by `bounds`** for outdoor hideouts and street stash encounters. Bounds narrow a match; they do not grant immunity by themselves.
-6. **Holder / owner verification (required).** The target must be the criminal place, a ped whose relationship group is in `faction`, or a vehicle listed in `vehicles`. Empty holder lists are not enough. A listed script hash may confirm the activity; it does not classify alone.
-7. **Class and activity policy.** Immune only if `class` is `criminal` **and** `activity_type` is on the approved list. Disagreement or a missing field → vanilla.
-8. **Unknown.** No row, unidentified target, civilian, cop, legit business, unlisted vehicle, or activity type not on the approved list → vanilla.
+4. **Data-file match by `match.interior_name_hash`** (and `match.room_key` if needed). A front override never spills into a surrounding legit business that has its own interior or room.
+5. **Data-file match by `bounds`** for outdoor hideouts and street stash encounters. Bounds narrow a match; they do not grant immunity by themselves. A front override covers only that entry's own bounds.
+6. **Property match (optional survey key).** If a surveyed `property` id is stored on the row, `VI_GET_PROPERTIES_PLAYER_IS_IN` / `VI_GET_PROPERTY_OWNERS` may confirm which property the player is in, or that the player owns it. Player-owned property is vanilla. A property owner list never classifies a place as criminal.
+7. **Holder / owner verification (required).** The target must be the criminal place, a ped whose relationship group is in `faction`, or a vehicle listed in `vehicles`. Empty holder lists are not enough. A listed script hash may confirm the activity; it does not classify alone.
+8. **Class and activity policy.** Immune only if `class` is `criminal` **and** `activity_type` is on the approved list. Disagreement or a missing field → vanilla. For a legit-looking front, also require `illegal_operation: true` and a `reason` that records the game's Illegal Operation mark.
+9. **Unknown.** No row, unidentified target, cop, legit business, unlisted vehicle, player-owned property, or activity type not on the approved list → vanilla. Non-lethal civilian harm at an enabled criminal location follows edge 2; a civilian kill is vanilla.
 
-Do not classify from relationship group, law area, script name, or player position alone. Do not treat a whole zone as criminal. Hitting a civilian or attacking a cop stays vanilla inside a criminal location as well as outside it.
+Do not classify from relationship group, law area, script name, property-owner list, or player position alone. Do not treat a whole zone as criminal. Attacking a cop stays vanilla inside a criminal location as well as outside it. Killing a civilian stays vanilla everywhere.
 
 Default remains: false "criminal" is worse than a missed hideout.
 
 `VI_DOES_SHOP_OFFER_ITEM` `0xD790C2F4B1F419C5` (named & documented, `verified-descriptive`) can confirm a shop counter during a survey. It does not assign an activity type.
 
+### `VI_GET_PROPERTY_OWNERS`
+
+Looked up in NativeDB, `native-names.json`, and `natives.h`. The notebook and SDK docs do not mention it. Nothing was run in the game.
+
+| Native | Id | Signature | Tag | Documented behaviour |
+|---|---|---|---|---|
+| `PATHFIND::VI_GET_PROPERTY_OWNERS` | `0x53C4A60D683DA651` | `Any VI_GET_PROPERTY_OWNERS(int p0)` | named & documented (`inferred-descriptive`) | `(property) -> list`. Name hashes of the characters that own a property. Code: finds the property in the table of owned properties and copies the character list; **gives 0 when the property is not in the table**. Scripts walk the list and compare each entry with `VI_GET_PLAYER_CHARACTER_HASH`. |
+| `PATHFIND::VI_GET_PROPERTIES_OWNED_BY_CHARACTER` | `0xB2D3D1F420EDAE03` | `Any VI_GET_PROPERTIES_OWNED_BY_CHARACTER(int p0)` | named & documented (`inferred-descriptive`) | Inverse: properties a character owns. Scripts pass the player's character. |
+| `PATHFIND::VI_GET_PLAYER_CHARACTER_HASH` | `0x6BB683FC651CCE47` | `int VI_GET_PLAYER_CHARACTER_HASH(int p0)` | named & documented (`verified-descriptive`) | Player character hash, for the owner-list comparison. |
+| `_UNNAMED::VI_GET_ALL_PROPERTIES` | `0x0AA0D35B0AD89469` | `Any VI_GET_ALL_PROPERTIES()` | named & documented (`inferred-descriptive`) | Every property id. Scripts then ask `VI_GET_PROPERTY_OWNERS` about each. |
+| `PATHFIND::VI_GET_PROPERTIES_PLAYER_IS_IN` | `0x7D0EAC92549AC8DD` | `Any VI_GET_PROPERTIES_PLAYER_IS_IN()` | named & documented (`inferred-descriptive`) | Property areas the player is in now. Each entry has the property hash and the kind of area, such as `INTERIOR`. |
+| `_UNNAMED::VI_GET_PROPERTY_META_DATA` | `0x0BBFCA70F8D303A0` | `BOOL VI_GET_PROPERTY_META_DATA(int p0, Any p1)` | named & documented (`inferred-descriptive`) | Estate type bits: 1 safehouse, 2 stash house, 4 vehicle parking, 8 boat parking, 16 aircraft parking. |
+| `PATHFIND::VI_GET_ENTITY_FROM_PROPERTY` | `0x38C1AF6813EE286F` | `Entity VI_GET_ENTITY_FROM_PROPERTY(int p0)` | named & documented (`inferred-descriptive`) | Entity that belongs to a property, or 0. |
+
+**Can it identify owners as an engine signal?** Partially. It can name the **characters** that own a property that is already in the owned-property table. Scripts use that to ask "does the player own this?". It does **not** return a gang, a business name, or a legit/criminal flag. A property missing from the table returns 0, so many shops and hideouts may not be properties at all. Walking the `Any` list from a plugin is **guessed**: this build has no named `GET_LIST_SIZE` / list-item native, and the notebook never called these functions.
+
+**Fallback order.** Keep the curated file as the classifier. After a survey, a stored property id may help identity (which place) and may mark player-owned garages and safehouses as vanilla. Do not treat a non-player owner hash as proof of a criminal business. Stash-house estate type bit 2 is a survey hint only until tested.
+
+### Front override (design edge 4)
+
+By default, a business that looks legit is legit. A curated row overrides that only when **all three** hold:
+
+1. `class` is `criminal`
+2. `activity_type` is on the compiled approved list
+3. `illegal_operation` is `true`, and `reason` notes that the game itself lists the place as an **Illegal Operation**
+
+The override covers **only that entry's own bounds, interior and room**. It never covers a surrounding legit business. Bryan marked Exotic Animals Front, Cigar Import Front, Gas Station Meth Front and Backroom Weed Front this way. Killing a civilian and attacking cops still follow edges 2 and 10. A test row missing any one of the three conditions stays vanilla.
+
+Fences that operate through public-facing shops (Tropik Haze, Leonida Auto World, Pay 'n' Spray) stay legit unless a later row meets the same three conditions. Back-alley fences are ordinary `criminal_business` rows, not front overrides.
+
+### Seed data file
+
+`data/locations.json` is the first-pass seed from Bryan's classification draft. Every row has `verification: "unverified"`. Matcher hashes and bounds are null until an in-game survey fills them. Each row keeps the draft's source links. The file is not loaded by the scaffold plugin. `python3 tools/validate_locations.py` checks that the JSON parses and that every row is unverified and has the required fields.
+
 ### Example data-file schema
 
-Sketch only. No data file is added in this PR. Canonical field names follow Bragi's design (`schema_version`, `class`, `faction`, `bounds`, `category`, `vehicles`). Matcher keys `robbery_location_hash`, `interior_name_hash` and `room_key` stay, as Bragi is adding them. The approved activity-type list is compiled into the mod, not stored in this file. Phase 2 can layer a payoff override on the target's effective class without changing the matcher.
+Canonical field names follow Bragi's design (`schema_version`, `class`, `faction`, `bounds`, `category`, `vehicles`, `activity_type`, `illegal_operation`, `reason`). Matcher keys `robbery_location_hash`, `interior_name_hash` and `room_key` stay. The approved activity-type list is compiled into the mod, not stored in this file. Phase 2 can layer a payoff override on the target's effective class without changing the matcher.
 
 ```json
 {
@@ -208,6 +253,7 @@ Sketch only. No data file is added in this PR. Canonical field names follow Brag
       "category": "hideout",
       "activity_type": "gang_hideout_raid",
       "reason": "Game presents this as a gang hideout raid",
+      "illegal_operation": false,
       "faction": [],
       "bounds": {
         "core": { "x": 0.0, "y": 0.0, "z": 0.0, "radius": 25.0 },
@@ -216,9 +262,27 @@ Sketch only. No data file is added in this PR. Canonical field names follow Brag
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
-        "interior_name_hash": "0x00000000",
+        "interior_name_hash": null,
         "room_key": null
-      }
+      },
+      "verification": "unverified"
+    },
+    {
+      "id": "example_front",
+      "class": "criminal",
+      "category": "criminal_business",
+      "activity_type": "criminal_business",
+      "reason": "Game lists this place as an Illegal Operation",
+      "illegal_operation": true,
+      "faction": [],
+      "bounds": null,
+      "vehicles": [],
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
+        "room_key": null
+      },
+      "verification": "unverified"
     },
     {
       "id": "example_corner_store",
@@ -226,14 +290,16 @@ Sketch only. No data file is added in this PR. Canonical field names follow Brag
       "category": "legit_shop",
       "activity_type": "legit_shop",
       "reason": "Lawful business with a till",
+      "illegal_operation": false,
       "faction": [],
       "bounds": null,
       "vehicles": [],
       "match": {
-        "robbery_location_hash": "0x00000000",
-        "interior_name_hash": "0x00000000",
+        "robbery_location_hash": null,
+        "interior_name_hash": null,
         "room_key": null
-      }
+      },
+      "verification": "unverified"
     }
   ]
 }
@@ -243,13 +309,13 @@ Rules for that file:
 
 - `class` is `legit`, `criminal`, `public`, or omitted (unknown → vanilla).
 - A place is immune only if `class` is `criminal` **and** `activity_type` is on the compiled approved list (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`). If they disagree, or either is missing, vanilla.
-- `category` is `hideout` or `criminal_business` for criminal entries. A mismatch with `activity_type` is vanilla.
+- `category` is `hideout` for `gang_hideout_raid` (Gang hideouts toggle) and `criminal_business` for both `drug_or_stash` and `criminal_business` (Criminal businesses toggle). A mismatch with `activity_type` is vanilla.
+- A legit-looking front is criminal only with `class: criminal`, an approved `activity_type`, and `illegal_operation: true` with a `reason` that records the game's Illegal Operation mark. The override covers only that entry's own bounds, interior and room.
 - `faction` lists holder relationship groups. `vehicles` lists vehicles owned by the location or its holders. An unlisted vehicle is vanilla wherever it is parked.
 - Match keys are optional per entry; the first non-null key that hits wins, in the fallback order above. `bounds` may narrow a match and never grants immunity alone.
 - Empty `faction` / `vehicles` does **not** grant immunity from a location match alone. A criminal entry still needs an identified target that is the place or a listed holder or owned vehicle.
 - Unknown hashes are ignored.
-
-Bragi should own the first filled list after a survey session Bryan allows. Until that list exists, Phase 1 cannot classify.
+- Seed rows stay `verification: "unverified"` until a permitted in-game survey fills hashes and bounds.
 
 ## (c) Suppressing dispatch and wanted stars only in the criminal case
 
@@ -261,10 +327,10 @@ Bragi should own the first filled list after a survey session Bryan allows. Unti
 | `PLAYER::GET_PLAYER_WANTED_LEVEL` | `0xF6740262543ACD06` | named & documented (`verified-medium`); seen in notebook | Read stars before and after. |
 | `PLAYER::CLEAR_PLAYER_WANTED_LEVEL` | `0x6D738559B1B46693` | named & documented (`verified-medium`); seen in notebook (`notebook/functions.md` and `notebook/missions.md`) | Resets wanted level to 0. Call only when `stars_before == 0` **and** the rise is positively attributed to a criminal-classified crime. Never when `stars_before > 0`. |
 | `PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL` | `0x88C97E5E37D82C5F` | named & documented (`inferred-medium`); seen in notebook (`notebook/functions.md`, "Police") | Raises wanted level at once. Useful in a later research session, not for Phase 1 suppression. |
-| `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` | `0xB6D3463D3684A7C8` | named & documented (`inferred-descriptive`) | This script stops the player getting a wanted level; other scripts' blocks stay. Best candidate for "no stars during this incident". |
+| `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` | `0xB6D3463D3684A7C8` | named & documented (`inferred-descriptive`) | This script stops the player getting a wanted level; other scripts' blocks stay. Best candidate for "no new stars during this incident". ViceHook's notes say any script in that list "stops new law records for the ped". |
 | `VI_IS_WANTED_LEVEL_BLOCKED` | `0x607BEC74A4846816` | named & documented (`verified-descriptive`) | True while a ped can't get a wanted level. Confirmed in 3 of 3 checks after `_SET_DISABLE_PLAYER_WANTED_LEVEL` (ViceHook names evidence, `docs/compat/larp-20261225-names.txt`; not in the kit notebook). |
 | `PLAYER::_SET_DISABLE_PLAYER_WANTED_LEVEL` | `0xC6E004E4798B2EC7` | named & documented (`guide`) | Guide name for a wanted-level disable switch. Prefer the `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` pair until this is tested. |
-| `PLAYER::SET_POLICE_IGNORE_PLAYER` | `0x3CDC5451252F7504` | named & documented (`inferred-high`) | Police ignore the player. Broader than one incident; restore on exit. |
+| `PLAYER::SET_POLICE_IGNORE_PLAYER` | `0x3CDC5451252F7504` | named & documented (`inferred-high`) | Police ignore the player. Global. Phase 1 must not use it, including as "restore on exit". |
 | `PLAYER::SUPPRESS_CRIME_THIS_FRAME` | `0x2A828C7687AE881B` | named & documented (`corroborated`) | Must be called every frame while suppression is on. Crime-type arguments are not documented in the notebook. |
 | `LAW::NUM_CRIMES_SUPPRESSED` | `0x6E0B837F3F717FB3` | named & documented (`corroborated`) | Read-back for the suppress call. |
 | `VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED` | `0x37C62CA51CFFFBFF` | named & documented (`inferred-descriptive`) | False: this incident may not send more police. |
@@ -280,24 +346,39 @@ Bragi should own the first filled list after a survey session Bryan allows. Unti
 
 ### Recommended suppression
 
-Phase 1 never adds stars, never clears stars the player already holds, and never touches a mission's wanted level (Bragi edge cases 5, 6 and 9).
+Phase 1 never adds stars, never clears stars the player already holds, and never touches a mission's wanted level (design edges 5, 6 and 9).
 
-While a **criminal-classified** incident is active, the target is identified as that place or its holders, **and** `stars_before == 0`:
+**Intended behaviour when stars are already held (design edge 5).** Held stars are kept. No new stars are added for crimes against the criminal location. A chase under way continues. The hideout is not a refuge and not a free escape.
+
+**Fallback.** A full stand-down when `stars_before > 0` is used only if the engine cannot reliably attribute a star increase to the immune crime while the player is already wanted. Stand-down leaves the held stars unchanged.
+
+While a **criminal-classified** incident is active and the target is identified as that place or its holders:
 
 1. Remember `stars_before` (`GET_PLAYER_WANTED_LEVEL`) and whether `VI_IS_WANTED_LEVEL_BLOCKED` was already true.
-2. If `stars_before > 0`, do **not** suppress. Stand down to vanilla so a chase under way continues. The hideout is no refuge.
-3. If `stars_before == 0`, call `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, TRUE)`. ViceHook's name notes say any script in that list "stops new law records for the ped" (`nativedb/native-names.json`). That is why a later civilian or cop crime cannot be detected by waiting for a *new* wanted incident.
+2. If `stars_before == 0`, call `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, TRUE)`. ViceHook's name notes say any script in that list "stops new law records for the ped" (`nativedb/native-names.json`). That is why a later civilian, cop, or legit-business crime cannot be detected by waiting for a *new* wanted incident.
+3. If `stars_before > 0`, do **not** clear. Keep the held stars. Attribute any later increase with the path below. If attribution works, suppress only the increase that belongs to the immune crime, without lowering the held level. If attribution fails, stand down to vanilla for that encounter and leave the held stars alone.
 4. If an incident id exists for the criminal crime only, `VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED(id, FALSE)`.
 5. Optionally add a dispatch spawn sphere around the criminal location and keep its handle. Remove it on every exit.
 6. Call `SUPPRESS_CRIME_THIS_FRAME` each tick only if research shows the block-by-script native is not enough **and** the current target is still criminal-classified. Argument meaning is **guessed**.
 
-`CLEAR_PLAYER_WANTED_LEVEL` may be called only when **both** are true: `stars_before == 0`, **and** the increase is positively attributed to a criminal-classified crime against an identified criminal target or holder. If `stars_before > 0`, never clear: stand down to vanilla so a chase under way continues. Hideouts are not a free escape. If attribution is unknown, stand down rather than erase stars. `VI_CLEAR_REPORTED_CRIMES` is not a Phase 1 tool until a session shows it can drop only the criminal report.
+### Attributing a star increase
+
+`KEROSENE_EVENT_WANTED_CHANGED` and ViceHook `wanted_changed` give only `level` and `was`. They do not name the crime. Attribution, if it works, has to combine:
+
+1. **Timing.** The increase arrives in the same short window as a tracked hostile act against an identified criminal target or holder.
+2. **Law record / crime type.** `VI_GET_PED_WITNESSED_CRIME` copies the first active crime a witness knows: position at byte 16, crime name hash at byte 32, crime type at byte 132. `LAW::_GET_CRIME_DISPATCH_TYPE_FOR_PLAYER` is a `guide` name only. Crime-type numbers are unknown until a survey records them.
+3. **Incident coords.** `VI_GET_WANTED_INCIDENT_BY_PLAYER` + `VI_GET_WANTED_INCIDENT_COORDS` (and `VI_GET_WANTED_INCIDENT_INFO`) place the incident. Coords may narrow a match already tied to an identified target. They never grant immunity.
+4. **Target.** Damage and combat natives name who was hit. Concurrent vanilla crimes are detected by the target (civilian kill, cop, legit business, theft), not by waiting for a new wanted incident while a script block is on.
+
+If any of those disagree, or the crime type cannot be read, attribution fails. Design assumption 5: never reset to a remembered star level. If the player is already wanted and the increase cannot be attributed, stand down and leave held stars unchanged.
+
+`CLEAR_PLAYER_WANTED_LEVEL` may be called only when **both** are true: `stars_before == 0`, **and** the increase is positively attributed to a criminal-classified crime against an identified criminal target or holder. If `stars_before > 0`, never clear. If attribution is unknown, stand down rather than erase stars. `VI_CLEAR_REPORTED_CRIMES` is not a Phase 1 tool until a session shows it can drop only the criminal report.
 
 Do **not** use `SET_MAX_WANTED_LEVEL(0)` at all in Phase 1. It is global, clears held stars, and would hide a concurrent legit, civilian, or cop crime. If `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` does nothing in this build, Phase 1 stands down to vanilla.
 
-`SET_POLICE_IGNORE_PLAYER(player, TRUE)` is also global. Do not use it as a fallback: it would ignore cops for concurrent vanilla crimes. If stars stay 0 but cops still arrive for the criminal target only, accept that and note it.
+`SET_POLICE_IGNORE_PLAYER(player, TRUE)` is also global. Do not use it as a fallback, and do not list it as something to restore on exit: Phase 1 never sets it. If stars stay 0 but cops still arrive for the criminal target only, accept that and note it.
 
-Detect a concurrent vanilla crime by the **target** (civilian, cop, legit business), using damage and combat natives, not by waiting for a new wanted incident while the script block is on. If a vanilla target is hit, lift suppression at once so that crime can raise stars.
+Detect a concurrent vanilla crime by the **target** (civilian kill, cop, legit business), using damage and combat natives, not by waiting for a new wanted incident while the script block is on. If a vanilla target is hit, lift suppression at once so that crime can raise stars.
 
 ### Restoring normal behaviour
 
@@ -309,17 +390,106 @@ Restore means: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, FALSE)` if **we** 
 
 ### Edge cases
 
-**The player is the robber.** Phase 1 judges the **target**, including the player robbing a place. If the player is on the location's robber list (`VI_GET_ROBBERY_LOCATION_OF_PED` / `VI_HAS_ROBBER_FLAG_SET`) or `VI_DOES_PED_HAVE_ROBBER_COMPONENT` is true, that only helps identify the encounter; it does not grant immunity by itself. Hitting a civilian or attacking a cop is vanilla **inside** the criminal location as well as outside it. Detect that by the damaged or combat target (`HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY`, `IS_PED_IN_COMBAT`), not by a new wanted incident: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` may stop new law records from forming. Law peds need a relationship or model check (**guessed**); `VI_IS_LAW_VEHICLE` is for cars. This split is the hardest edge case.
+**The player is the robber.** Phase 1 judges the **target**, including the player robbing a place. If the player is on the location's robber list (`VI_GET_ROBBERY_LOCATION_OF_PED` / `VI_HAS_ROBBER_FLAG_SET`) or `VI_DOES_PED_HAVE_ROBBER_COMPONENT` is true, that only helps identify the encounter; it does not grant immunity by itself. Attacking a cop is vanilla **inside** the criminal location as well as outside it. Killing a civilian is vanilla everywhere. Non-lethal harm to a civilian at an enabled criminal location is immune (edge 2). Detect those hits by the damaged or combat target (`HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY`, `IS_PED_IN_COMBAT`), not by a new wanted incident: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` may stop new law records from forming. Law peds need a faction, relationship or model check (**guessed**); `VI_IS_LAW_VEHICLE` is for cars. This split is the hardest edge case.
 
-**Overlapping crimes.** If a legit robbery, a civilian hit, or an attack on police overlaps a criminal hideout fight, **vanilla wins**: lift suppression so police respond. Track incidents as a set keyed by identified target. Suppression stays on only while every active tracked target is criminal-classified **and** `stars_before == 0`.
+**Overlapping crimes.** If a legit robbery, a civilian kill, or an attack on police overlaps a criminal hideout fight, **vanilla wins** for that overlapping crime: lift suppression so police respond. Track incidents as a set keyed by identified target. Suppression stays on only while every active tracked target is still allowed under the current rule (criminal-classified holders, or non-lethal civilian harm at that location, or a surviving unarmed brawl victim who is not a cop).
 
-**Saves and reloads.** Wanted level and heat are game state. A plugin reload (Insert) does not call `kerosene_addon_shutdown`; cleanup must run from `unloadHandlerRegister`. After a save load, do not assume our previous block is still on: read `VI_IS_WANTED_LEVEL_BLOCKED` and `GET_PLAYER_WANTED_LEVEL` and re-apply only if a criminal-classified target is still identified **and** `stars_before == 0`. ViceHook `save_started` / `save_done` cover free-roam autosave, not pause-menu saves (`docs/wiki/cpp-events-and-storage.md`). Autosave is about once a minute (`notebook/game.md`). Do not persist "suppression on" into the save.
+**Saves and reloads.** Wanted level and heat are game state. A plugin reload (Insert) does not call `kerosene_addon_shutdown`; cleanup must run from `unloadHandlerRegister`. After a save load, do not assume our previous block is still on: read `VI_IS_WANTED_LEVEL_BLOCKED` and `GET_PLAYER_WANTED_LEVEL` and re-apply only if a criminal-classified target is still identified. ViceHook `save_started` / `save_done` cover free-roam autosave, not pause-menu saves (`docs/wiki/cpp-events-and-storage.md`). Autosave is about once a minute (`notebook/game.md`). Do not persist "suppression on" into the save.
 
 **Death and arrest.** Notebook: if the player dies they reappear a few seconds later somewhere else (`notebook/game.md`). Clear suppression on death. Arrest natives (`IS_PLAYER_BEING_ARRESTED` `0x9C3A7C8B37E7C516`, `guide-order-conflict`) are not trustworthy; `VI_IS_PLAYER_IN_ANY_ARREST_STATE` `0x379D9C2ABBEBA368` is `inferred-descriptive`.
 
 **Mission or scripted random event.** Pause and restore vanilla wanted behaviour for the mission or random event. If that state cannot be read, stand down.
 
 **Vehicle ownership.** Only vehicles the data lists in `vehicles` are immune. An unlisted vehicle is vanilla wherever it is parked and whoever drives it, including a civilian car inside a hideout. `VI_IS_LAW_VEHICLE` `0x1A222320871FDED3` (named & documented, `verified-descriptive`) can mark a law vehicle; it does not prove gang ownership.
+
+## (d) Q3: civilian death vs non-lethal harm at a criminal location
+
+Design edges 2 and 11, and Bryan's decision 3: **killing a civilian at a criminal location is vanilla**. Non-lethal harm to a civilian at an enabled criminal location keeps immunity. If a wounded civilian later dies from that harm, the death is vanilla. If the mod cannot tell whether the civilian died, vanilla. Attacking cops always gets a response.
+
+### How to tell a death from a wound
+
+Track each civilian the player damages at the criminal location until the encounter ends. A death is vanilla. A confirmed wound with the victim still alive keeps immunity. An unconfirmed or unattributed death is vanilla.
+
+| Native / event | Id | Tag | Use |
+|---|---|---|---|
+| `ENTITY::HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY` | `0xEEBC537984918413` | corroborated; seen in notebook (probable) | Attribute the hit to the player. Clear with `CLEAR_ENTITY_LAST_DAMAGE_ENTITY` `0xB23102F044E65382` (corroborated). |
+| `ENTITY::VI_HAS_ENTITY_BEEN_DAMAGED_BY_ANY_ENTITY` | `0x5D24D958058FF276` | named & documented (`verified-descriptive`) | Someone damaged this entity. Does not name the attacker. |
+| `PED::IS_PED_DEAD_OR_DYING` | `0x7736AFC7CCE82124` | corroborated | Death or dying. Second argument meaning is undocumented here. |
+| `PED::IS_PED_FATALLY_INJURED` | `0xA912A57F27C6BAF8` | corroborated | Fatal injury. |
+| `ENTITY::IS_ENTITY_DEAD` | `0x18AFB44582A4E077` | corroborated | Entity is dead. |
+| `PED::GET_PED_SOURCE_OF_DEATH` | `0x147B8D736C3749B2` | corroborated | Entity that caused the death. Attribute to the player when it matches. |
+| `PED::GET_PED_CAUSE_OF_DEATH` | `0x4D2D23A6E9001BD5` | corroborated | Weapon or cause hash of the death. |
+| `ENTITY::DOES_ENTITY_EXIST` | `0xD1F0E9882BD42914` | corroborated; seen in notebook | Victim still present. A vanished victim is an unconfirmed death → vanilla. |
+| `ENTITY::GET_ENTITY_HEALTH` | `0x158C3F087DC97878` | named & documented (`verified-high`); seen in notebook | Health can drop by itself (`notebook/faults.md`). Do not use a health drop alone as proof of a hit. |
+| `VI_GET_PED_WITNESSED_CRIME` | `0xC10B2518DEDEC47C` | named & documented (`inferred-descriptive`) | Crime type and name hash, if a witness recorded the kill. Type numbers unknown. |
+| `KEROSENE_EVENT_WANTED_CHANGED` / `wanted_changed` | API 1.3 / SDK | named & documented | Stars changed. Does not say death vs wound. |
+| Kerosene / ViceHook ped-death event for NPCs | — | guessed (absent) | Named death events exist for the **player** (`player_died`, `KEROSENE_EVENT_PLAYER_DIED`). No kit event reports an NPC death. Poll the death natives. |
+
+**Timing.** Death can lag the hit: bleed-out, traffic, drowning. Keep tracking a wounded civilian after the fight, on the same window as the brawl rule (until the encounter ends). A death in that window is vanilla even if the immediate cause is a car or a fall. If the victim disappears before death can be read, vanilla.
+
+**Crime / law-record types.** If a survey shows a distinct crime type for murder vs assault, that can confirm a kill. Until those numbers are known, death natives plus attribution to the player are the planned path. If the law record cannot be read, do not guess.
+
+**Associates vs civilians.** Design edge 2: associates are peds whose relationship group is listed as a holder of that location. Anyone else is a civilian. Empty `faction` lists mean every non-holder ped is a civilian.
+
+## (e) Global brawl rule (design section 1a)
+
+Non-lethal fights with NPCs never give stars, anywhere. Killing an NPC still gives stars. This rule does not depend on location classification. It only adds immunity. The master switch and the brawl toggle must both be on. Missions and scripted random events still stand the mod down.
+
+### Unarmed fist-fights only
+
+| Native | Id | Tag | Use |
+|---|---|---|---|
+| `WEAPON::GET_CURRENT_PED_WEAPON` | `0x465FE2ABC5781BB4` | corroborated | Weapon the player holds. Compare with the unarmed hash. |
+| Notebook fists key `0x5595784F` | — | seen in notebook (`notebook/functions.md`, "Spawning") | Fists weapon key used with `giveWeapon`. Confirm it is the hash `GET_CURRENT_PED_WEAPON` returns. |
+| `WEAPON::_GET_DEFAULT_UNARMED_WEAPON_HASH` | `0x12D191DEF700EF66` | named & documented (`guide`) | Unchecked unarmed hash. Do not rely on it until tested. |
+| `VEHICLE::VI_IS_CURRENT_PED_WEAPON_IN_GROUP` | `0xC981A23D29869D65` | named & documented (`verified-descriptive`) | True when the held weapon is in a group. Scripts pass `GROUP_UNARMED`. The group hash value still needs a survey. Game checks so far used a pistol, not fists. |
+| `WEAPON::GET_WEAPONTYPE_GROUP` | `0xAE6600DA1235EB35` | corroborated | Group of a weapon hash. |
+| `WEAPON::IS_PED_ARMED` | `0xF5C1568E3496F097` | corroborated | Armed check. Flag meanings for "unarmed" need a test. |
+| `WEAPON::IS_WEAPON_MELEE_WEAPON` | `0x2BDFBF256A6C7C23` | corroborated | Knives, bats and other melee weapons are vanilla under this rule. |
+| `PED::IS_PED_IN_MELEE_COMBAT` | `0xE152AEA6B1DF64D3` | corroborated; seen in notebook | Melee fight in progress. Does not say fists vs bat. |
+| `PED::GET_MELEE_TARGET_FOR_PED` | `0xED6802C6E75C1611` | corroborated | Current melee target. |
+| `PED::IS_PED_PERFORMING_MELEE_ACTION` | `0x0667F0282335E6E2` | corroborated | Melee action in progress. |
+| `ENTITY::VI_HAS_ENTITY_BEEN_DAMAGED_BY_DAMAGE_TYPE` | `0x887F389DDD2CD743` | named & documented (`inferred-descriptive`) | Last damage from the other entity was of a given type. Scripts often pass 7, 8, 4 or 17. Which type is unarmed melee is **guessed**. |
+| `PED::IS_PED_SHOOTING` | `0x32F80E5ECB9E97D7` | corroborated | Gunfire is vanilla. |
+| `ENTITY::HAS_ENTITY_BEEN_DAMAGED_BY_ANY_VEHICLE` | `0x219A3BDC96A283D9` | corroborated | Vehicle hit is vanilla. |
+| `PED::VI_IS_PED_BRAWLING_FLAG_SET` | `0x103436A0113B31BA` | named & documented (`inferred-descriptive`) | Numbered fist-fight flag. Flag meanings unknown. |
+
+A brawl counts only when the player is unarmed, the hit is melee, and no melee weapon, gun or vehicle is involved. If the weapon or damage type cannot be identified, vanilla.
+
+### Tracking, death, theft, cops
+
+- Track each victim from the first punch until the encounter ends (design: 50 m / out of combat, then 60 s).
+- Any death of a tracked victim in that window, or a death the mod cannot confirm or attribute, is **vanilla**. Lift brawl suppression so the game can apply death stars.
+- Theft or robbery during a brawl is **vanilla**. If brawl stars cannot be separated from theft stars, the whole encounter is vanilla.
+- Cops, including off-duty and undercover cops, are excluded. Attacking them always gets a response.
+- Crimes against legit businesses still bring police as normal. A brawl inside a legit shop gives no stars for the punches; robbing or damaging the shop is vanilla.
+
+### Guards and law classification
+
+This build has **no** named `GET_PED_TYPE`, `PED_TYPE_COP`, or `IS_PED_A_COP` in NativeDB. Guard and law checks have to use the natives that do exist.
+
+| Native | Id | Tag | What it can say |
+|---|---|---|---|
+| `PED::GET_PED_RELATIONSHIP_GROUP_HASH` | `0x9D26A0FB82422FB7` | corroborated | Relationship group. Cop vs civilian hashes unknown; `notebook/missions.md` lists group relationships as untested. |
+| `ENTITY::VI_GET_ENTITY_FACTION` | `0x5DC1ECAACB63CB15` | named & documented (`inferred-descriptive`) | Faction name hash, "for example the law". |
+| `VI_IS_FACTION_OF_TYPE` | `0x59C5FD2519E6ADD4` | named & documented (`inferred-descriptive`) | Faction type number 0 to 4, mostly 0 or 2. Which number is law is **guessed**. |
+| `PED::VI_GET_GUARD_PED_STATE` | `0x8D4CF3094A393F5F` | named & documented (`inferred-descriptive`) | Guard-component state. Scripts compare with 2, 4 and 8. A default may come back for a non-guard; confirm. |
+| `PED::VI_GET_GUARD_PED_BEHAVIOUR` | `0xD2089D29DD0ED348` | named & documented (`inferred-descriptive`) | Guard behaviour hash. A default comes back when the ped has no guard data. |
+| `LAW::_IS_GUARD_PED_INVESTIGATING` | `0xC0B8505228BC3BD6` | named & documented (`guide`) | Guard investigating. Unchecked name. |
+| `LAW::_SET_PED_LAW_BEHAVIOUR` | `0x0E8BD0B87E6522A1` | named & documented (`guide`) | Sets law behaviour. Not a classifier. |
+| `PED::GET_PED_CONFIG_FLAG` | `0x376D4AEC811ACEE7` | corroborated | Config flag by number. No documented "is cop" flag number in this kit. |
+| `VI_IS_LAW_VEHICLE` | `0x1A222320871FDED3` | named & documented (`verified-descriptive`) | Law **vehicle**, not a ped. A ped in a law car is a hint only. |
+| `PED::IS_PED_HUMAN` | `0x566D8862467FF9E2` | corroborated | Human vs animal. Not cop vs civilian. |
+
+**Working rule.** Guards count as NPCs unless the engine classifies them as law. Until a survey records law faction hashes, cop relationship groups, and whether off-duty cops still carry a law faction, an NPC whose role is unknown makes the fight vanilla (design assumption 16). A guard component alone does not make a ped law.
+
+### Telling a brawl from other crimes
+
+Use the same attribution stack as edge 5: damage/death natives for the victim, unarmed weapon checks, `VI_GET_PED_WITNESSED_CRIME` type and name hash, incident coords, and `wanted_changed` timing. An assault/brawl record, if the survey finds one, can confirm the punch. A robbery, theft, murder or cop-assault record makes that crime vanilla. If the crime type cannot be read, vanilla.
+
+### Suppressing only the brawl stars
+
+Same guards as criminal-location suppression: never clear stars the player already had; never mask a legit crime happening at the same time; never reset to a remembered level. If `stars_before > 0` and the increase cannot be attributed to the brawl, stand down and leave held stars. An unidentified case is vanilla. Suppression must not prevent the game from registering a later death.
 
 ## What only a real in-game test can confirm
 
@@ -333,19 +503,32 @@ Bryan's explicit OK is required before any of this.
 6. Whether `SET_POLICE_IGNORE_PLAYER` still works on ViceHook 0.37+ / current Kerosene (notebook tests were 0.27–0.29). Phase 1 still must not use it, because it is global.
 7. Whether stars that rise during a blocked criminal fight can be left alone without clearing, and whether cops already sent stay or leave.
 8. Whether `SUPPRESS_CRIME_THIS_FRAME` argument values match GTA V habits (they must not be assumed).
-9. Interior name hashes, robbery-location hashes, and coord volumes for candidate shops and hideouts, plus the first filled data file.
+9. Interior name hashes, robbery-location hashes, property ids, and coord volumes for candidate shops and hideouts, plus filling `data/locations.json` from this unverified seed.
 10. Relationship groups of clerks vs gang members, and any script name hashes that run during a hideout raid, stash job, or criminal-business encounter.
 11. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
-12. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload. Include hitting a civilian or a cop **inside** a criminal location.
+12. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload. Include killing a civilian, wounding a civilian, and attacking a cop **inside** a criminal location.
 13. Whether story missions or scripted random events already manipulate wanted level in a way Phase 1 would fight, and how to detect a scripted random event if `mission_started` does not fire.
 14. Heat (`police.heat_tier`) returning after stars change (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
+15. **Held stars / attribution (edge 5).** Get 2 stars at a store, then fight a hideout. Intended: the 2 stars stay, the chase continues, and the hideout fight adds no new stars. Record whether `wanted_changed`, witness crime type, and incident coords can attribute a further increase to the hideout crime. If they cannot, confirm the fallback: stand down without clearing the 2 stars.
+16. **Q3 death vs wound.** Wound a bystander inside a hideout without killing them: no stars. Kill a bystander inside a hideout: vanilla stars for that kill. Wound a bystander and let them die later from that harm: vanilla at the death. Make a wounded bystander disappear before death can be read: vanilla. Confirm `IS_PED_DEAD_OR_DYING`, `IS_PED_FATALLY_INJURED`, `GET_PED_SOURCE_OF_DEATH` and `GET_PED_CAUSE_OF_DEATH` on a player kill, a traffic death, and a bleed-out.
+17. **Q3 crime types.** Record `VI_GET_PED_WITNESSED_CRIME` type numbers and name hashes for assault, murder, robbery, theft and cop assault. Note whether a wanted block stops those records from forming.
+18. **Brawl unarmed detection.** Punch a civilian with fists: which weapon hash and group `GET_CURRENT_PED_WEAPON` / `VI_IS_CURRENT_PED_WEAPON_IN_GROUP` return. Repeat with a knife, a bat, a gun, and a vehicle hit. Record damage-type numbers from `VI_HAS_ENTITY_BEEN_DAMAGED_BY_DAMAGE_TYPE`.
+19. **Brawl deaths and theft.** Punch until death: stars only at death. Punch into traffic: stars. Knock down and steal the car, or mug: vanilla for the theft. Punch with stars already held: held stars stay, brawl adds none.
+20. **Guards and cops.** Punch an on-duty cop, an off-duty cop, a jewellery-store guard, and a hideout guard. Record relationship group, `VI_GET_ENTITY_FACTION`, `VI_IS_FACTION_OF_TYPE`, `VI_GET_GUARD_PED_STATE` and whether stars appear. Confirm whether any of those peds count as law.
+21. **Front override.** Rob an unflagged legit-looking shop: vanilla. Attack each of the four flagged fronts: no stars for crimes against that location. Confirm the override does not cover a neighbouring legit business that shares a building. A test row missing `illegal_operation` or the Illegal Operation reason stays vanilla.
+22. **`VI_GET_PROPERTY_OWNERS`.** Walk `VI_GET_ALL_PROPERTIES`, call `VI_GET_PROPERTY_OWNERS` on a player garage, a safehouse, a shop, and a hideout. Record whether the call returns 0, a player character hash, or another character hash. Confirm how to walk the returned list from a plugin. Confirm `VI_GET_PROPERTIES_PLAYER_IS_IN` while standing in a owned garage vs a shop.
+23. **Brawl vs concurrent crime.** Punch a customer in a legit shop, then rob the shop: vanilla for the robbery. Punch a civilian while a cop is attacked: vanilla for the cop.
 
 ## Feasibility verdict
 
 **Conditionally feasible, not yet proven.**
 
-Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, or untested relationship groups. **Recommendation:** a hybrid. The per-location data file is the source of truth; a compiled list of criminal activity types (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy; engine signals only find the location and trigger that an activity is happening. Who you hit decides. Position may narrow immunity but never grants it. A place is immune only if `class` is `criminal` and `activity_type` is on the approved list. Fallback order: mission/random-event gate → identify the target → robbery-location hash → interior hash → bounds → required holder/vehicle verification → class and activity policy → unknown or unidentified target = vanilla. Only listed vehicles are immune. Suppression uses `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` only when `stars_before == 0` and the target is criminal-classified. `CLEAR_PLAYER_WANTED_LEVEL` is allowed only in that same case. Never clear when `stars_before > 0`. Do not use `SET_MAX_WANTED_LEVEL(0)`. If the script block fails, stand down to vanilla.
+Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, untested relationship groups, or `VI_GET_PROPERTY_OWNERS`. **Recommendation:** a hybrid. The per-location data file is the source of truth; a compiled list of criminal activity types (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy; engine signals only find the location and trigger that an activity is happening. Who you hit decides. Position may narrow immunity but never grants it. A place is immune only if `class` is `criminal` and `activity_type` is on the approved list. A legit-looking front also needs the edge-4 override. Fallback order: mission/random-event gate → identify the target → robbery-location hash → interior hash → bounds → optional property identity → required holder/vehicle verification → class and activity policy → unknown or unidentified target = vanilla. Only listed vehicles are immune. Suppression uses `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` when the target is criminal-classified. Held stars stay. No new stars for crimes against the location, if the increase can be attributed. If `stars_before > 0` and attribution fails, stand down without clearing. `CLEAR_PLAYER_WANTED_LEVEL` is allowed only when `stars_before == 0` and the rise is attributed. Do not use `SET_MAX_WANTED_LEVEL(0)` or `SET_POLICE_IGNORE_PLAYER`. If the script block fails, stand down to vanilla.
 
-Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; whether that block also hides a concurrent civilian or cop crime from `wanted_changed`; how to identify the crime target reliably; and which script names or relationship groups, if any, mark a hideout raid at runtime.
+**Q3 feasibility.** Conditionally feasible on paper, not proven. Death natives (`IS_PED_DEAD_OR_DYING`, `IS_PED_FATALLY_INJURED`, `GET_PED_SOURCE_OF_DEATH`, `GET_PED_CAUSE_OF_DEATH`) exist and are corroborated, not behaviour-checked. Damage attribution exists and is probable in the notebook. There is no NPC death event. Delayed death, a vanished victim, and crime-type numbers are open. Fallback: if death cannot be distinguished from a wound, that civilian harm is vanilla.
+
+**Brawl-rule feasibility.** Conditionally feasible on paper, not proven. Unarmed detection has a verified weapon-group native and a notebook fists key, but the unarmed group hash and damage-type numbers are untested. Guard classification cannot use `GET_PED_TYPE` (absent); faction, relationship group and guard-component natives need a survey. Off-duty cops have no dedicated native. Suppression has the same attribution limit as edge 5. Fallback: if the NPC, the attack kind, or the star cause cannot be identified, that action is vanilla.
+
+Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; whether that block also hides a concurrent civilian or cop crime from `wanted_changed`; how to identify the crime target reliably; which script names or relationship groups, if any, mark a hideout raid at runtime; whether star increases can be attributed while already wanted; whether NPC death can be confirmed after a wanted block; and how the engine marks cops, off-duty cops and guards.
 
 Phase 1 should not start gameplay code until a permitted in-game survey fills the data file and confirms the suppression native that actually works on Bryan's install.

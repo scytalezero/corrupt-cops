@@ -67,3 +67,11 @@
 |---|---|---|
 | `PLAYER::GET_PLAYER_WANTED_LEVEL(ped)`, `CLEAR_PLAYER_WANTED_LEVEL(ped)` | They take the character, not a player number | G |
 | `PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL(ped, 1)` | Raises the wanted level at once | G |
+
+## Tables only (1 Jan 2027, not run in the game)
+| Function | What was checked | Level |
+|---|---|---|
+| `PATHFIND::VI_GET_PROPERTY_OWNERS(property)` | NativeDB/`native-names.json`: character name hashes of a property's owners, or 0 if the property is not in the owned-property table. Scripts compare with `VI_GET_PLAYER_CHARACTER_HASH`. Not a gang/legit flag. | P |
+| `PED::IS_PED_DEAD_OR_DYING`, `GET_PED_SOURCE_OF_DEATH`, `GET_PED_CAUSE_OF_DEATH` | Named in NativeDB as `corroborated`. Not run in this project. | P |
+| `GET_PED_TYPE` / `PED_TYPE_COP` / `IS_PED_A_COP` | No named native in this build's table. | P |
+| `PED::VI_GET_GUARD_PED_STATE`, `VI_GET_GUARD_PED_BEHAVIOUR` | Guard component state/behaviour. A default behaviour comes back when the ped has no guard data. Not a law flag. | P |
