@@ -16,10 +16,11 @@
 #include "locations.h"
 #include "policy.h"
 #include "json.h"
+#include "survey.h"
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.2.0"
+#define MOD_VERSION "0.3.0"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -40,6 +41,8 @@ static std::atomic<bool> g_effectsOff{false};
 static std::atomic<bool> g_reqRestore{false};
 static std::atomic<bool> g_reqReload{false};
 static std::atomic<bool> g_reqNotice{false};
+static std::atomic<bool> g_reqSurveyLog{false};
+static std::atomic<bool> g_reqSurveyTeleport{false};
 static std::atomic<bool> g_missionFlag{false};
 static std::atomic<int> g_cachedStars{0};
 static std::vector<uint64_t> g_lawHashes, g_civilianHashes, g_guardHashes;
@@ -50,8 +53,23 @@ static int g_incidentOff;
 static char g_statusLocation[128] = "Unknown";
 static char g_statusImmunity[128] = "Off";
 static KeroItem g_rowEnabled, g_rowHideouts, g_rowBusiness, g_rowBrawls;
-static KeroItem g_rowSpill, g_rowGrace, g_rowStrict, g_rowFeedback, g_rowDebug;
+static KeroItem g_rowSpill, g_rowGrace, g_rowStrict, g_rowFeedback, g_rowDebug, g_rowSurvey;
 static KeroHud g_hud;
+static char g_statusSurvey[128] = "Off";
+static SurveySample g_lastSurvey;
+static SurveySample g_lastLoggedSurvey;
+static uint32_t g_lastSurveyReadMs;
+static uint32_t g_lastSurveyLogMs;
+static int g_surveyCycle;
+enum class TeleportPhase { Idle, WaitGround, WaitStill };
+static TeleportPhase g_teleportPhase = TeleportPhase::Idle;
+static SurveyTeleportTarget g_teleportTarget;
+static uint32_t g_teleportWaitStartMs;
+static uint32_t g_stillStartMs;
+static float g_stillX, g_stillY, g_stillZ;
+static bool g_stillArmed;
+
+static void resetSurveyTeleport();
 
 static void logBoth(const char* text) {
     logLine(text);
@@ -79,6 +97,153 @@ static void restorePolice() {
     releasePolice();
     g_policy.reset();
     g_trackedN = 0;
+    resetSurveyTeleport();
+}
+
+static void setSurveyStatus(const char* text) {
+    std::lock_guard<std::mutex> lock(g_lock);
+    snprintf(g_statusSurvey, sizeof g_statusSurvey, "%s", text);
+}
+
+static void emitSurveyLine(const SurveySample& s) {
+    char line[560];
+    char buf[600];
+    formatSurveyLine(line, sizeof line, s);
+    snprintf(buf, sizeof buf, "[CorruptCops] %s", line);
+    logBoth(buf);
+    g_lastLoggedSurvey = s;
+}
+
+static void resetSurveyTeleport() {
+    g_teleportPhase = TeleportPhase::Idle;
+    g_stillArmed = false;
+}
+
+static void tickSurvey(const Settings& settings, uint32_t nowMs) {
+    const bool force = g_reqSurveyLog.exchange(false);
+    if (!settings.survey) {
+        if (force) setSurveyStatus("Survey mode is off");
+        return;
+    }
+    if (g_teleportPhase != TeleportPhase::Idle && !force) return;
+
+    const bool due = g_lastSurveyReadMs == 0 || nowMs - g_lastSurveyReadMs >= 3000u;
+    if (!force && !due) return;
+
+    SurveySample sample = readSurveySample(g_db);
+    g_lastSurveyReadMs = nowMs;
+    if (!sample.valid) return;
+    g_lastSurvey = sample;
+
+    if (force) {
+        emitSurveyLine(sample);
+        g_lastSurveyLogMs = nowMs;
+        setSurveyStatus("Logged this spot");
+        return;
+    }
+    if (!settings.survey) return;
+    if (!surveySampleChanged(g_lastLoggedSurvey, sample)) return;
+    if (g_lastSurveyLogMs != 0 && nowMs - g_lastSurveyLogMs < 3000u) return;
+    emitSurveyLine(sample);
+    g_lastSurveyLogMs = nowMs;
+}
+
+static const char* teleportBlockText(SurveyTeleportBlock why) {
+    switch (why) {
+        case SurveyTeleportBlock::SurveyOff: return "Survey mode is off";
+        case SurveyTeleportBlock::NoLocations: return "No locations file";
+        case SurveyTeleportBlock::MissingCentre: return "Spot-check centre missing";
+        case SurveyTeleportBlock::Mission: return "Survey teleport skipped: mission or cutscene";
+        case SurveyTeleportBlock::Vehicle: return "Leave the vehicle before survey teleport";
+        case SurveyTeleportBlock::NoPlayer: return "No player to teleport";
+        default: return "";
+    }
+}
+
+static void tickSurveyTeleport(const Settings& settings, uint32_t nowMs) {
+    if (g_reqSurveyTeleport.exchange(false)) {
+        const SurveyTeleportBlock why = surveyTeleportBlockReason(settings.survey, g_db.loaded);
+        if (why != SurveyTeleportBlock::None) {
+            const char* text = teleportBlockText(why);
+            setSurveyStatus(text);
+            char buf[192];
+            snprintf(buf, sizeof buf, "[CorruptCops] %s", text);
+            logBoth(buf);
+        } else if (!nextSurveySpot(g_db, g_surveyCycle, g_teleportTarget)) {
+            setSurveyStatus("Spot-check centre missing");
+            logBoth("[CorruptCops] Spot-check centre missing");
+        } else {
+            Ped me = PLAYER::PLAYER_PED_ID();
+            Vector3 dest{g_teleportTarget.x, g_teleportTarget.y, g_teleportTarget.z};
+            ENTITY::SET_ENTITY_COORDS(me, dest, FALSE, FALSE, FALSE, FALSE, -1.f);
+            g_teleportPhase = TeleportPhase::WaitGround;
+            g_teleportWaitStartMs = nowMs;
+            g_stillArmed = false;
+            char buf[192];
+            snprintf(buf, sizeof buf, "[CorruptCops] survey teleport to %s", g_teleportTarget.id);
+            logBoth(buf);
+            setSurveyStatus(buf + 14);
+        }
+    }
+
+    if (g_teleportPhase == TeleportPhase::Idle) return;
+    if (!settings.survey) {
+        resetSurveyTeleport();
+        return;
+    }
+    const SurveyTeleportBlock why = surveyTeleportBlockReason(true, g_db.loaded);
+    if (why == SurveyTeleportBlock::Mission || why == SurveyTeleportBlock::Vehicle || why == SurveyTeleportBlock::NoPlayer) {
+        resetSurveyTeleport();
+        setSurveyStatus(teleportBlockText(why));
+        return;
+    }
+
+    Ped me = PLAYER::PLAYER_PED_ID();
+    if (g_teleportPhase == TeleportPhase::WaitGround) {
+        Vector3 here{g_teleportTarget.x, g_teleportTarget.y, g_teleportTarget.z};
+        const bool loaded = ENTITY::HAS_COLLISION_LOADED_AROUND_ENTITY(me) == TRUE ||
+                            ENTITY::HAS_COLLISION_LOADED_AROUND_POSITION(here) == TRUE;
+        if (!loaded && nowMs - g_teleportWaitStartMs < 5000u) return;
+        float groundZ = g_teleportTarget.z;
+        if (probeStreetGround(g_teleportTarget.x, g_teleportTarget.y, g_teleportTarget.z, groundZ)) {
+            Vector3 dest{g_teleportTarget.x, g_teleportTarget.y, groundZ};
+            ENTITY::SET_ENTITY_COORDS(me, dest, FALSE, FALSE, FALSE, FALSE, -1.f);
+        }
+        g_teleportPhase = TeleportPhase::WaitStill;
+        g_stillArmed = false;
+        return;
+    }
+
+    if (g_teleportPhase == TeleportPhase::WaitStill) {
+        Vector3 p = ENTITY::GET_ENTITY_COORDS(me, FALSE);
+        if (!g_stillArmed) {
+            g_stillX = p.x;
+            g_stillY = p.y;
+            g_stillZ = p.z;
+            g_stillStartMs = nowMs;
+            g_stillArmed = true;
+            return;
+        }
+        const float dx = p.x - g_stillX, dy = p.y - g_stillY, dz = p.z - g_stillZ;
+        if (dx * dx + dy * dy + dz * dz > 0.25f) {
+            g_stillX = p.x;
+            g_stillY = p.y;
+            g_stillZ = p.z;
+            g_stillStartMs = nowMs;
+            return;
+        }
+        if (nowMs - g_stillStartMs < 3000u) return;
+        SurveySample sample = readSurveySample(g_db);
+        if (sample.valid) {
+            emitSurveyLine(sample);
+            g_lastSurvey = sample;
+            g_lastSurveyLogMs = nowMs;
+            g_lastSurveyReadMs = nowMs;
+        }
+        resetSurveyTeleport();
+        setSurveyStatus("Logged after survey teleport");
+        logBoth("[CorruptCops] Logged after survey teleport");
+    }
 }
 
 static std::string moduleDir() {
@@ -458,6 +623,23 @@ static void tickMod() {
         std::lock_guard<std::mutex> lock(g_lock);
         settings = g_settings;
     }
+    const uint32_t nowMs = static_cast<uint32_t>(MISC::GET_GAME_TIMER());
+    // Master switch off: skip the nearby crime scan. Survey and teleport stay cheap
+    // and run on their own 3 s cadence or on a menu/hotkey request.
+    if (!settings.enabled) {
+        if (g_weBlocked || g_dispatchHandle || g_incidentOff) restorePolice();
+        g_policy.reset();
+        {
+            std::lock_guard<std::mutex> lock(g_lock);
+            snprintf(g_statusLocation, sizeof g_statusLocation, "%s", "Unknown");
+            snprintf(g_statusImmunity, sizeof g_statusImmunity, "%s", "Off");
+        }
+        tickSurveyTeleport(settings, nowMs);
+        tickSurvey(settings, nowMs);
+        const KeroseneApiV1* kOff = g_kerosene.load();
+        if (kOff && g_hud && KEROSENE_API_HAS(kOff, hud_set_visible)) kOff->hud_set_visible(kOff->context, g_hud, settings.debug ? 1 : 0);
+        return;
+    }
     World w = readWorld();
     if (g_missionFlag.load()) w.mission = true;
     g_cachedStars.store(w.stars);
@@ -493,6 +675,8 @@ static void tickMod() {
     const bool tracking = g_policy.trackingAny();
     if (wasTracking && !tracking) g_trackedN = 0;
     wasTracking = tracking;
+    tickSurveyTeleport(settings, w.nowMs);
+    tickSurvey(settings, w.nowMs);
     const KeroseneApiV1* k = g_kerosene.load();
     if (k && g_hud && KEROSENE_API_HAS(k, hud_set_visible)) k->hud_set_visible(k->context, g_hud, settings.debug ? 1 : 0);
 }
@@ -521,6 +705,19 @@ static void KEROSENE_CALL onGrace(void*, int32_t v) { std::lock_guard<std::mutex
 static void KEROSENE_CALL onStrict(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.strictness = static_cast<Strictness>(v); }
 static void KEROSENE_CALL onFeedback(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.feedback = v; }
 static void KEROSENE_CALL onDebug(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.debug = v != 0; }
+static void KEROSENE_CALL onSurvey(void*, int32_t v) {
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        g_settings.survey = v != 0;
+        snprintf(g_statusSurvey, sizeof g_statusSurvey, "%s", v ? "On" : "Off");
+    }
+    if (v) g_reqReload.store(true);
+}
+static void KEROSENE_CALL onLogSpot(void*) { g_reqSurveyLog.store(true); }
+static void KEROSENE_CALL onSurveyTeleport(void*) { g_reqSurveyTeleport.store(true); }
+static void KEROSENE_CALL onSurveyHotkey(void*, KeroHotkey, uint32_t event) {
+    if (event == KEROSENE_HOTKEY_DOWN) g_reqSurveyLog.store(true);
+}
 static void KEROSENE_CALL onReset(void*) {
     const KeroseneApiV1* k = g_kerosene.load();
     {
@@ -537,7 +734,12 @@ static void KEROSENE_CALL onReset(void*) {
     if (g_rowStrict) k->item_set_list(k->context, g_rowStrict, 1);
     if (g_rowFeedback) k->item_set_list(k->context, g_rowFeedback, 1);
     if (g_rowDebug) k->item_set_toggle(k->context, g_rowDebug, 0);
+    if (g_rowSurvey) k->item_set_toggle(k->context, g_rowSurvey, 0);
     g_reqRestore.store(true);
+}
+static void KEROSENE_CALL textSurvey(void*, char* out, uint32_t cap) {
+    std::lock_guard<std::mutex> lock(g_lock);
+    snprintf(out, cap, "%s", g_statusSurvey);
 }
 static void KEROSENE_CALL textLocation(void*, char* out, uint32_t cap) {
     std::lock_guard<std::mutex> lock(g_lock);
@@ -553,6 +755,8 @@ static void KEROSENE_CALL onEvent(void*, const KeroEventV1* e) {
     if (e->type == KEROSENE_EVENT_EFFECTS_OFF) {
         g_effectsOff.store(true);
         g_reqRestore.store(true);
+        g_reqSurveyLog.store(false);
+        g_reqSurveyTeleport.store(false);
     } else if (e->type == KEROSENE_EVENT_PLAYER_DIED) {
         g_reqRestore.store(true);
     } else if (e->type == KEROSENE_EVENT_MISSION_STARTED) {
@@ -586,10 +790,25 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowFeedback, 1);
     g_rowDebug = api->add_toggle(c, page, "Debug overlay", "Show the current location, its class, the reason and immunity.", 0, onDebug, nullptr);
     api->item_set_saved(c, g_rowDebug, 1);
+    g_rowSurvey = api->add_toggle(c, page, "Survey mode", "Read-only log of coords, interior, room and nearest robbery. Works with the master switch off.", 0, onSurvey, nullptr);
+    api->item_set_saved(c, g_rowSurvey, 1);
+    api->add_action(c, page, "Log this spot", "Write one survey line now. Survey mode must be on.", onLogSpot, nullptr);
+    api->add_action(c, page, "Teleport to next spot-check place", "Move to the next stored spot-check centre. Survey mode must be on. Leaves police alone.", onSurveyTeleport, nullptr);
     api->add_action(c, page, "Reset to defaults", "Put every Corrupt Cops setting back to its default.", onReset, nullptr);
     api->add_header(c, page, "Status");
     api->add_info(c, page, "Current location", "Where the last classified crime was.", textLocation, nullptr);
     api->add_info(c, page, "Immunity", "Whether the last crime was ignored.", textImmunity, nullptr);
+    api->add_info(c, page, "Survey", "Last survey or teleport status.", textSurvey, nullptr);
+    if (KEROSENE_API_HAS(api, register_hotkey)) {
+        KeroHotkeyDescV1 k = {sizeof k};
+        k.id = "survey-log";
+        k.name = "Log survey spot";
+        k.description = "Write one survey line of coords, interior, room and nearest robbery.";
+        k.key = 'U';
+        k.callback = onSurveyHotkey;
+        const KeroHotkey surveyHotkey = api->register_hotkey(c, &k);
+        if (surveyHotkey && KEROSENE_API_HAS(api, add_hotkey_row)) api->add_hotkey_row(c, page, surveyHotkey);
+    }
 
     if (KEROSENE_API_HAS(api, subscribe)) {
         api->subscribe(c, KEROSENE_EVENT_EFFECTS_OFF, onEvent, nullptr);

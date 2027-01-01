@@ -169,6 +169,8 @@ uint32_t g_robbery = 0, g_interior = 0, g_room = 0;
 int g_interiorId = 0;
 ULONGLONG g_groundAt = 0;  // when the ground around the player has loaded
 float g_ground = 30;
+bool g_roofSet = false;
+float g_roof = 0, g_street = 0;
 std::set<int> g_markers, g_sounds, g_subtitles;
 std::map<int, ULONGLONG> g_soundEnd;
 bool g_objective = false;
@@ -443,6 +445,16 @@ void fillWorld() {
     w["ADD_DISPATCH_SPAWN_SPHERE_BLOCKING_AREA"] = [] { give(1); };
     w["REMOVE_DISPATCH_SPAWN_BLOCKING_AREA"] = [] {};
     w["VI_GET_ROBBERY_LOCATION_OF_PED"] = [] { give(g_robbery); };
+    w["VI_GET_ROBBERY_LOCATION_NEAR_COORDS"] = [] { give(g_robbery); };
+    w["VI_GET_ROBBERY_LOCATION_DATA"] = [] {
+        auto* data = static_cast<float*>(pointer(1, "VI_GET_ROBBERY_LOCATION_DATA", 16));
+        give<int>(g_robbery != 0 && data);
+        if (data && g_robbery) {
+            data[0] = player().pos.x;
+            data[1] = player().pos.y;
+            data[2] = player().pos.z;
+        }
+    };
     w["GET_INTERIOR_FROM_ENTITY"] = [] { give(g_interiorId); };
     w["GET_INTERIOR_LOCATION_AND_NAMEHASH"] = [] {
         auto* name = static_cast<uint32_t*>(pointer(2, "GET_INTERIOR_LOCATION_AND_NAMEHASH", 16));
@@ -474,6 +486,8 @@ void fillWorld() {
     w["_0x37C62CA51CFFFBF"] = w["VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED"];
     w["_0x37C62CA51CFFFBFF"] = w["VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED"];
     w["_0x916768C5DC5526AD"] = w["VI_GET_ROBBERY_LOCATION_OF_PED"];
+    w["_0x9CC1940246AC4957"] = w["VI_GET_ROBBERY_LOCATION_NEAR_COORDS"];
+    w["_0x31A680B23ADA811A"] = w["VI_GET_ROBBERY_LOCATION_DATA"];
     w["_0x5DC1ECAACB63CB15"] = w["VI_GET_ENTITY_FACTION"];
     w["_0x59C5FD2519E6ADD4"] = w["VI_IS_FACTION_OF_TYPE"];
     w["_0x8D4CF3094A393F5F"] = w["VI_GET_GUARD_PED_STATE"];
@@ -485,7 +499,10 @@ void fillWorld() {
         auto* z = static_cast<float*>(pointer(2, "GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", 16));
         auto* n = static_cast<float*>(pointer(3, "GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", 16));
         give<int>(g_now >= g_groundAt && z && n);
-        if (z) *z = g_ground;
+        const float fromZ = argVector(0).z;
+        float hit = g_ground;
+        if (g_roofSet) hit = fromZ >= g_roof - 0.05f ? g_roof : g_street;
+        if (z) *z = hit;
         if (n) n[0] = n[1] = 0, n[2] = 1;
     };
     // natives.h passes these a 32-bit name, and model keys are 64 bits.
@@ -967,6 +984,27 @@ const char* hideoutJson() {
            "\"verification\":\"verified\"}"
            "]}";
 }
+const char* surveyJson() {
+    return "{"
+           "\"schema_version\":1,"
+           "\"locations\":["
+           "{\"id\":\"brians_lockup\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+           "\"reason\":\"fence\",\"illegal_operation\":false,\"faction\":[],"
+           "\"bounds\":{\"core\":{\"x\":-3255.8,\"y\":-6552.6,\"z\":3.2,\"radius\":25},\"grounds\":{\"x\":-3255.8,\"y\":-6552.6,\"z\":3.2,\"radius\":35}},"
+           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+           "\"verification\":\"unverified\"},"
+           "{\"id\":\"kingpin_bowling\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+           "\"reason\":\"bowling\",\"illegal_operation\":false,\"faction\":[],"
+           "\"bounds\":{\"core\":{\"x\":-6388.35,\"y\":3216.22,\"z\":5.6,\"radius\":25},\"grounds\":{\"x\":-6388.35,\"y\":3216.22,\"z\":5.6,\"radius\":35}},"
+           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+           "\"verification\":\"unverified\"},"
+           "{\"id\":\"watson_bay_safehouse\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+           "\"reason\":\"safehouse\",\"illegal_operation\":false,\"faction\":[],"
+           "\"bounds\":{\"core\":{\"x\":-4576.41,\"y\":-2931.78,\"z\":8.0,\"radius\":25},\"grounds\":{\"x\":-4576.41,\"y\":-2931.78,\"z\":8.0,\"radius\":35}},"
+           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+           "\"verification\":\"unverified\"}"
+           "]}";
+}
 bool writeData(const std::string& name, const char* text) {
     const std::string path = g_dataDir + "\\" + name;
     FILE* f = fopen(path.c_str(), "wb");
@@ -1114,7 +1152,13 @@ int command(const char* line) {
     else if (c == "reload") reloadMod(), run(0.5);
     else if (c == "walk") { for (int i = static_cast<int>(n / 0.05) + 1; i > 0; i--) { player().pos.y += 0.05f; tick(); } }
     else if (c == "teleport") player().pos.x += static_cast<float>(n), g_groundAt = g_now + 1500, tick();
-    else if (c == "ground") g_ground = static_cast<float>(n), player().pos.z = g_ground;
+    else if (c == "ground") g_ground = static_cast<float>(n), player().pos.z = g_ground, g_roofSet = false;
+    else if (c == "roof") {
+        g_roof = static_cast<float>(n);
+        g_street = w.size() > 2 ? static_cast<float>(atof(w[2].c_str())) : g_ground;
+        g_roofSet = true;
+        g_ground = g_street;
+    }
     else if (c == "car") {
         Thing& car = make(VEHICLE, 0x7000000000000001ull, player().pos, 0, false);
         player().car = car.id, player().seat = -1;
@@ -1163,6 +1207,8 @@ int command(const char* line) {
         if (a == "hideout") {
             if (!writeData("locations.json", hideoutJson())) return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "survey") {
+            if (!writeData("locations.json", surveyJson())) return failed("can't write locations.json");
         } else if (a == "bad") {
             if (!writeData("locations.json", "{not json")) return failed("can't write locations.json");
         } else if (a == "malformed-flag") {

@@ -25,6 +25,10 @@ struct Location {
     uint64_t interior = 0;
     bool hasRoom = false;
     uint64_t room = 0;
+    // Stored centre for survey teleport. Loaded even when the row is unverified.
+    // Never used to grant immunity.
+    bool hasSurveyCentre = false;
+    float surveyX = 0, surveyY = 0, surveyZ = 0;
 };
 
 struct LocationDb {
@@ -44,6 +48,7 @@ LocationDb loadLocationsFile(const std::string& path);
 const Location* findByRobbery(const LocationDb& db, uint64_t hash);
 const Location* findByInterior(const LocationDb& db, uint64_t interior, uint64_t room, bool roomKnown);
 const Location* findByBounds(const LocationDb& db, float x, float y, float z, bool grounds);
+const Location* findById(const LocationDb& db, const char* id);
 bool inSphere(const Sphere& s, float x, float y, float z);
 float distToSphereEdge(const Sphere& s, float x, float y, float z);
 bool listedHolder(const Location& loc, uint64_t faction);

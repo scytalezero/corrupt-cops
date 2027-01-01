@@ -4,7 +4,8 @@
 Dry-run by default. Does not open the game. Sets verification to verified only
 on rows whose logged robbery-location or interior hash matches a stored candidate.
 `--bulk-verify-bounds` marks the remaining criminal rows verified for bounds only,
-and only when every spot-check place in the log passed. It never promotes candidate hashes.
+and only when a spot-check set of at least two places is present and every logged
+spot-check place passed. It never promotes candidate hashes.
 """
 from __future__ import annotations
 
@@ -234,27 +235,29 @@ def bulk_bounds_decision(data: dict, proposals: list[dict]) -> dict:
         loc_id = item.get("id")
         if loc_id:
             by_id.setdefault(loc_id, []).append(item)
-    missing = [loc_id for loc_id in SPOT_CHECK_IDS if loc_id not in by_id]
+    checked = [loc_id for loc_id in SPOT_CHECK_IDS if loc_id in by_id]
     failed = [
         loc_id
-        for loc_id in SPOT_CHECK_IDS
-        if loc_id in by_id and any(not item.get("spot_check_passed") for item in by_id[loc_id])
+        for loc_id in checked
+        if any(not item.get("spot_check_passed") for item in by_id[loc_id])
     ]
     remaining = [
         row["id"]
         for row in criminal_rows(data)
-        if row["id"] not in SPOT_CHECK_IDS and row.get("verification") != "verified"
+        if row["id"] not in checked and row.get("verification") != "verified"
     ]
-    allowed = not missing and not failed
+    allowed = len(checked) >= 2 and not failed
+    missing = [] if len(checked) >= 2 else [loc_id for loc_id in SPOT_CHECK_IDS if loc_id not in by_id]
     return {
         "allowed": allowed,
+        "checked": checked,
         "missing": missing,
         "failed": failed,
         "remaining": remaining if allowed else [],
         "reason": (
-            "every spot-check passed; remaining criminal rows may be verified for bounds only"
+            "at least two spot-check places passed; remaining criminal rows may be verified for bounds only"
             if allowed
-            else "bulk verify refused: every spot-check place must be present and pass"
+            else "bulk verify refused: at least two spot-check places must be present and every logged spot-check must pass"
         ),
     }
 
@@ -318,7 +321,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--bulk-verify-bounds",
         action="store_true",
-        help="also mark remaining criminal rows verified for bounds only; refuses unless every spot-check passed",
+        help="also mark remaining criminal rows verified for bounds only; refuses unless at least two spot-check places passed and none failed",
     )
     parser.add_argument("--out", type=Path, help="write the proposal JSON here")
     args = parser.parse_args(argv)

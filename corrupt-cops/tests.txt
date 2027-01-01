@@ -6,6 +6,7 @@ check row "Corrupt Cops enabled" off
 check row "Brawls don't draw stars" on
 check row "Gang hideouts" on
 check row "Criminal businesses" on
+check row "Survey mode" off
 
 test: missing locations file stays vanilla
 row "Corrupt Cops enabled" on
@@ -635,4 +636,109 @@ shove 50
 shoot
 wait 1
 check wanted 0
+
+test: survey mode logs with the master switch off and touches no police natives
+locations survey
+place 0xAAA1 0xC3555BDB 0x11
+row "Survey mode" on
+wait 1
+expect "reason=survey"
+expect "robbery=0xaaa1"
+expect "interior=0xc3555bdb"
+expect "room=0x11"
+check wanted 0
+check blocked 0
+expect-not "VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"
+expect-not "CLEAR_PLAYER_WANTED_LEVEL"
+expect-not "VI_RAISE_PLAYER_WANTED_LEVEL"
+
+test: master switch off skips the nearby crime scan
+mark
+wait 1
+expect-not "GET_CURRENT_PED_WEAPON"
+expect-not "HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY"
+
+test: log this spot writes a survey line on demand
+locations survey
+row "Survey mode" on
+wait 1
+mark
+row "Log this spot"
+wait 1
+expect "reason=survey"
+check wanted 0
+
+test: survey hotkey logs this spot
+locations survey
+row "Survey mode" on
+wait 1
+mark
+key U
+wait 1
+expect "reason=survey"
+expect-not "VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"
+
+test: survey teleport cycles Brian then Kingpin
+locations survey
+row "Survey mode" on
+wait 1
+row "Teleport to next spot-check place"
+wait 5
+expect "survey teleport to brians_lockup"
+expect "coords=-3255.8,-6552.6"
+row "Teleport to next spot-check place"
+wait 5
+expect "survey teleport to kingpin_bowling"
+expect "coords=-6388.4,3216.2"
+check wanted 0
+expect-not "VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"
+expect-not "CLEAR_PLAYER_WANTED_LEVEL"
+
+test: survey teleport prefers street ground over a roof
+locations survey
+roof 5.5 2.5
+row "Survey mode" on
+wait 1
+mark
+row "Teleport to next spot-check place"
+wait 5
+expect "coords=-3255.8,-6552.6,2.5"
+expect-not "coords=-3255.8,-6552.6,5.5"
+check wanted 0
+expect-not "VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"
+
+test: survey teleport logs after standing still
+locations survey
+row "Survey mode" on
+wait 1
+mark
+row "Teleport to next spot-check place"
+wait 2
+expect-not "reason=survey"
+wait 3
+expect "reason=survey"
+expect "Logged after survey teleport"
+
+test: survey teleport is a no-op during a mission
+locations survey
+row "Survey mode" on
+mission on
+mark
+row "Teleport to next spot-check place"
+wait 1
+expect "mission or cutscene"
+expect-not "survey teleport to brians_lockup"
+check wanted 0
+
+test: survey teleport refuses a vehicle
+locations survey
+row "Survey mode" on
+car
+mark
+row "Teleport to next spot-check place"
+wait 1
+expect "Leave the vehicle"
+expect-not "survey teleport to brians_lockup"
+check wanted 0
+expect-not "VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"
 

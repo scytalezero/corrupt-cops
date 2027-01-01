@@ -137,6 +137,19 @@ LocationDb loadLocationsText(const std::string& text) {
 
         parseHashList(row.get("faction"), loc.faction);
         parseHashList(row.get("vehicles"), loc.vehicles);
+        // Survey teleport may use the stored centre of an unverified row.
+        // Immunity still ignores those bounds until verification is verified.
+        const Json* bounds = row.get("bounds");
+        if (bounds && bounds->isObj()) {
+            Sphere survey;
+            parseSphere(bounds->get("core"), survey);
+            if (survey.set) {
+                loc.hasSurveyCentre = true;
+                loc.surveyX = survey.x;
+                loc.surveyY = survey.y;
+                loc.surveyZ = survey.z;
+            }
+        }
         // One gate: unverified rows never load live match hashes or bounds.
         // candidate_keys are never read into the matcher.
         const Json* verification = row.get("verification");
@@ -147,7 +160,6 @@ LocationDb loadLocationsText(const std::string& text) {
         if (!verified) {
             db.log.push_back(loc.id + ": unverified; match hashes and bounds ignored");
         } else {
-            const Json* bounds = row.get("bounds");
             if (bounds && bounds->isObj()) {
                 parseSphere(bounds->get("core"), loc.core);
                 parseSphere(bounds->get("grounds"), loc.grounds);
@@ -193,6 +205,13 @@ const Location* findByRobbery(const LocationDb& db, uint64_t hash) {
     if (!hash) return nullptr;
     for (const Location& loc : db.rows)
         if (loc.hasRobbery && loc.robbery == hash) return &loc;
+    return nullptr;
+}
+
+const Location* findById(const LocationDb& db, const char* id) {
+    if (!id || !id[0]) return nullptr;
+    for (const Location& loc : db.rows)
+        if (loc.id == id) return &loc;
     return nullptr;
 }
 

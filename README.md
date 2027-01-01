@@ -6,6 +6,7 @@ A GTA VI offline story-mode `.asi` mod (ViceHook + Kerosene) where the police on
 - Robbing or attacking a **legit establishment** (stores, banks, other lawful businesses): police respond and wanted stars work as normal.
 - Taking on a **criminal-owned location** (gang hideouts, drug fronts, other criminal establishments): police don't show up and you get **no wanted stars**.
 - The master switch **Corrupt Cops enabled** starts **off**. Turn it on in F4 > Addons > Corrupt Cops.
+- **Survey mode** starts off, works with the master switch off, and only reads coords and hashes into the log.
 - `locations.json` belongs next to the `.asi` or in the addon's data folder. Until a survey fills hashes and bounds, every place stays vanilla.
 
 ## Later ideas

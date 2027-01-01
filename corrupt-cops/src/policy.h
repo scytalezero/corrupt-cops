@@ -20,6 +20,7 @@ struct Settings {
     Strictness strictness = Strictness::Normal;
     int feedback = 1;  // 0 Off, 1 Notice, 2 Phone
     bool debug = false;
+    bool survey = false;
 };
 
 struct Crime {
