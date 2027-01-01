@@ -1,5 +1,6 @@
 #include "policy.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -160,7 +161,9 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         encounter_ = true;
         starsBefore_ = world.stars;
         stoodDown_ = false;
-        brawlVanilla_ = false;
+        // Keep a vanished-victim latch until tracking ends. A later punch of
+        // another victim must stay vanilla even after the vanished ped is gone.
+        if (tracked_.empty()) brawlVanilla_ = false;
     }
 
     bool anyCrime = !world.crimes.empty();
@@ -334,6 +337,11 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
             lastWhy = "vanished or unreadable victim before the encounter ends";
         }
     }
+    // Drop vanished victims after they have forced vanilla. Later ticks rely on
+    // brawlVanilla_ so a remaining victim cannot restore brawl immunity.
+    tracked_.erase(std::remove_if(tracked_.begin(), tracked_.end(),
+                                  [](const Tracked& t) { return t.vanished || t.unreadable; }),
+                   tracked_.end());
 
     // Brawl encounter end: 60 s after out of combat with every tracked victim, or 50 m from all of them.
     if (!tracked_.empty()) {
@@ -374,6 +382,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         suppressing_ = false;
         d.reason = "no active crime";
         d.standDown = true;
+        brawlVanilla_ = false;
         statusImmunity_ = "Idle";
         if (lastLoc) statusLocation_ = lastLoc->id + ": " + lastLoc->klass;
         return stamp(d);

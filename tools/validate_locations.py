@@ -298,6 +298,12 @@ def validate_bounds_and_candidates(row: dict) -> None:
     if loc_id in WIDE_GROUNDS:
         if not is_number(disagree) or float(disagree) + 35.0 > grounds[3] + 0.01:
             fail(f"{loc_id}: grounds radius must cover the source disagreement plus 35 m")
+        alts = source.get("alt_centres")
+        if not isinstance(alts, list) or not alts:
+            fail(f"{loc_id}: disagreement rows need coord_source.alt_centres for the other source")
+        for alt in alts:
+            if not isinstance(alt, dict) or not all(is_number(alt.get(k)) for k in ("x", "y", "z")):
+                fail(f"{loc_id}: each alt centre needs numeric x, y, z")
     for url in urls:
         if url not in row["sources"]:
             fail(f"{loc_id}: sources must include coord_source url {url}")

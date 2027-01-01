@@ -952,7 +952,15 @@
         "build": "1.0.2.1",
         "units": "game world metres",
         "grounds_radius_m": 75.0,
-        "radius_reason": "sources disagree by 36.5 m; grounds radius is disagreement + 35 m, rounded up"
+        "radius_reason": "sources disagree by 36.5 m; grounds radius is disagreement + 35 m, rounded up",
+        "alt_centres": [
+          {
+            "from": "gtavimap",
+            "x": -2482.5,
+            "y": -3408.0,
+            "z": 12.5
+          }
+        ]
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3593,7 +3601,15 @@
         "build": "1.0.2.1",
         "units": "game world metres",
         "grounds_radius_m": 65.0,
-        "radius_reason": "sources disagree by 28.5 m; grounds radius is disagreement + 35 m, rounded up"
+        "radius_reason": "sources disagree by 28.5 m; grounds radius is disagreement + 35 m, rounded up",
+        "alt_centres": [
+          {
+            "from": "gtavimap",
+            "x": -1383.7,
+            "y": 7131.3,
+            "z": 39.3
+          }
+        ]
       },
       "candidate_keys": {
         "confirmed": false,

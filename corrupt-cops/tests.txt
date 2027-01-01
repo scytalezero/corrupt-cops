@@ -330,6 +330,26 @@ punch
 wait 1
 check wanted 1
 
+test: a verified bounds-only row still grants nothing by position
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
+test: an unverified row with live hashes and bounds grants nothing
+locations unverified
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+expect "unverified; match hashes and bounds ignored"
+
 test: theft during a brawl is vanilla
 locations hideout
 row "Corrupt Cops enabled" on

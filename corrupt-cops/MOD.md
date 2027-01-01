@@ -16,7 +16,7 @@
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 64 of 64 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 66 of 66 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -27,15 +27,17 @@
 - Scripted random events are detected by cutscene and by a surveyed script hash; the fake game uses `0xC0FFEE00`.
 - Debug logging follows the Debug overlay toggle and writes through `logLine` to `ViceHook.log`.
 - Criminal-row bounds centres come from LeonidaPedia game-file points of build 1.0.2.1. Provisional radii are core 25 m and grounds 35 m, except M7 Compound grounds 75 m and Weed Grow grounds 65 m so the GTAVIMap disagreement plus 35 m is covered.
-- Unconfirmed interior joaat hashes and the three front robbery hashes live in `candidate_keys`. The matcher ignores that block. Live `match` hashes stay null until an in-game confirmation.
-- `tools/import_survey_log.py` reads the debug log and proposes `locations.json` updates. Dry-run is the default.
+- Unconfirmed interior joaat hashes and the three front robbery hashes live in `candidate_keys`. The matcher ignores that block. The loader ignores live match hashes and bounds unless `verification` is `verified`.
+- `tools/import_survey_log.py` reads the debug log and proposes `locations.json` updates. Dry-run is the default. `--apply` marks only rows whose logged robbery or interior hash matches a candidate.
+- Bryan decided on Jan 1, 2027: if every spot-check passes, trust the other criminal locations in bulk for coordinates and bounds only. `--bulk-verify-bounds` does that and never promotes candidate hashes.
+- After a passing M7 Compound or Weed Grow spot-check, tighten that row's grounds radius to 35 m.
 
 ## To see in the game
 
 What the made-up game can't prove. All of it goes in one game session. Real in-game tests need Bryan's explicit OK. Full steps: `docs/ingame-test-plan.md`.
 
 - Debug overlay on: hashes and bounds are written to the log.
-- Calibration spot-check at Brian's Lockup, Kingpin Bowling, Watson Bay Safehouse, Vespucci Mansion, M7 Compound and Weed Grow: logged coords agree with the pre-filled centres within a few metres, and logged hashes match `candidate_keys`.
+- Calibration spot-check at Brian's Lockup, Kingpin Bowling, Watson Bay Safehouse, Vespucci Mansion, M7 Compound and Weed Grow: logged coords within 5.0 m of the stored centre (or of either source point at M7 and Weed Grow), and logged hashes match `candidate_keys`.
 - Hideout fight: no stars. Store robbery: stars as vanilla.
 - Held stars stay. Killing a civilian is vanilla. Punching a cop is vanilla.
 - Standing inside a pre-filled bound with no confirmed match key: vanilla.

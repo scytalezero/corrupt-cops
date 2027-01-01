@@ -137,29 +137,35 @@ LocationDb loadLocationsText(const std::string& text) {
 
         parseHashList(row.get("faction"), loc.faction);
         parseHashList(row.get("vehicles"), loc.vehicles);
-        const Json* bounds = row.get("bounds");
-        if (bounds && bounds->isObj()) {
-            parseSphere(bounds->get("core"), loc.core);
-            parseSphere(bounds->get("grounds"), loc.grounds);
-        }
-        const Json* match = row.get("match");
-        if (match && match->isObj()) {
-            parseHash(match->get("robbery_location_hash"), loc.hasRobbery, loc.robbery);
-            parseHash(match->get("interior_name_hash"), loc.hasInterior, loc.interior);
-            parseHash(match->get("room_key"), loc.hasRoom, loc.room);
-        }
-        // candidate_keys are unconfirmed online hashes. The matcher never reads them.
-        // If the block is present and not confirmed, live match hashes are also ignored
-        // so a copied candidate cannot grant immunity.
+        // One gate: unverified rows never load live match hashes or bounds.
+        // candidate_keys are never read into the matcher.
+        const Json* verification = row.get("verification");
+        const bool verified = verification && verification->isStr() && verification->s == "verified";
         const Json* candidates = row.get("candidate_keys");
-        if (candidates && candidates->isObj()) {
-            const Json* confirmed = candidates->get("confirmed");
-            const bool keysConfirmed = confirmed && confirmed->isBool() && confirmed->b;
+        if (candidates && candidates->isObj())
             db.log.push_back(loc.id + ": candidate_keys ignored by the matcher");
-            if (!keysConfirmed && (loc.hasRobbery || loc.hasInterior || loc.hasRoom)) {
-                loc.hasRobbery = loc.hasInterior = loc.hasRoom = false;
-                loc.robbery = loc.interior = loc.room = 0;
-                db.log.push_back(loc.id + ": unconfirmed candidate_keys; live match hashes ignored");
+        if (!verified) {
+            db.log.push_back(loc.id + ": unverified; match hashes and bounds ignored");
+        } else {
+            const Json* bounds = row.get("bounds");
+            if (bounds && bounds->isObj()) {
+                parseSphere(bounds->get("core"), loc.core);
+                parseSphere(bounds->get("grounds"), loc.grounds);
+            }
+            const Json* match = row.get("match");
+            if (match && match->isObj()) {
+                parseHash(match->get("robbery_location_hash"), loc.hasRobbery, loc.robbery);
+                parseHash(match->get("interior_name_hash"), loc.hasInterior, loc.interior);
+                parseHash(match->get("room_key"), loc.hasRoom, loc.room);
+            }
+            if (candidates && candidates->isObj()) {
+                const Json* confirmed = candidates->get("confirmed");
+                const bool keysConfirmed = confirmed && confirmed->isBool() && confirmed->b;
+                if (!keysConfirmed && (loc.hasRobbery || loc.hasInterior || loc.hasRoom)) {
+                    loc.hasRobbery = loc.hasInterior = loc.hasRoom = false;
+                    loc.robbery = loc.interior = loc.room = 0;
+                    db.log.push_back(loc.id + ": unconfirmed candidate_keys; live match hashes ignored");
+                }
             }
         }
         db.rows.push_back(std::move(loc));
