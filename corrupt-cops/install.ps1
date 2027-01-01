@@ -25,5 +25,16 @@ if (Test-Path $target) {
     Write-Host "Backup: $backup"
 }
 Copy-Item $Asi $target -Force
+$locations = Join-Path $PSScriptRoot '..\data\locations.json'
+$locationsTarget = Join-Path $Mods 'locations.json'
+if (Test-Path $locations) {
+    if (Test-Path $locationsTarget) {
+        $locationsBackup = "$locationsTarget.before-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+        Copy-Item $locationsTarget $locationsBackup
+        Write-Host "Backup: $locationsBackup"
+    }
+    Copy-Item $locations $locationsTarget -Force
+    Write-Host "Installed: locations.json"
+}
 Write-Host "Installed: $target"
-Write-Host "To remove it, delete that file."
+Write-Host "To remove it, delete CorruptCops.asi and locations.json, then restore any .before-* backup."

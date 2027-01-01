@@ -60,6 +60,19 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown` | A stranger with that role, for Corrupt Cops tests |
+| `role holder` | Sets the nearest stranger's role |
+| `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles` |
+| `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
+| `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
+| `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |
+| `worldcar HASH`, `smash` | A world car appears, or the player damages it |
+| `crime-unknown`, `bump`, `timer N`, `alarm on` | An unidentified crime, a star rise between reads, a timer base, or a robbery alarm |
+| `vanish`, `vanish-role cop`, `vanish-last`, `theft` | The nearest stranger disappears, a stranger of that role disappears, the last stranger disappears, or a theft starts |
+| `random-event on`, `incident fail` | A scripted random event, or wanted-incident coords that fail |
+| `block on`, `block off` | Sets or clears a wanted-level block from outside the mod |
+| `check blocked 1`, `check unblocks 1` | Whether a wanted block is on, and how many times a script released one |
 | `stranger`, `stranger attacks`, `stranger attacks-him` | Someone appears 5 m away, and attacks the player or the mod's character |
 | `hit`, `kill`, `lose` | The player hits or kills the mod's nearest character, or the game takes it away |
 | `aim`, `aim gun`, `aim off` | The player aims, with bare hands or with a gun, or stops |
