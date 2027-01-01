@@ -16,7 +16,7 @@
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 37 of 37 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 53 of 53 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 

@@ -83,7 +83,7 @@ row "Corrupt Cops enabled" on
 row "Criminal businesses" off
 stranger holder
 place 0xAAA4
-punch
+shoot
 wait 1
 check wanted 1
 
@@ -117,10 +117,12 @@ check wanted 1
 test: unidentified target stays vanilla
 locations hideout
 row "Corrupt Cops enabled" on
-place 0xAAA1
+row "Debug overlay" on
+place 0xDEAD
+alarm on
+crime-unknown
 wait 1
-check wanted 0
-expect-not "decision=immune"
+check wanted 1
 
 test: failed incident coordinates stay vanilla
 locations hideout
@@ -141,6 +143,29 @@ place 0xAAA1 0xBBB1 0xCCC1
 punch
 wait 1
 check wanted 2
+
+test: enable at 0 then hold 2 stars then hideout does not clear them
+locations hideout
+row "Corrupt Cops enabled" on
+wait 1
+wanted 2
+bump
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 3
+
+test: stars_before guard does not clear held stars on a rise
+locations hideout
+row "Corrupt Cops enabled" on
+wanted 2
+bump
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 3
 
 test: Q3 wounding a civilian at a hideout stays immune
 locations hideout
@@ -259,8 +284,17 @@ place 0xAAA1 0xBBB1 0xCCC1
 punch
 wait 1
 check wanted 0
+check blocked 1
+vanish
 reload
-check wanted 0
+check blocked 0
+locations hideout
+row "Corrupt Cops enabled" on
+place 0
+stranger civilian
+shoot
+wait 1
+check wanted 1
 
 test: the mod never adds stars
 locations hideout
@@ -312,3 +346,151 @@ effects-off
 check unblocks 1
 reload
 check unblocks 1
+
+test: knife bat gun and vehicle are not brawls
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+weapon knife
+punch
+wait 1
+check wanted 1
+
+test: a bat is not a brawl
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+weapon bat
+punch
+wait 1
+check wanted 1
+
+test: a gun is not a brawl
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+shoot
+wait 1
+check wanted 1
+
+test: a vehicle hit is not a brawl
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+car
+ram
+wait 1
+check wanted 1
+
+test: spillover holds inside the radius and expires after grace
+locations hideout
+row "Corrupt Cops enabled" on
+row "Spillover grace time" 1
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+shove 50
+shoot
+calm
+wait 1
+check wanted 0
+wait 2
+check blocked 0
+
+test: strict mode ignores spillover
+locations hideout
+row "Corrupt Cops enabled" on
+row "Strictness" Strict
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+shove 50
+shoot
+wait 1
+check wanted 1
+
+test: two brawl victims stay tracked until both are out of combat
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+stranger civilian
+punch-all
+wait 1
+check wanted 0
+calm
+fight
+wait 61
+check blocked 1
+calm
+wait 30
+check blocked 1
+wait 31
+check blocked 0
+
+test: Q3 delayed civilian death is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0
+finish
+wait 1
+check wanted 1
+
+test: a cache inside a front stays vanilla
+locations cache
+row "Corrupt Cops enabled" on
+place 0xCAC4E
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: empty faction means no holder
+locations empty-faction
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
+test: an off-duty cop gets no brawl immunity
+locations hideout
+row "Corrupt Cops enabled" on
+stranger offduty
+punch
+wait 1
+check wanted 1
+
+test: Normal keeps a listed vehicle vanilla
+locations vehicles
+row "Corrupt Cops enabled" on
+row "Strictness" Normal
+place 0xAAA1 0xBBB1 0xCCC1
+worldcar 0xCAFE
+smash
+wait 1
+check wanted 1
+
+test: Loose covers a listed vehicle
+locations vehicles
+row "Corrupt Cops enabled" on
+row "Strictness" Loose
+place 0xAAA1 0xBBB1 0xCCC1
+worldcar 0xCAFE
+smash
+wait 1
+check wanted 0
+
+test: grace expiry uses wrap-safe timers
+locations hideout
+row "Corrupt Cops enabled" on
+timer 4294967200
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+shove 50
+shoot
+wait 1
+check wanted 0
+

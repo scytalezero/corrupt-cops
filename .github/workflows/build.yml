@@ -24,7 +24,7 @@ jobs:
 
       - name: Forbid global wanted caps
         run: |
-          if grep -R -n -E 'SET_MAX_WANTED_LEVEL|SET_POLICE_IGNORE_PLAYER' corrupt-cops/src; then
+          if grep -R -n -E -i 'SET_MAX_WANTED_LEVEL|SET_POLICE_IGNORE_PLAYER|0x11DC91E6D75B42D3|0x3CDC5451252F7504' corrupt-cops/src; then
             echo "Phase 1 must not use SET_MAX_WANTED_LEVEL or SET_POLICE_IGNORE_PLAYER"
             exit 1
           fi

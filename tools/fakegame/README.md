@@ -60,11 +60,15 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `unknown` | A stranger with that role, for Corrupt Cops tests |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown` | A stranger with that role, for Corrupt Cops tests |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
-| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match` |
-| `crime`, `punch`, `shoot`, `crime kill` | The player hits the nearest stranger; wanted rises unless the mod blocked it |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles` |
+| `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
+| `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
+| `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |
+| `worldcar HASH`, `smash` | A world car appears, or the player damages it |
+| `crime-unknown`, `bump`, `timer N`, `alarm on` | An unidentified crime, a star rise between reads, a timer base, or a robbery alarm |
 | `vanish`, `theft` | The stranger disappears, or a theft starts |
 | `random-event on`, `incident fail` | A scripted random event, or wanted-incident coords that fail |
 | `block on`, `block off` | Sets or clears a wanted-level block from outside the mod |

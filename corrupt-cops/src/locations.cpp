@@ -123,7 +123,7 @@ LocationDb loadLocationsText(const std::string& text) {
 
         // true without a non-empty reason is rejected: the row is ignored.
         if (loc.illegalOperation) {
-            bool blank = loc.reason.empty();
+            bool blank = true;
             for (char c : loc.reason)
                 if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
                     blank = false;

@@ -2,10 +2,17 @@
 
 Nothing here is run until Bryan says the game may be opened. Each step is "I do X → Y must happen". Passing the fake-game tests does not prove the real game obeys.
 
+## Saves, install and rollback
+
+1. Before any install, I back up the current saves and note the playthrough slot → Bryan's playthrough is not the test save.
+2. I use a dedicated test save slot only, and I do not save over the playthrough → a bad session can be thrown away.
+3. I install only after Bryan's OK, with `install.ps1` → an existing `CorruptCops.asi` and `locations.json` are each copied to a `.before-*` backup first.
+4. To uninstall, I delete `CorruptCops.asi` and `locations.json`, restore the `.before-*` backups if they exist, and reload or restart → police and wanted stars behave as vanilla, with the mod gone.
+
 ## Setup and survey
 
-1. I install the `.asi` and `locations.json` only after Bryan's OK, start offline story mode, and open F4 > Addons > Corrupt Cops → the master switch is off, and police behave as vanilla.
-2. I turn on Debug overlay, walk to a convenience store, a hideout, a flagged front and a player garage → the log next to the usual ViceHook log records robbery-location hash, interior name hash, room key, coords, faction and the vanilla decision.
+5. I start offline story mode on the test save, and open F4 > Addons > Corrupt Cops → the master switch is off, and police behave as vanilla.
+6. I turn on Debug overlay, walk to a convenience store, a hideout, a flagged front and a player garage → the log next to the usual ViceHook log records robbery-location hash, interior name hash, room key, coords, faction and the vanilla decision.
 3. I stand in each surveyed place and write those hashes and a core/grounds volume into `locations.json` → a later load accepts the file; a bad file stays vanilla and is logged.
 4. I record relationship groups and factions of clerks, gang holders, on-duty cops, off-duty cops and shop guards → unknown roles stay vanilla until those hashes are known.
 5. I note whether a hideout fight creates a wanted incident and whether its coords match the hideout → failed coords stay vanilla.

@@ -154,7 +154,14 @@ int64_t g_money = 1000;
 int g_wanted = 0;
 bool g_mission = false;
 bool g_wantedBlocked = false;
+bool g_spar = false;
 int g_unblocks = 0;
+bool g_alarm = false;
+bool g_bumpWanted = false;
+int g_wantedReads = 0;
+ULONGLONG g_wantedReadAt = 0;
+uint32_t g_timerBase = 0;
+bool g_timerSet = false;
 bool g_randomEvent = false;
 bool g_incidentFail = false;
 bool g_theft = false;
@@ -244,7 +251,7 @@ void worldTick() {
             case COMBAT:
                 if (!alive(target)) { t.task = IDLE; break; }
                 if (t.car) break;
-                if (stepTo(t, target->pos, 1.2f, 4.5f) && g_now - t.lastHit > 1500) {
+                if (!g_spar && stepTo(t, target->pos, 1.2f, 4.5f) && g_now - t.lastHit > 1500) {
                     t.lastHit = g_now;
                     hurt(*target, t.weapon ? 35 : 10, t.id);
                 }
@@ -414,13 +421,17 @@ void fillWorld() {
     };
     w["TASK_LEAVE_ANY_VEHICLE"] = w["TASK_LEAVE_VEHICLE"] = [] { if (Thing* t = order(IDLE)) t->car = 0; };
 
-    w["GET_PLAYER_WANTED_LEVEL"] = [] { give(g_wanted); };
+    w["GET_PLAYER_WANTED_LEVEL"] = [] {
+        if (g_wantedReadAt != g_now) g_wantedReads = 0, g_wantedReadAt = g_now;
+        give(g_wanted);
+        if (g_bumpWanted && ++g_wantedReads == 1) g_wanted = std::min(5, g_wanted + 1), g_bumpWanted = false;
+    };
     w["CLEAR_PLAYER_WANTED_LEVEL"] = [] { g_wanted = 0; };
     w["VI_RAISE_PLAYER_WANTED_LEVEL"] = [] { g_wanted = std::max(g_wanted, static_cast<int>(arg(2))); };
     w["IS_PLAYER_DEAD"] = [] { give<int>(player().health <= 0); };
     w["GET_PLAYER_INDEX"] = [] { give(0); };
     w["GET_MISSION_FLAG"] = [] { give<int>(g_mission); };
-    w["GET_GAME_TIMER"] = [] { give(static_cast<int>(g_now)); };
+    w["GET_GAME_TIMER"] = [] { give(static_cast<int>(g_timerSet ? g_timerBase + static_cast<uint32_t>(g_now) : g_now)); };
     w["VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT"] = [] {
         if (arg(2) == 0) g_unblocks++;
         g_wantedBlocked = arg(2) != 0;
@@ -448,6 +459,8 @@ void fillWorld() {
     w["VI_IS_CUTSCENE_ACTIVE"] = [] { give<int>(0); };
     w["DOES_SCRIPT_WITH_NAME_HASH_EXIST"] = [] { give<int>(g_randomEvent && static_cast<uint32_t>(arg(0)) == 0xC0FFEE00); };
     w["VI_DOES_PED_HAVE_ROBBER_COMPONENT"] = [] { give<int>(g_theft); };
+    w["VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE"] = [] { give<int>(g_alarm); };
+    w["_0xBB37C9E0E033A2A5"] = w["VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE"];
     w["GET_MELEE_TARGET_FOR_PED"] = [] {
         Thing* best = nullptr;
         for (Thing& t : g_things) if (t.id != 1 && t.exists && t.kind == PED) best = &t;
@@ -1117,9 +1130,10 @@ int command(const char* line) {
         if (a == "attacks") t.task = COMBAT, t.target = 1;
         if (a == "attacks-him" && his) t.task = COMBAT, t.target = his->id;
         if (a == "holder") t.faction = 0x1111;
-        if (a == "civilian") t.faction = 1;
-        if (a == "cop") t.faction = 2;
-        if (a == "guard") t.faction = 3;
+        if (a == "civilian") t.faction = 0xC1710001;
+        if (a == "cop") t.faction = 0xC0FFEE02;
+        if (a == "guard") t.faction = 0xC0FFEE03;
+        if (a == "offduty") t.faction = 0xC0FFEE04;
         if (a == "unknown") t.faction = 0;
         note("world: a stranger appears" + (a.empty() ? "" : " and " + a));
         tick();
@@ -1127,9 +1141,10 @@ int command(const char* line) {
         Thing* t = nearestWorldPed();
         if (!t) return failed("there is no stranger");
         if (a == "holder") t->faction = 0x1111;
-        else if (a == "civilian") t->faction = 1;
-        else if (a == "cop") t->faction = 2;
-        else if (a == "guard") t->faction = 3;
+        else if (a == "civilian") t->faction = 0xC1710001;
+        else if (a == "cop") t->faction = 0xC0FFEE02;
+        else if (a == "guard") t->faction = 0xC0FFEE03;
+        else if (a == "offduty") t->faction = 0xC0FFEE04;
         else t->faction = 0;
         tick();
     } else if (c == "place") {
@@ -1140,6 +1155,7 @@ int command(const char* line) {
     } else if (c == "locations") {
         if (a == "hideout") {
             if (!writeData("locations.json", hideoutJson())) return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else if (a == "bad") {
             if (!writeData("locations.json", "{not json")) return failed("can't write locations.json");
         } else if (a == "malformed-flag") {
@@ -1154,6 +1170,34 @@ int command(const char* line) {
                            "\"activity_type\":\"criminal_business\",\"reason\":\"\",\"illegal_operation\":true,\"faction\":[],"
                            "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA2\",\"interior_name_hash\":null,\"room_key\":null}}]}"))
                 return failed("can't write locations.json");
+        } else if (a == "empty-faction") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"empty faction\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\"}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "cache") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_front\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+                           "\"reason\":\"Game lists this place as an Illegal Operation\",\"illegal_operation\":true,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":20},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":20}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA2\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC2\"}},"
+                           "{\"id\":\"loose_drug_caches\",\"class\":\"public\",\"category\":\"public\",\"activity_type\":\"vanilla\","
+                           "\"reason\":\"loose cache\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xCAC4E\",\"interior_name_hash\":null,\"room_key\":null}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "vehicles") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[\"0xCAFE\"],\"match\":{\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\"}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else if (a == "null-match") {
             if (!writeData("locations.json",
                            "{\"schema_version\":1,\"locations\":[{\"id\":\"seed\",\"class\":\"criminal\",\"category\":\"hideout\","
@@ -1166,7 +1210,8 @@ int command(const char* line) {
         Thing* t = nearestWorldPed();
         if (!t) return failed("there is no stranger");
         if (c == "shoot") player().weapon = 0x63701876, g_aiming = true;
-        else player().weapon = 0, g_aiming = false;
+        else if (c == "shoot") player().weapon = 0x63701876, g_aiming = true;
+        else if (!player().weapon) player().weapon = 0, g_aiming = false;
         player().task = COMBAT, player().target = t->id;
         t->task = COMBAT, t->target = 1;
         hurt(*t, c == "shoot" ? 20 : 10, 1);
@@ -1194,6 +1239,86 @@ int command(const char* line) {
         tick();
     } else if (c == "incident") {
         g_incidentFail = a == "fail";
+        tick();
+    } else if (c == "weapon") {
+        if (a == "knife" || a == "bat") player().weapon = 0x1234ABCD;
+        else if (a == "gun") player().weapon = 0x63701876;
+        else player().weapon = 0;
+        tick();
+    } else if (c == "shove") {
+        Thing* t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        t->pos.x += static_cast<float>(n);
+        tick();
+    } else if (c == "calm") {
+        player().task = IDLE;
+        for (Thing& t : g_things) if (t.id != 1) t.task = IDLE;
+        g_spar = false;
+        tick();
+    } else if (c == "finish") {
+        Thing* t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        t->health = 0;
+        note("world: " + who(*t) + " dies");
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "ram") {
+        Thing* t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        hurt(*t, 10, 1);
+        note("world: the player rams " + who(*t));
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "punch-all") {
+        int n = 0;
+        for (Thing& t : g_things) {
+            if (!t.exists || t.kind != PED || t.id == 1) continue;
+            player().task = COMBAT, player().target = t.id;
+            t.task = COMBAT, t.target = 1;
+            hurt(t, 10, 1);
+            n++;
+        }
+        if (!n) return failed("there is no stranger");
+        note("world: the player punches every stranger");
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "fight") {
+        Thing* t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        t->task = COMBAT, t->target = 1;
+        g_spar = true;
+        tick();
+    } else if (c == "worldcar") {
+        Vector3 p = player().pos;
+        p.x += 3;
+        make(VEHICLE, strtoull(a.c_str(), nullptr, 0), p, 0, false);
+        note("world: a car appears");
+        tick();
+    } else if (c == "smash") {
+        Thing* car = nullptr;
+        for (Thing& t : g_things) if (t.exists && t.kind == VEHICLE && !t.mine) car = &t;
+        if (!car) return failed("there is no world car");
+        hurt(*car, 10, 1);
+        note("world: the player damages a car");
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "crime-unknown") {
+        note("world: unidentified crime");
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "bump") {
+        g_bumpWanted = true;
+    } else if (c == "timer") {
+        g_timerSet = true;
+        g_timerBase = static_cast<uint32_t>(strtoul(a.c_str(), nullptr, 0));
+        tick();
+    } else if (c == "alarm") {
+        g_alarm = a == "on";
         tick();
     } else if (c == "block") {
         g_wantedBlocked = a != "off";

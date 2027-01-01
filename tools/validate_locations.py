@@ -264,6 +264,8 @@ def main(argv: list[str]) -> int:
             example_ids.setdefault(key, set()).add(loc_id)
         if not isinstance(row["reason"], str) or not row["reason"].strip():
             fail(f"{loc_id}: reason must be a non-empty string")
+        if row["illegal_operation"] and not str(row["reason"]).strip():
+            fail(f"{loc_id}: illegal_operation true needs a non-empty reason")
         if not isinstance(row["illegal_operation"], bool):
             fail(f"{loc_id}: illegal_operation must be a boolean")
         if row["faction"] != []:

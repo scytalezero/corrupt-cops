@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdio>
 
+bool Policy::trackingAny() const { return !tracked_.empty(); }
+
 void Policy::reset() {
     starsBefore_ = 0;
     encounter_ = false;
@@ -10,6 +12,7 @@ void Policy::reset() {
     stoodDown_ = false;
     notice_ = false;
     lastHostileMs_ = 0;
+    spillExpired_ = false;
     brawlQuietMs_ = 0;
     brawlQuiet_ = false;
     brawlVanilla_ = false;
@@ -127,7 +130,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
                  c ? static_cast<unsigned long long>(c->interior) : 0ull,
                  c ? static_cast<unsigned long long>(c->room) : 0ull, c ? c->x : world.playerX, c ? c->y : world.playerY,
                  c ? c->z : world.playerZ, c ? static_cast<unsigned long long>(c->faction) : 0ull, world.mission ? 1 : 0,
-                 world.randomEvent ? 1 : 0, matched, "pending", why.c_str());
+                 world.randomEvent ? 1 : 0, matched, "deciding", why.c_str());
         debugLines_.push_back(line);
     };
 
@@ -153,7 +156,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         return d;
     }
 
-    if (!encounter_) {
+    // Recapture stars_before only when an encounter starts from idle. Idle ticks must not latch 0.
+    if (!encounter_ && !world.crimes.empty()) {
         encounter_ = true;
         starsBefore_ = world.stars;
         stoodDown_ = false;
@@ -230,23 +234,29 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         const bool siteOk = loc && policyAllows(*loc) && categoryOn(*loc, settings) && frontOverrideOk(*loc);
         const bool inside = siteOk && (inCore || (settings.strictness != Strictness::Strict && inGrounds) ||
                                        (settings.strictness != Strictness::Strict && inSpill));
-        const bool holder = loc && c.kind == TargetKind::Ped && (c.role == Role::Holder || listedHolder(*loc, c.faction));
+        const bool holder = loc && c.kind == TargetKind::Ped && listedHolder(*loc, c.faction);
         const bool place = loc && c.kind == TargetKind::Place;
         const bool vehicle = loc && c.kind == TargetKind::Vehicle && listedVehicle(*loc, c.vehicleId) &&
                              settings.strictness == Strictness::Loose;
 
         // Spillover grace: after the last hostile act, wait grace seconds.
         if (siteOk && inSpill && lastHostileMs_ && settings.graceS >= 0 &&
-            world.nowMs > lastHostileMs_ + static_cast<uint32_t>(settings.graceS) * 1000u) {
+            world.nowMs - lastHostileMs_ >= static_cast<uint32_t>(settings.graceS) * 1000u) {
+            spillExpired_ = true;
+        }
+        if (spillExpired_ && inSpill && !c.freshAttack) {
             sawVanilla = true;
             allImmune = false;
             lastWhy = "spillover grace expired";
-            logDecision(&c, loc->id.c_str(), lastWhy);
+            logDecision(&c, loc ? loc->id.c_str() : "none", lastWhy);
             continue;
         }
 
         if (siteOk && inside && (place || holder || vehicle)) {
-            lastHostileMs_ = world.nowMs;
+            if (c.freshAttack) {
+                lastHostileMs_ = world.nowMs;
+                spillExpired_ = false;
+            }
             lastWhy = "target is criminal-owned";
             d.locationId = loc->id;
             d.locationClass = loc->klass;
@@ -267,7 +277,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
 
         // Global brawl: unarmed fist-fight, victim survives, not a cop.
         const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&
-                             (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Holder);
+                             (c.role == Role::Civilian || c.role == Role::GuardNpc ||
+                              (loc && listedHolder(*loc, c.faction)));
         if (brawlOn && !c.dead && !brawlVanilla_) {
             track(c, true, false);
             sawBrawl = true;
@@ -301,7 +312,10 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         }
     }
 
-    if (theft && (suppressing_ || sawBrawl || !tracked_.empty())) {
+    bool brawlHeld = sawBrawl;
+    for (const Tracked& t : tracked_)
+        if (t.brawl) brawlHeld = true;
+    if (theft && brawlHeld) {
         sawVanilla = true;
         allImmune = false;
         lastWhy = "theft or robbery while brawl suppression is held";
@@ -328,7 +342,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         for (const Tracked& t : tracked_) {
             bool fighting = false;
             for (const Crime& c : world.crimes)
-                if (c.pedId == t.pedId && !c.dead && !c.vanished) fighting = true;
+                if (c.pedId == t.pedId && c.inCombat && !c.dead && !c.vanished) fighting = true;
             if (fighting) anyCombat = true;
             if (dist3(world.playerX, world.playerY, world.playerZ, t.x, t.y, t.z) <= 50.f) allFar = false;
         }
@@ -338,20 +352,31 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         } else if (!brawlQuiet_) {
             brawlQuiet_ = true;
             brawlQuietMs_ = world.nowMs;
-        } else if (world.nowMs >= brawlQuietMs_ + 60000u) {
+        } else if (world.nowMs - brawlQuietMs_ >= 60000u) {
             tracked_.clear();
             brawlQuiet_ = false;
             brawlVanilla_ = false;
         }
     }
 
+    auto stamp = [&](Decision& out) {
+        const char* word = out.immune ? "immune" : "vanilla";
+        for (std::string& line : debugLines_) {
+            const size_t at = line.find("decision=deciding");
+            if (at != std::string::npos) line.replace(at, 17, std::string("decision=") + word);
+        }
+        return out;
+    };
+
     if (!anyCrime && tracked_.empty()) {
+        encounter_ = false;
+        starsBefore_ = 0;
         suppressing_ = false;
         d.reason = "no active crime";
         d.standDown = true;
         statusImmunity_ = "Idle";
         if (lastLoc) statusLocation_ = lastLoc->id + ": " + lastLoc->klass;
-        return d;
+        return stamp(d);
     }
 
     const bool immuneNow = allImmune && !sawVanilla && (anyCrime || !tracked_.empty());
@@ -364,7 +389,9 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         statusImmunity_ = "Vanilla: " + lastWhy;
         if (lastLoc) statusLocation_ = lastLoc->id + ": " + lastLoc->klass;
         else statusLocation_ = "Unknown";
-        return d;
+        encounter_ = false;
+        starsBefore_ = 0;
+        return stamp(d);
     }
 
     // Held stars: keep them. No new stars for the immune crime.
@@ -375,7 +402,9 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         d.standDown = true;
         statusImmunity_ = "Vanilla: held stars, attribution failed";
         logDecision(world.crimes.empty() ? nullptr : &world.crimes[0], lastLoc ? lastLoc->id.c_str() : "none", d.reason);
-        return d;
+        encounter_ = false;
+        starsBefore_ = 0;
+        return stamp(d);
     }
 
     d.immune = true;
@@ -387,5 +416,5 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
     if (!notice_) notice_ = true;
     statusImmunity_ = "Immune: " + lastWhy;
     if (lastLoc) statusLocation_ = lastLoc->id + ": Criminal (" + lastLoc->activity + ")";
-    return d;
+    return stamp(d);
 }

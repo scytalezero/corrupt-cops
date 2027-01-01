@@ -31,6 +31,8 @@ struct Crime {
     bool vanished = false;
     bool unreadable = false;
     bool theft = false;
+    bool freshAttack = true;
+    bool inCombat = false;
     bool playerProperty = false;
     bool looseCache = false;
     uint64_t robbery = 0;
@@ -90,6 +92,7 @@ public:
     const std::vector<std::string>& debugLines() const { return debugLines_; }
     bool encounterNotice() const { return notice_; }
     void clearNotice() { notice_ = false; }
+    bool trackingAny() const;
 
 private:
     int starsBefore_ = 0;
@@ -98,6 +101,7 @@ private:
     bool stoodDown_ = false;
     bool notice_ = false;
     uint32_t lastHostileMs_ = 0;
+    bool spillExpired_ = false;
     uint32_t brawlQuietMs_ = 0;
     bool brawlQuiet_ = false;
     bool brawlVanilla_ = false;
