@@ -1,12 +1,12 @@
 # Corrupt Cops: Phase 1 design (legit vs criminal policing)
 
-*Bragi (UX/design), draft for review. Nothing here is built or tested in the game.*
+*Bragi (UX/design), revision 2 after Forseti's review of `25a42d0`. Nothing here is built or tested in the game.*
 
 ## What it does
 
 In free roam, the police only protect the businesses that pay them. Rob a **legit** business and the police respond as usual. Hit a **criminal-owned** place, such as a gang hideout, and no police come and you get no wanted stars. The mod never adds stars, never clears stars you already have, and never touches a mission's wanted level.
 
-This doc covers what the player sees. It doesn't pick the engine mechanism; section 5 lists what it assumes the engine can do, for Völund's `docs/research-phase1.md`. It follows the kit at `vilaherba-design/gta6-mod-team` `2ea35dd`: `agents/mod-designer.md` and `kit/ModDev/docs/KEROSENE-ADDONS.md`.
+This doc covers what the player sees, not the engine mechanism. Section 5 lists what it assumes the engine can do, for Völund's `docs/research-phase1.md` (PR #2). It follows the kit at `vilaherba-design/gta6-mod-team` `2ea35dd`.
 
 ---
 
@@ -16,17 +16,25 @@ This doc covers what the player sees. It doesn't pick the engine mechanism; sect
 
 > **The cops come for the people who pay them. Criminals don't pay.**
 
-- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position only matters for spillover (edge case 1).
-- **When in doubt, vanilla.** If the mod can't tell who the target is, the game behaves as usual. A surprise police response is normal GTA; a missing one the player can't explain feels broken.
+- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position can only narrow immunity (inside the location, or within spillover). It never grants it.
+- **When in doubt, vanilla.** If the mod can't identify or classify the target, the game behaves as usual. A surprise police response is normal GTA; a missing one the player can't explain feels broken.
+- **Clothes don't matter.** The player's disguise or uniform never changes the target's class.
 
 ### What counts as legit or criminal-owned
 
 | Class | Meaning to the player | Examples (types, not confirmed locations) | Police |
 |---|---|---|---|
-| **Legit** | A lawful business with customers and a till | Convenience stores, gas stations, banks, jewelry stores, bars, gun shops, dealerships | Vanilla |
-| **Criminal-owned** | A place the game shows as run by criminals | Gang hideouts and compounds, stash houses, drug labs, chop shops, gang-held warehouses | None, no stars |
+| **Legit** | A lawful business with customers and a till | Convenience stores, gas stations, banks, jewelry stores, bars, gun shops | Vanilla |
+| **Criminal-owned** | A place the game shows as run by criminals | Gang hideouts, stash houses, drug labs, chop shops, gang-held warehouses | None, no stars |
 | **Public** | Not a business | Streets, beaches, parks, homes, police stations | Vanilla |
-| **Unknown** | The mod can't classify it | Anything not yet in the data | Vanilla |
+| **Unknown** | The mod can't classify it | Anything not in the data | Vanilla |
+
+**Classification tiers.** Völund's research (PR #2) finds no reliable engine flag for who owns a location, so classification comes from a curated data file (section 4):
+
+1. **Per-location entries**, each with a class and an activity type. This is the source of truth.
+2. **Fallback tier: a hard-coded list of criminal activity types**, approved by Bryan if ownership can't be detected: `gang_hideout_raid`, `drug_or_stash`, `criminal_business`. A location is immune only if its entry names one of these. An unlisted type or location, or an activity the mod can't match to an entry, is vanilla.
+
+Engine signals only find the location and notice activity there. They never classify on their own, and neither tier uses the player's position to grant immunity.
 
 ### Decision table
 
@@ -35,88 +43,70 @@ This doc covers what the player sees. It doesn't pick the engine mechanism; sect
 | Legit business | Anywhere | Vanilla |
 | Criminal place, or the criminals holding it | Inside or on its grounds | **Immune** |
 | The same criminals, same fight | Just outside, within spillover | **Immune** |
+| Target not identified | Anywhere | Vanilla |
 | Civilians, bystanders, passing traffic | Anywhere | Vanilla |
 | Police officers | Anywhere | Vanilla |
 | A legit business caught in crossfire | Anywhere | Vanilla |
-| Anything, during a mission | Anywhere | Vanilla |
+| Anything, during a mission or scripted random event | Anywhere | Vanilla |
 
 ### Edge cases
 
-| # | Edge case | Default | Why |
-|---|---|---|---|
-| 1 | **Fight spills from a hideout onto a public street** | Immunity follows the fight, not the doorway: it holds against the same criminals within a **spillover radius** outside (default 40 m, menu 0–150 m) and for a **grace time** after the last shot at them (default 10 s, 0–60 s). Civilians or cops hit on that street are vanilla. | Losing immunity because an enemy ran outside feels broken. Limiting by target, distance and time stops a free-crime bubble. |
-| 2 | **Civilians hurt or killed at a criminal location** | Vanilla. Gang members and associates aren't civilians. | "Don't shoot bystanders" is a rule players know. See question 3 on stray bullets. |
-| 3 | **A cop witnesses the crime** | At a criminal location the cop does nothing and raises no stars, and joins neither side. Attacking the cop is vanilla. | The satire is cops paid to look away. If witnesses cancelled immunity, it would fail at random by patrol route. |
-| 4 | **Legit front run by criminals** | Judged by its face: if it works as a normal business, it's legit. It's criminal only if the game presents it as a criminal site or the data file says so. | Players can't see secret ownership; a hidden rule looks like a bug. |
-| 5 | **Stars already held on entering** | Kept. No new stars for crimes against the location, but a chase under way continues. The hideout is no refuge. | Clearing stars would make every hideout a free escape. |
-| 6 | **Stars on leaving** | Unchanged. Nothing is stored up to apply later. | Delayed stars would punish what the game said was fine. |
-| 7 | **Vehicle stolen near a hideout** | A car parked inside, or one the gang drives, is theirs: immune. A civilian car on the street is vanilla, even next door. Carjacking a civilian is vanilla. | The target's owner decides. |
-| 8 | **Mixed-use block** | Classified per location, never per block. The store stays legit, the gang house criminal, the street public. | Blocks are too coarse. |
-| 9 | **Mission-scripted wanted levels** | Never overridden. During a story mission the mod stands down completely. | Missions are authored; changing them can break objectives. |
-| 10 | **Attacking police near a criminal location** | Vanilla. | It's the one thing paid cops never ignore, and it keeps police shootouts meaningful. |
-| 11 | **Explosion damages a legit business next door** | Vanilla if a legit business or civilians are harmed; immune if damage stays on the criminal site. | Collateral harm to a paying customer is what cops are paid for. |
-| 12 | **Death, arrest, character switch, reload** | Immunity is recomputed. Nothing carries over or goes into the save. Menu settings persist. | Stateless, so it can't leave a strange state behind. |
-| 13 | **Mod off, or *Turn Everything Off*** | Vanilla at once; any held suppression is released. | The player can always get the normal game back. |
+Checks are "I do X, Y must happen", marked **fakegame** or **in-game**. The fakegame has no locations, targets, witnesses, explosions, vehicle ownership, save/load or character switch, so most checks are in-game and need Bryan's OK.
+
+| # | Edge case | Default | Why | Check |
+|---|---|---|---|---|
+| 1 | **Fight spills onto a public street** | Immunity follows the fight. It holds against the same criminals while the crime is within the **spillover radius**, measured from the outer edge of the location's bounds (default 40 m, menu 0–150 m), until the **grace time** passes after the player's last hostile act against them: shots, melee, ramming, fire or explosions (default 10 s, 0–60 s). Civilians or cops hit there are vanilla. Strict turns spillover off. | Enemies running outside shouldn't cost immunity; limits stop a free-crime bubble. | In-game: I shoot gang members 20 m past a hideout's edge, no stars or police come; at 60 m, stars appear as vanilla. |
+| 2 | **Civilians hurt at a criminal location** | Vanilla. **Associates** are peds whose relationship group is listed as a holder of that location; anyone else is a civilian. | Players know "don't shoot bystanders". See question 3. | In-game: I shoot a bystander inside a hideout, police respond as vanilla; I shoot a listed holder, no stars. |
+| 3 | **A cop witnesses the crime** | For an immune crime, no witness brings police: not a cop who sees it, not a civilian who calls it in. Witnesses join neither side. Cops already chasing keep chasing (edge 5). Attacking a cop is vanilla. | Cops paid to look away is the satire. | In-game: I attack a hideout beside a parked patrol car, the cop doesn't react and no stars appear. |
+| 4 | **Legit front run by criminals** | Judged by its face: a normal-looking business is legit, unless the game presents it as a criminal site or the data lists it with a criminal activity type. | Players can't see secret ownership. | In-game: I rob a front that looks like a normal shop, police respond as vanilla. |
+| 5 | **Stars held on entering** | Kept. No new stars for crimes against the location, but a chase under way continues. | Clearing stars would make hideouts a free escape. | In-game: I get 2 stars at a store, then fight a hideout, the stars stay and the chase continues. |
+| 6 | **Stars on leaving** | Unchanged. Nothing is stored up: leaving never brings stars for earlier immune crimes. | Delayed stars would punish what the game said was fine. | In-game: I clear a hideout with no stars and walk away, no stars appear afterwards. |
+| 7 | **Vehicle stolen near a hideout** | Immune only for a vehicle the data lists as owned by that location or its holders, or one parked inside its bounds. A civilian car is vanilla, even if a gang member drives it or it sits next door. Carjacking a civilian is vanilla. | The owner decides, not the driver. | In-game: I steal a listed gang car inside, no stars; I steal a civilian car a gang member drives, stars as vanilla. |
+| 8 | **Mixed-use block** | Per location, never per block. | Blocks are too coarse. | In-game: I rob the store beside a hideout, police respond as vanilla. |
+| 9 | **Mission-scripted wanted levels** | Never overridden. During a story mission or scripted random event the mod stands down; if it can't tell, it stands down. | Authored content can break if changed. | Fakegame: I enable the mod, `mission on`, `wanted 2`, `check wanted` shows 2. In-game: I play a mission that gives stars, they behave as vanilla. |
+| 10 | **Attacking police near a criminal location** | Vanilla. | Paid cops never ignore attacks on themselves. | In-game: I shoot a cop beside a hideout, stars and response as vanilla. |
+| 11 | **Explosion damages a legit business next door** | Vanilla if a legit business or civilians are harmed; immune if damage stays on the criminal site. | Collateral harm to a paying customer is what cops are paid for. | In-game: I blow up a gang car inside a hideout, no stars; I blow up the store next door, stars as vanilla. |
+| 12 | **Death, arrest, character switch, reload, save/load** | Immunity ends and is recomputed. A running grace timer is discarded. Nothing carries over or goes into the save; menu settings persist. | Stateless. | Fakegame: I `die` and `revive` during immunity, then `reload`, nothing stays suppressed. In-game: I save and load mid-fight, immunity is recomputed and the grace timer is gone. |
+| 13 | **Mod off, or *Turn Everything Off*** | Vanilla at once; held suppression is released. | The normal game is always recoverable. | Fakegame: I run `auto mod-off` and `auto effects-off`, nothing is left behind. |
 
 ### States
 
 | State | Behaviour |
 |---|---|
 | Mod disabled (default) | Vanilla |
-| Target legit, public or unknown | Vanilla |
-| Target criminal-owned, inside or within spillover | Immune: no stars, no dispatch for crimes against that target |
+| Target legit, public, unknown or unidentified | Vanilla |
+| Target criminal-owned, its category on, inside or within spillover | Immune: no stars, no dispatch for crimes against that target |
 | Immune, then a civilian, cop or legit business is hit | Vanilla for that crime; the criminal fight stays immune |
-| Mission running | Mod stands down |
-| Player dies or is arrested | Immunity ends; wanted level as the game leaves it |
+| Mission or scripted random event running, or state unknown | Mod stands down |
+| Death, arrest, save load | Immunity ends; wanted level as the game leaves it |
 
 ---
 
 ## 2. Feedback
 
-| Option | Pros | Cons |
-|---|---|---|
-| **A. Nothing** | Immersive | Silence is ambiguous: cops don't care, cops are slow, or mod broken? |
-| **B. Subtle world cues** (a patrol car drives on) | In-world | Hard to read and stage; fails when no cops are near |
-| **C. HUD notice** | Clear, instant, native look | Can feel systemic; repetitive |
-| **D. Phone text card** | In-world, funny | Easy to miss mid-fight; needs ViceHook 0.33.0+ `hudTextCard` |
-| **E. Debug overlay** | Complete | For testing, not play |
+Options weighed: **nothing** (immersive, but silence can't tell "ignored" from "slow" or "broken"); **subtle world cues** (in-world, but hard to read and absent when no cops are near); **HUD notice** (clear, native look); **phone text card** (in-world and funny, but easy to miss mid-fight, needs ViceHook 0.33.0+); **debug overlay** (complete, but for testing).
 
-**Recommendation: C by default, D optional, plus one line when first enabled.**
+**Recommendation: a HUD notice by default, the phone card optional, plus one line when first enabled.**
 
-- **Notice (default):** the first time immunity applies in an encounter, one short game-style notice, e.g. Kerosene `KEROSENE_GAME_NOTICE` (API 1.4). Once per encounter, not per shot. When immunity ends, the arriving stars are the feedback.
-- **Phone:** the same moment shows the game's text-message card (`hudTextCard`) from a fictional contact. Display only; nothing is stored in the phone or save.
-- **Off:** pure option A.
+- **Notice (default):** one short game-style notice the first time immunity applies in an encounter. It uses `KEROSENE_GAME_NOTICE` (API 1.4, **Kerosene 0.15.0**). On the project's minimum, **Kerosene 0.13.5**, it falls back to Kerosene's corner `notify` (API 1.0) or ViceHook's `showNotification`.
+- **When immunity ends, no stars arrive for earlier immune crimes** (edge 6). Stars appear only if the player then commits a vanilla crime, and those stars are their own feedback.
+- **Phone:** the game's text-message card (`hudTextCard`) from a fictional contact. Display only; nothing is stored.
+- **Off:** nothing, for players who want pure observation.
 - **First enable:** *"Corrupt Cops: the cops only protect who pays them. Criminal turf doesn't pay."*
-- **Fallback:** Kerosene's corner `notify`. The debug overlay is separate and off by default.
 
 ### Tone and flavor text
 
-Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, with paperwork and customer service. The cops are lazy professionals, not cartoon villains.
+Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, with paperwork and customer service. Cops are lazy professionals, not cartoon villains. One line, about 80 characters at most; imply the mechanic. No real brands, real people or game lines; two or three variants per moment. Punch at institutions and greed, never at real groups of people.
 
-- One line, about 80 characters at most.
-- Imply the mechanic; don't explain it twice.
-- No real brands, real people, or lines from the game. Two or three variants per moment.
-- Punch at institutions and greed, never at real groups of people.
-
-**Notices**
-- "No units dispatched. This address isn't on the payroll."
-- "Police response: declined. Nobody here pays their dues."
-- "Local precinct has no record of this business. Or any interest."
-
-**Phone card, from "Precinct (Do Not Save)"**
-- "Heard shots at the old stash house. Anyway, lunch."
-- "We only protect paying customers. You know how it is."
-- "Tell the gang we said hi. Tell them nothing else."
-
-**Dispatch chatter** (later extra, only if scanner audio can be supplemented)
-- "Dispatch: disturbance at the gang house. Units, disregard. Again."
-- "Dispatch: silent alarm at the jewelry store. Everyone, and bring the good car."
+- **Notices:** "No units dispatched. This address isn't on the payroll." / "Police response: declined. Nobody here pays their dues." / "Local precinct has no record of this business. Or any interest."
+- **Phone card, from "Precinct (Do Not Save)":** "Heard shots at the old stash house. Anyway, lunch." / "We only protect paying customers. You know how it is." / "Tell the gang we said hi. Tell them nothing else."
+- **Dispatch chatter** (later extra): "Dispatch: disturbance at the gang house. Units, disregard. Again." / "Dispatch: silent alarm at the jewelry store. Everyone, and bring the good car."
 
 ---
 
 ## 3. Proposed Kerosene menu page for Phase 1
 
-**Addons > Corrupt Cops.** Rows use `add_toggle`, `add_int`, `add_list`, `add_action`, `add_header` and `add_info` (`KEROSENE-ADDONS.md`, "Calls"). "Saved" means `item_set_saved`, kept in the addon's `values.ini` unless *Save Addon Values* is off. The master switch starts **off**, per the kit rule that anything changing the game starts off.
+**Addons > Corrupt Cops.** Rows use `add_toggle`, `add_int`, `add_list`, `add_action`, `add_header` and `add_info` (`KEROSENE-ADDONS.md`, "Calls"). "Saved" means `item_set_saved`. The master switch starts **off**, per the kit rule that anything changing the game starts off.
 
 | Row | Type | Default | Range / options | Saved | Help line |
 |---|---|---|---|---|---|
@@ -124,19 +114,18 @@ Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, wit
 | Gang hideouts | Toggle | On | On / Off | Yes | "Ignore crimes at gang hideouts and compounds." |
 | Criminal businesses | Toggle | On | On / Off | Yes | "Ignore crimes at drug fronts, stash houses and chop shops." |
 | Spillover radius | Number | 40 m | 0–150 m, step 5 | Yes | "How far outside a criminal place the fight can spill and still be ignored." |
-| Spillover grace time | Number | 10 s | 0–60 s, step 1 | Yes | "How long after the last shot at the gang the ignore still holds." |
-| Strictness | List | Normal | Strict / Normal / Loose | Yes | "Strict: only places clearly run by criminals. Loose: also their grounds and vehicles." |
+| Spillover grace time | Number | 10 s | 0–60 s, step 1 | Yes | "How long after the last attack on the gang the ignore still holds." |
+| Strictness | List | Normal | Strict / Normal / Loose | Yes | "Strict: only the core, no spillover. Loose: also their grounds and owned vehicles." |
 | Feedback | List | Notice | Off / Notice / Phone | Yes | "How the mod tells you the cops aren't coming." |
 | Debug overlay | Toggle | Off | On / Off | Yes | "Show the current location, its class, the reason and immunity." |
 | Reset to defaults | Button | – | – | – | "Put every Corrupt Cops setting back to its default." |
 | Current location | Live text | – | – | – | e.g. "Old cannery: Criminal (gang hideout)" |
 | Immunity | Live text | – | – | – | e.g. "Immune: target is criminal-owned" |
 
-- **Strictness:** Strict counts only the core of known criminal places; Normal adds their grounds; Loose adds the gang's vehicles just outside. It never makes civilians or cops immune.
-- If the game can't separate hideouts from criminal businesses, the two category toggles merge into one.
-- A radius of 0 means no spillover, whatever the grace time, so the two numbers never conflict.
-- Saved labels must be unique on the page and never renamed (`KEROSENE-ADDONS.md`, "Saved values").
-- The debug overlay is a HUD widget (API 1.3): movable, hidden in clean recording mode. It shows location id, class, reason, target class, immunity, spillover distance, grace timer and wanted level (`police.heat`, API 1.4).
+- **Category off means vanilla:** with "Gang hideouts" off, hideouts behave as in the normal game, and the same for "Criminal businesses". If the data can't separate them, they merge into one toggle.
+- **Strictness:** **Strict** counts only the core bounds, and **spillover is off** whatever the radius and grace time. **Normal** adds grounds and spillover as set. **Loose** also adds vehicles the data lists as owned by the location or its holders, just outside; civilian cars never count, whoever drives them. No setting makes civilians or cops immune.
+- A radius of 0 means no spillover. Saved labels must be unique on the page and never renamed.
+- The debug overlay is a HUD widget (API 1.3, Kerosene 0.13.5), movable and hidden in clean recording mode. It shows location id, class, activity type, reason, target class, immunity, spillover distance, grace timer and wanted level (`police.heat`, API 1.4 / Kerosene 0.15.0, or `GET_PLAYER_WANTED_LEVEL` on 0.13.5).
 - Leave room below Status for a Phase 2 "Payoffs" section.
 
 ```
@@ -155,14 +144,6 @@ Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, wit
 │ Immunity           Immune: target is     │
 │                    criminal-owned        │
 └──────────────────────────────────────────┘
-
-Debug overlay:                  CORRUPT COPS
-                                Location : old_cannery
-                                Class    : CRIMINAL (gang hideout)
-                                Reason   : data file entry
-                                Target   : gang member
-                                Immunity : ON  spill 12/40 m
-                                Wanted   : 0
 ```
 
 ---
@@ -171,7 +152,7 @@ Debug overlay:                  CORRUPT COPS
 
 Pay the cops a cut of a legit job and they treat that business like a criminal one.
 
-**Flow:** before a legit job, the player opens "Arrange protection" (phone app or menu row), picks a scope, sees the price, and pays up front from cash on hand. While it lasts, crimes against the covered business count as criminal-owned, with a line like "All units: that one's been taken care of."
+**Flow:** before a legit job, the player opens "Arrange protection", picks a scope, sees the price, and pays up front. While it lasts, crimes against the covered business count as criminal-owned: "All units: that one's been taken care of."
 
 | Scope | Duration | Suggested price |
 |---|---|---|
@@ -179,14 +160,18 @@ Pay the cops a cut of a legit job and they treat that business like a criminal o
 | One district | A few in-game hours | 35% |
 | Citywide | Under an hour | 50% |
 
-**Failures:** not enough cash, refused with a deadpan line and nothing taken; underpaying (if haggling exists), the cops take it and come anyway; a rare honest cop reports the deal and brings a heavier response, kept rare so it reads as a joke; protection expiring mid-job, warned shortly before; a payoff never clears existing stars.
+**Failures:** not enough cash, refused and nothing taken; underpaying (if haggling exists), the cops take it and come anyway; a rare honest cop reports the deal; expiry mid-job, warned shortly before; a payoff never clears existing stars.
 
-**Phase 1 decisions that keep this open:**
-- Classification is **data-driven and per location**, in a file of id, class and reason, so a "paid" flag can layer onto a legit entry.
-- Immunity is decided per crime from the target's **effective class** = base class + active overrides. Phase 1 has no overrides.
-- Feedback is one channel with a style setting, reused by Phase 2 lines.
-- The menu leaves room for Payoffs; money handling stays out of Phase 1.
-- Existing stars are never cleared, so payoffs can't become a chase escape.
+**Data model (Phase 1 lays the groundwork):**
+
+- **Format:** one JSON file, `locations.json`, in the addon's data folder, with top-level `schema_version` (starting at 1) and `criminal_activity_types`.
+- **Migration:** older versions are upgraded on load. A newer `schema_version` than the mod knows is ignored, and everything is vanilla.
+- **Location ids** are stable curated slugs (e.g. `old_cannery`), never runtime interior indices, and never reused or renamed, because payoffs refer to them.
+- **Each entry** holds `id`, `class`, `category` (`hideout` or `criminal_business`), `activity_type`, `reason`, `faction` (holder relationship groups), `bounds` (core and grounds) and `vehicles` (owned models or spawn points).
+- **Payoffs** are stored per save slot in their own file, not the addon's global `values.ini`, which would carry across saves. Each expires in game time.
+- **Scopes:** a payoff is an override record with `scope` = `location` (+ location id), `district` (+ district id) or `citywide`, not a flag on single locations.
+
+**Phase 1 decisions that keep this open:** classification is data-driven and per location; immunity uses the target's **effective class** = base class + active overrides (none in Phase 1); feedback is one channel with a style setting; existing stars are never cleared.
 
 ---
 
@@ -194,30 +179,32 @@ Pay the cops a cut of a legit job and they treat that business like a criminal o
 
 | # | The design assumes the mod can… | Fallback if not |
 |---|---|---|
-| 1 | Tell which location or interior a crime is at (zone, interior id, or position). | Curated positions and radii in the data file. |
-| 2 | Classify a location as legit, criminal or public from game data. | Curated data file only; unknown means vanilla. |
-| 3 | Identify the **target** of a crime, not just the player's position. | Player position plus nearest classified location; edge cases 2, 7 and 10 weaken, so note it in the README. |
-| 4 | Tell criminals from civilians and police. | Treat every non-gang ped as a civilian: safe but stricter. |
-| 5 | Stop wanted level rising for specific crimes without clearing held stars. | Watch `KEROSENE_EVENT_WANTED_CHANGED` / `police.heat` and reset to the level at immunity start, only while immune. Risk: visible star flicker. |
-| 6 | Stop dispatch for those crimes. | If stars are suppressed but cops still react without raising them, accept and note it. |
-| 7 | Stop a witnessing cop reporting a crime at a criminal location. | As 5: undo the resulting increase while immune. |
-| 8 | Know when a mission runs (`KEROSENE_EVENT_MISSION_STARTED` / `_ENDED`; the kit warns of a periodic script-memory search cost). | If mission state is unknown, stand down. |
-| 9 | Tell whether a vehicle belongs to a criminal location. | Only vehicles parked inside its bounds count. |
-| 10 | Show `KEROSENE_GAME_NOTICE` (API 1.4) and `hudTextCard` (ViceHook 0.33.0+). | Corner `notify`; drop "Phone" if the card is missing. |
-| 11 | Draw the debug overlay as a HUD widget (API 1.3). | Show the same fields as Status live-text rows. |
+| 1 | Tell which location or interior a crime is at. | Curated bounds in the data file; no match means vanilla. |
+| 2 | Classify a location as legit, criminal or public. | Curated data file plus the criminal activity-type list (section 1). Only listed types are immune; unknown is vanilla. |
+| 3 | Identify the **target** of a crime, not just the player's position. | If the target can't be identified, the crime is vanilla. Position may narrow immunity but never grants it. Edges 2, 7 and 10 stay vanilla. |
+| 4 | Tell criminals from civilians and police. | Treat every ped not listed as a holder as a civilian: stricter but safe. |
+| 5 | Stop wanted level rising for specific crimes without clearing held stars. | Lower the level only when the increase is known to come from an immune crime, and never raise it. `KEROSENE_EVENT_WANTED_CHANGED` gives only `level` and `was`, so without another way to attribute the increase, that encounter is vanilla. Never reset to a remembered level. |
+| 6 | Stop dispatch for those crimes. | If stars are suppressed but cops still arrive, record a known limitation: the README's "police don't show up" isn't fully met. If dispatch can only be stopped globally, hiding a legit crime too, that encounter is vanilla. |
+| 7 | Stop a witness reporting a crime at a criminal location. | As 5: undo the increase only if known to come from the immune crime; otherwise vanilla for that encounter. |
+| 8 | Know when a mission or scripted random event runs. | If unknown, stand down. |
+| 9 | Tell whether a vehicle belongs to a criminal location. | Only vehicles listed in the data or parked inside its bounds count; unknown is vanilla. |
+| 10 | Show `KEROSENE_GAME_NOTICE` (Kerosene 0.15.0) and `hudTextCard` (ViceHook 0.33.0+). | On Kerosene 0.13.5, corner `notify`; drop "Phone" if the card is missing. |
+| 11 | Draw the debug overlay as a HUD widget (API 1.3). | Show the same fields as Status rows. |
 | 12 | Release every change on disable, *Turn Everything Off* and unload. | Required regardless; if unsure, don't hold suppression across frames. |
+| 13 | Tell which save slot is loaded, for Phase 2 payoffs. | Keep payoffs for the session only. |
 
 ---
 
 ## 6. Open questions for Bryan
 
-1. **Master switch default:** off, per the kit, so the mod does nothing until enabled in Addons > Corrupt Cops? **Recommend:** yes, and say so in the README.
-2. **Front businesses:** treat a legit-looking criminal front as legit? **Recommend:** yes (edge case 4).
-3. **Civilians hurt at a criminal location:** police come? **Recommend:** yes. Alternative if stray bullets feel unfair: ignore civilian harm only inside the location.
-4. **Existing stars:** keep them when entering a criminal location? **Recommend:** yes (edge cases 5–6).
-5. **Attacking police:** always a response, even on criminal turf? **Recommend:** yes (edge case 10).
-6. **Spillover:** 40 m and 10 s as starting values? **Recommend:** yes, adjustable in the menu.
+1. **Master switch default:** off, per the kit? **Recommend:** yes, and say so in the README.
+2. **Front businesses:** treat a legit-looking criminal front as legit? **Recommend:** yes (edge 4).
+3. **Civilians hurt at a criminal location:** police come? **Recommend:** yes. Alternative: ignore civilian harm only inside the location.
+4. **Existing stars:** keep them when entering a criminal location? **Recommend:** yes (edges 5–6).
+5. **Attacking police:** always a response, even on criminal turf? **Recommend:** yes (edge 10).
+6. **Spillover:** 40 m and 10 s as starting values? **Recommend:** yes, adjustable.
 7. **Feedback:** short notice once per encounter by default, with Phone and Off options? **Recommend:** yes.
-8. **Phone sender:** fictional "Precinct (Do Not Save)"? **Recommend:** yes, or name another voice, such as a fixer.
+8. **Phone sender:** fictional "Precinct (Do Not Save)"? **Recommend:** yes, or another voice, such as a fixer.
 9. **Category toggles:** separate hideout and criminal-business toggles? **Recommend:** yes if the data allows, else one.
-10. **Phase 2 timing:** pay up front for timed protection, or a cut afterwards? **Recommend:** up front, since the take isn't known until the end. Phase 1 only keeps both possible.
+10. **Phase 2 timing:** pay up front, or a cut afterwards? **Recommend:** up front. Phase 1 keeps both possible.
+11. **Activity-type list:** are `gang_hideout_raid`, `drug_or_stash` and `criminal_business` the full Phase 1 list, and which locations go under each? **Recommend:** start with these three, and fill locations after a survey session you allow. Your approval of this fallback tier is recorded in section 1.
