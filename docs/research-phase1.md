@@ -58,8 +58,8 @@ There is **no** NativeDB native named `GET_NAME_OF_ZONE` or `GET_ZONE_AT_COORDS`
 1. Each script tick, read the player with `PLAYER_PED_ID` and `GET_ENTITY_COORDS`.
 2. Ask `VI_GET_ROBBERY_LOCATION_OF_PED(player, TRUE)` and, if that is 0, `VI_GET_ROBBERY_LOCATION_NEAR_COORDS(coords, radius, ...)`.
 3. If a location hash comes back, read `VI_GET_ROBBERY_LOCATION_DATA` for position and state, and `VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE`.
-4. Treat "robbery in progress" as: location state indicates an active hold-up (scripts compare with 2) **or** the alarm is on **or** the player is on that location's robber list. Exact state numbers are **guessed** until an in-game console session.
-5. For crimes that are not a scripted robbery location (shooting a clerk in the street, blowing a door), watch `GET_PLAYER_WANTED_LEVEL` / `wanted_changed`, then take the incident coords from `VI_GET_WANTED_INCIDENT_BY_PLAYER` + `VI_GET_WANTED_INCIDENT_COORDS`. If those fail, use the player's position. That fallback is **guessed**.
+4. Treat "robbery in progress" as: location state indicates an active hold-up (scripts compare with 2) **or** the alarm is on **or** the player is on that location's robber list. Exact state numbers are **guessed** until an in-game console session. Finding a nearby robbery location is detection only. It is not immunity.
+5. For crimes that are not a scripted robbery location (shooting a clerk in the street, blowing a door), watch `GET_PLAYER_WANTED_LEVEL` / `wanted_changed`, then take the incident coords from `VI_GET_WANTED_INCIDENT_BY_PLAYER` + `VI_GET_WANTED_INCIDENT_COORDS`. If the crime **target** cannot be identified, or those incident coords fail, the fallback is **vanilla**. Never grant immunity from the player's position alone. That target-identification path is **guessed** until an in-game session.
 6. Ignore incidents while a story mission is running (`mission_started` / `getFlowState` ticking FALSE, noted in the kit commit message and fake-game `mission on`). Touching wanted level during a mission is **guessed** to be unsafe.
 
 The notebook does **not** yet record a robbery or a wanted incident from a shop. `notebook/missions.md` only says knowing if the player is wanted, and clearing the wanted level, was tested in the game.
@@ -158,11 +158,15 @@ Relationship groups help answer Bragi's "who you hit": if the target's group is 
 
 **Combination at runtime**
 
+Who you hit decides, not where you stand (Bragi's Phase 1 rule). Location match is necessary and not sufficient.
+
 1. If a story mission is running, stand down.
-2. Resolve a location key: robbery-location hash, else interior name hash, else coord volume from the data file.
-3. Look up that key. The entry's `activity_type` and `classification` decide the class. Category toggles (gang hideouts vs criminal businesses) come from the menu and filter by `activity_type`.
-4. Optional confirmations, never sole classifiers: a listed script hash is running; nearby combat peds match the entry's `holder_relationship_groups`.
-5. No matching entry → unknown → vanilla.
+2. Identify the crime **target** (the ped, vehicle, or business that was hit). If the target cannot be identified, stay vanilla.
+3. Resolve a location key for that target: robbery-location hash, else interior name hash, else coord volume from the data file. Player position alone is not a location key for immunity.
+4. Look up that key. The entry's `activity_type` and `classification` decide the class. Category toggles (gang hideouts vs criminal businesses) come from the menu and filter by `activity_type`.
+5. Require holder verification: the target must be the criminal place itself or a holder listed on that entry (`holder_relationship_groups`, or a vehicle the data file marks as belonging to that location). Empty `triggers` does **not** grant immunity.
+6. Civilians, cops, and legit businesses stay vanilla even inside a criminal location. A listed script hash may confirm an activity; it never overrides a legit, public, or unknown target.
+7. No matching entry, or unidentified target → unknown → vanilla.
 
 ### Recommended approach and fallback order
 
@@ -171,13 +175,14 @@ Relationship groups help answer Bragi's "who you hit": if the target's group is 
 Fallback order when classifying a crime:
 
 1. **Mission gate.** Story mission or unreadable flow → vanilla.
-2. **Data-file match by robbery-location hash.** If the hash is listed, use that entry's classification and activity type.
-3. **Data-file match by interior name hash** (and room key if needed).
-4. **Data-file match by coord volume** (centre + radius) for outdoor hideouts and street stash encounters.
-5. **Activity trigger confirmation** (optional, never overrides a legit or unknown class): listed script hash running, and/or nearby hostile peds whose relationship group is on that entry.
-6. **Unknown.** No row, or activity type not in the criminal list → vanilla.
+2. **Identify the target.** If the target cannot be identified, → vanilla. Never use the player's position as a substitute target.
+3. **Data-file match by robbery-location hash** of that target. If the hash is listed, use that entry's classification and activity type.
+4. **Data-file match by interior name hash** (and room key if needed).
+5. **Data-file match by coord volume** (centre + radius) for outdoor hideouts and street stash encounters.
+6. **Holder verification (required).** The target must be the criminal place or a holder on that entry. Empty `triggers` is not enough. A listed script hash may confirm the activity; it does not classify alone.
+7. **Unknown.** No row, unidentified target, civilian, cop, legit business, or activity type not in the criminal list → vanilla.
 
-Do not classify from relationship group, law area, or script name alone. Do not treat a whole zone as criminal.
+Do not classify from relationship group, law area, script name, or player position alone. Do not treat a whole zone as criminal. Hitting a civilian or attacking a cop stays vanilla inside a criminal location as well as outside it.
 
 Default remains: false "criminal" is worse than a missed hideout.
 
@@ -240,7 +245,7 @@ Rules for that file:
 - `activity_type` is looked up in `criminal_activity_types`. A criminal class with an unlisted type stays vanilla until the type is approved.
 - Match keys are optional per entry; the first non-null key that hits wins, in the fallback order above.
 - `zone_or_law_area_hash` is recorded for survey notes only, not used as a classifier.
-- Empty `triggers` means location match alone is enough.
+- Empty `triggers` does **not** grant immunity. A criminal entry still needs an identified target that is the place or a listed holder.
 - Unknown hashes are ignored.
 
 Bragi should own the first filled list after a survey session Bryan allows. Until that list exists, Phase 1 cannot classify.
@@ -251,9 +256,9 @@ Bragi should own the first filled list after a survey session Bryan allows. Unti
 
 | Native | Id | Tag | Role |
 |---|---|---|---|
-| `PLAYER::SET_MAX_WANTED_LEVEL` | `0x11DC91E6D75B42D3` | named & documented (`verified-high`) | Cap stars. Setting 0 is the blunt instrument. Must be restored to the previous max (`GET_MAX_WANTED_LEVEL` `0x1D4867B52FB3052E`, `corroborated`). |
+| `PLAYER::SET_MAX_WANTED_LEVEL` | `0x11DC91E6D75B42D3` | named & documented (`verified-high`) | Cap stars. Setting 0 also clears held stars and is a global cap. Not an acceptable Phase 1 fallback. |
 | `PLAYER::GET_PLAYER_WANTED_LEVEL` | `0xF6740262543ACD06` | named & documented (`verified-medium`); seen in notebook | Read stars before and after. |
-| `PLAYER::CLEAR_PLAYER_WANTED_LEVEL` | `0x6D738559B1B46693` | named & documented (`verified-medium`); seen in notebook (`notebook/functions.md` and `notebook/missions.md`) | Clears stars. Use only for stars this incident created, never as a permanent cheat. |
+| `PLAYER::CLEAR_PLAYER_WANTED_LEVEL` | `0x6D738559B1B46693` | named & documented (`verified-medium`); seen in notebook (`notebook/functions.md` and `notebook/missions.md`) | Resets wanted level to 0. Phase 1 must not call it while the player already holds stars. |
 | `PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL` | `0x88C97E5E37D82C5F` | named & documented (`inferred-medium`); seen in notebook (`notebook/functions.md`, "Police") | Raises wanted level at once. Useful in a later research session, not for Phase 1 suppression. |
 | `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` | `0xB6D3463D3684A7C8` | named & documented (`inferred-descriptive`) | This script stops the player getting a wanted level; other scripts' blocks stay. Best candidate for "no stars during this incident". |
 | `VI_IS_WANTED_LEVEL_BLOCKED` | `0x607BEC74A4846816` | named & documented (`verified-descriptive`) | True while a ped can't get a wanted level. Confirmed in 3 of 3 checks after `_SET_DISABLE_PLAYER_WANTED_LEVEL` (ViceHook names evidence, `docs/compat/larp-20261225-names.txt`; not in the kit notebook). |
@@ -262,7 +267,8 @@ Bragi should own the first filled list after a survey session Bryan allows. Unti
 | `PLAYER::SUPPRESS_CRIME_THIS_FRAME` | `0x2A828C7687AE881B` | named & documented (`corroborated`) | Must be called every frame while suppression is on. Crime-type arguments are not documented in the notebook. |
 | `LAW::NUM_CRIMES_SUPPRESSED` | `0x6E0B837F3F717FB3` | named & documented (`corroborated`) | Read-back for the suppress call. |
 | `VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED` | `0x37C62CA51CFFFBFF` | named & documented (`inferred-descriptive`) | False: this incident may not send more police. |
-| `MISC::ADD_DISPATCH_SPAWN_SPHERE_BLOCKING_AREA` | `0x55DF89ED587EA8DF` | named & documented (`inferred-medium`) | Stops police appearing inside a ball. Must `REMOVE_DISPATCH_SPAWN_BLOCKING_AREA` `0x797223A4B608AE09`. |
+| `MISC::ADD_DISPATCH_SPAWN_SPHERE_BLOCKING_AREA` | `0x55DF89ED587EA8DF` | named & documented (`inferred-medium`) | Stops police appearing inside a ball. |
+| `MISC::REMOVE_DISPATCH_SPAWN_BLOCKING_AREA` | `0x797223A4B608AE09` | named & documented (`corroborated`) | Frees a spawn-block handle from the add call. |
 | `VI_CLEAR_DISPATCH_SPAWN_BLOCKING_AREAS` | `0x3A33291F0FB70F9A` | named & documented (`inferred-descriptive`) | Clears script blocking areas. Too wide if other scripts use them. |
 | `VI_CLEAR_REPORTED_CRIMES` | `0xA69A47FF7FACE4E7` | named & documented (`inferred-descriptive`) | Clears reported crimes for a law faction. Scripts call it after `CLEAR_PLAYER_WANTED_LEVEL`. |
 | `VI_CLEAR_ENTITY_HEAT` / `VI_CLEAR_HEAT_FOR_FACTION` | `0x86C2F731EA528E4D` / `0xD2E370F78B14A944` | named & documented (`inferred-descriptive`) | Clears remembered heat. SDK docs: `police.heat_tier` only takes 0, and the game can bring heat and stars back within seconds (`docs/wiki/cpp-engine.md`). |
@@ -273,32 +279,38 @@ Bragi should own the first filled list after a survey session Bryan allows. Unti
 
 ### Recommended suppression
 
-While a **criminal-classified** incident is active, and only then:
+Phase 1 never adds stars, never clears stars the player already holds, and never touches a mission's wanted level (Bragi edge cases 5, 6 and 9).
 
-1. Remember the current max wanted level and whether `VI_IS_WANTED_LEVEL_BLOCKED` was already true.
-2. Call `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, TRUE)` every time we enter the suppressed state (idempotent from the mod's point of view).
-3. If stars already rose for this incident, `CLEAR_PLAYER_WANTED_LEVEL` and `VI_CLEAR_REPORTED_CRIMES` for the law faction from `VI_GET_LAW_FACTION_IN_FORCE` `0x9AB9EA8A6F0865EC` (`inferred-descriptive`). Whether clearing after the fact is enough, or whether dispatch already spawned, is an in-game unknown.
-4. If an incident id exists, `VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED(id, FALSE)`.
-5. Optionally add a dispatch spawn sphere around the location and keep its handle.
-6. Call `SUPPRESS_CRIME_THIS_FRAME` each tick only if research shows the block-by-script native is not enough. Argument meaning is **guessed**.
+While a **criminal-classified** incident is active, the target is identified as that place or its holders, **and** `stars_before == 0`:
 
-Do **not** use `SET_MAX_WANTED_LEVEL(0)` as the first choice: it is verified, but it is global and would also hide a second, legit crime. Keep it as a last-resort fallback if the script block does nothing in this build.
+1. Remember `stars_before` (`GET_PLAYER_WANTED_LEVEL`) and whether `VI_IS_WANTED_LEVEL_BLOCKED` was already true.
+2. If `stars_before > 0`, do **not** suppress. Stand down to vanilla so a chase under way continues. The hideout is no refuge.
+3. If `stars_before == 0`, call `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, TRUE)`. ViceHook's name notes say any script in that list "stops new law records for the ped" (`nativedb/native-names.json`). That is why a later civilian or cop crime cannot be detected by waiting for a *new* wanted incident.
+4. If an incident id exists for the criminal crime only, `VI_SET_WANTED_INCIDENT_DISPATCH_ENABLED(id, FALSE)`.
+5. Optionally add a dispatch spawn sphere around the criminal location and keep its handle. Remove it on every exit.
+6. Call `SUPPRESS_CRIME_THIS_FRAME` each tick only if research shows the block-by-script native is not enough **and** the current target is still criminal-classified. Argument meaning is **guessed**.
 
-`SET_POLICE_IGNORE_PLAYER(player, TRUE)` is a fallback if stars stay 0 but cops still arrive. It must be turned off on every exit.
+Do **not** call `CLEAR_PLAYER_WANTED_LEVEL` in Phase 1. It resets the level to 0 and would wipe a chase. If stars rise while immune, that is an in-game unknown: stand down to vanilla rather than erase held stars. `VI_CLEAR_REPORTED_CRIMES` is likewise not a Phase 1 tool until a session shows it can drop only the criminal report.
+
+Do **not** use `SET_MAX_WANTED_LEVEL(0)` at all in Phase 1. It is global, clears held stars, and would hide a concurrent legit, civilian, or cop crime. If `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` does nothing in this build, Phase 1 stands down to vanilla.
+
+`SET_POLICE_IGNORE_PLAYER(player, TRUE)` is also global. Do not use it as a fallback: it would ignore cops for concurrent vanilla crimes. If stars stay 0 but cops still arrive for the criminal target only, accept that and note it.
+
+Detect a concurrent vanilla crime by the **target** (civilian, cop, legit business), using damage and combat natives, not by waiting for a new wanted incident while the script block is on. If a vanilla target is hit, lift suppression at once so that crime can raise stars.
 
 ### Restoring normal behaviour
 
 Restore on all of: incident ended (location state back to idle, alarm off, player left the volume), player died (`player_died` / notebook: death relocates the player), player arrested, story mission started, mod toggle off, Kerosene `KEROSENE_EVENT_EFFECTS_OFF`, `unloadHandlerRegister` on Insert reload, and plugin detach.
 
-Restore means: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, FALSE)` if **we** set it; re-enable incident dispatch if we disabled it; remove **our** spawn-block handle; `SET_POLICE_IGNORE_PLAYER(player, FALSE)` if we set it; put `SET_MAX_WANTED_LEVEL` back if we changed it. Do not clear stars that belong to a later legit crime.
+Restore means: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(player, FALSE)` if **we** set it; re-enable incident dispatch if we disabled it; remove **our** spawn-block handle. Do not clear stars. Do not change `SET_MAX_WANTED_LEVEL`. Do not call `SET_POLICE_IGNORE_PLAYER`.
 
 ### Edge cases
 
-**The player is the robber.** Phase 1 as written is about crimes at a place, including the player robbing it. If the player is on the location's robber list (`VI_GET_ROBBERY_LOCATION_OF_PED` / `VI_HAS_ROBBER_FLAG_SET`) or `VI_DOES_PED_HAVE_ROBBER_COMPONENT` is true, classify the location the same way. If the player then commits a **second** crime outside that location (shooting a cop, hitting a civilian on the street), suppression must end even if the hideout fight continues. Detect that with a new wanted incident whose coords are outside the criminal volume, or with damage to a law ped (`VI_IS_LAW_VEHICLE` is for cars; law peds need a relationship or model check, **guessed**). This split is the hardest edge case.
+**The player is the robber.** Phase 1 judges the **target**, including the player robbing a place. If the player is on the location's robber list (`VI_GET_ROBBERY_LOCATION_OF_PED` / `VI_HAS_ROBBER_FLAG_SET`) or `VI_DOES_PED_HAVE_ROBBER_COMPONENT` is true, that only helps identify the encounter; it does not grant immunity by itself. Hitting a civilian or attacking a cop is vanilla **inside** the criminal location as well as outside it. Detect that by the damaged or combat target (`HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY`, `IS_PED_IN_COMBAT`), not by a new wanted incident: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` may stop new law records from forming. Law peds need a relationship or model check (**guessed**); `VI_IS_LAW_VEHICLE` is for cars. This split is the hardest edge case.
 
-**Overlapping crimes.** If a legit robbery and a criminal hideout fight overlap, **legit wins**: lift suppression so police respond. Track incidents as a set keyed by location hash / incident id. Suppression stays on only while every active tracked incident is criminal-classified.
+**Overlapping crimes.** If a legit robbery, a civilian hit, or an attack on police overlaps a criminal hideout fight, **vanilla wins**: lift suppression so police respond. Track incidents as a set keyed by identified target. Suppression stays on only while every active tracked target is criminal-classified **and** `stars_before == 0`.
 
-**Saves and reloads.** Wanted level and heat are game state. A plugin reload (Insert) does not call `kerosene_addon_shutdown`; cleanup must run from `unloadHandlerRegister`. After a save load, do not assume our previous block is still on: read `VI_IS_WANTED_LEVEL_BLOCKED` and `GET_MAX_WANTED_LEVEL` and re-apply only if a criminal incident is still active. ViceHook `save_started` / `save_done` cover free-roam autosave, not pause-menu saves (`docs/wiki/cpp-events-and-storage.md`). Autosave is about once a minute (`notebook/game.md`). Do not persist "suppression on" into the save.
+**Saves and reloads.** Wanted level and heat are game state. A plugin reload (Insert) does not call `kerosene_addon_shutdown`; cleanup must run from `unloadHandlerRegister`. After a save load, do not assume our previous block is still on: read `VI_IS_WANTED_LEVEL_BLOCKED` and `GET_PLAYER_WANTED_LEVEL` and re-apply only if a criminal-classified target is still identified **and** `stars_before == 0`. ViceHook `save_started` / `save_done` cover free-roam autosave, not pause-menu saves (`docs/wiki/cpp-events-and-storage.md`). Autosave is about once a minute (`notebook/game.md`). Do not persist "suppression on" into the save.
 
 **Death and arrest.** Notebook: if the player dies they reappear a few seconds later somewhere else (`notebook/game.md`). Clear suppression on death. Arrest natives (`IS_PLAYER_BEING_ARRESTED` `0x9C3A7C8B37E7C516`, `guide-order-conflict`) are not trustworthy; `VI_IS_PLAYER_IN_ANY_ARREST_STATE` `0x379D9C2ABBEBA368` is `inferred-descriptive`.
 
@@ -311,23 +323,24 @@ Bryan's explicit OK is required before any of this.
 1. Whether `VI_GET_ROBBERY_LOCATION_*` returns hashes for ordinary shops, banks, and any gang hideout or drug front.
 2. The meaning of robbery-location state numbers (especially 1, 2 and 7) and of robber-flag bits.
 3. Whether a hideout fight creates a wanted incident at all, and whether that incident's coords match the hideout.
-4. Whether `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` actually prevents stars and dispatch for a shop robbery in build 1.0.2.1 on Bryan's layer.
-5. Whether `SET_MAX_WANTED_LEVEL(0)` and `SET_POLICE_IGNORE_PLAYER` still work on ViceHook 0.37+ / current Kerosene (notebook tests were 0.27–0.29).
-6. Whether clearing stars after they appear also despawns cops already sent, or only stops new stars.
-7. Whether `SUPPRESS_CRIME_THIS_FRAME` argument values match GTA V habits (they must not be assumed).
-8. Interior name hashes, robbery-location hashes, and coord volumes for candidate shops and hideouts, plus the first filled data file.
-9. Relationship groups of clerks vs gang members, and any script name hashes that run during a hideout raid, stash job, or criminal-business encounter.
-10. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
-11. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload.
-12. Whether story missions already manipulate wanted level in a way Phase 1 would fight.
-13. Heat (`police.heat_tier`) returning after we clear stars (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
+4. Whether `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` actually prevents stars and dispatch for a criminal-target crime in build 1.0.2.1 on Bryan's layer.
+5. Whether that same block also prevents a **new** wanted incident from forming when the player then hits a civilian or attacks a cop, so concurrent vanilla crimes must be detected by target rather than by `wanted_changed`.
+6. Whether `SET_POLICE_IGNORE_PLAYER` still works on ViceHook 0.37+ / current Kerosene (notebook tests were 0.27–0.29). Phase 1 still must not use it, because it is global.
+7. Whether stars that rise during a blocked criminal fight can be left alone without clearing, and whether cops already sent stay or leave.
+8. Whether `SUPPRESS_CRIME_THIS_FRAME` argument values match GTA V habits (they must not be assumed).
+9. Interior name hashes, robbery-location hashes, and coord volumes for candidate shops and hideouts, plus the first filled data file.
+10. Relationship groups of clerks vs gang members, and any script name hashes that run during a hideout raid, stash job, or criminal-business encounter.
+11. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
+12. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload. Include hitting a civilian or a cop **inside** a criminal location.
+13. Whether story missions already manipulate wanted level in a way Phase 1 would fight.
+14. Heat (`police.heat_tier`) returning after stars change (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
 
 ## Feasibility verdict
 
 **Conditionally feasible, not yet proven.**
 
-Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, or untested relationship groups. **Recommendation:** a hybrid. The per-location data file is the source of truth; a curated list of criminal activity types (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy; engine signals only find the location and trigger that an activity is happening. Fallback order: mission gate → robbery-location hash → interior hash → coord volume → optional script/relationship confirmation → unknown = vanilla. Suppression has verified read/clear/max-wanted natives and a script wanted-block that ViceHook has at least partly checked; dispatch-specific natives are named but mostly unverified.
+Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, or untested relationship groups. **Recommendation:** a hybrid. The per-location data file is the source of truth; a curated list of criminal activity types (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy; engine signals only find the location and trigger that an activity is happening. Who you hit decides. Fallback order: mission gate → identify the target → robbery-location hash → interior hash → coord volume → required holder verification → unknown or unidentified target = vanilla. Suppression uses `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` only when `stars_before == 0` and the target is criminal-classified. Phase 1 does not clear held stars and does not use `SET_MAX_WANTED_LEVEL(0)`. If the script block fails, stand down to vanilla.
 
-Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; how to keep a concurrent legit crime from being silenced; and which script names or relationship groups, if any, mark a hideout raid at runtime.
+Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; whether that block also hides a concurrent civilian or cop crime from `wanted_changed`; how to identify the crime target reliably; and which script names or relationship groups, if any, mark a hideout raid at runtime.
 
 Phase 1 should not start gameplay code until a permitted in-game survey fills the data file and confirms the suppression native that actually works on Bryan's install.

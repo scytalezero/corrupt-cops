@@ -88,3 +88,19 @@ Release-zip `sim/*` files likewise differ from the kit only by CRLF vs LF; LF-no
 ## NativeDB table
 
 `nativedb/natives-1794606036.json` SHA-256 `cac901d21607a6caac392ad095224a6c0cbcd37782d7386db4bf70d0f0806e59` matches tagged ViceHook `data/natives-1794606036.json`.
+
+## Kerosene addon header
+
+The kit also vendors `sdk/kerosene-addon-1.4/kerosene_addon.h` from the official Kerosene repository.
+
+| What | URL | Identity |
+|---|---|---|
+| Tagged source | https://github.com/ACDevkit/Kerosene/tree/v0.15.0-alpha | commit `b811081d50ae3c2062f5ef79d50c26043cdca6e1` |
+| Header in that tag | `include/kerosene_addon.h` | |
+
+| Copy | SHA-256 | Size |
+|---|---|---|
+| Kit / this repo `sdk/kerosene-addon-1.4/kerosene_addon.h` | `39ce82a3206e59a98c6f9ff27352c1159aeafb61cc6d2a038bc5d7e05cef03ef` | 129692 |
+| Official tag `include/kerosene_addon.h` | `39ce82a3206e59a98c6f9ff27352c1159aeafb61cc6d2a038bc5d7e05cef03ef` | 129692 |
+
+Result: **MATCH**, byte-for-byte. No Kerosene binary was downloaded.
