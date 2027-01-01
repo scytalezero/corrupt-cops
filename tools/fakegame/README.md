@@ -57,13 +57,14 @@ check in-car
 | `walk 40`, `drive 200`, `teleport 2000` | The player moves that many metres. After a teleport the ground takes 1.5 s to load |
 | `car`, `foot` | The player gets in a new car, as the driver, or out of it |
 | `ground 3` | Height of the ground and of the player |
+| `roof 5.5 2.5` | A high ground probe hits 5.5 (a roof); a probe from below the roof hits 2.5 (street) |
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown` | A stranger with that role, for Corrupt Cops tests |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `swat`, `army`, `civcoprel`, `unreadcop` | A stranger with that role, for Corrupt Cops tests. `unreadcop` has model 0 so the cop native counts as unreadable |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
-| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `split-faction` |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `split-faction`, `survey` |
 | `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
 | `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
 | `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |

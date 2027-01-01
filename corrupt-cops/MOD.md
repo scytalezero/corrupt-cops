@@ -4,45 +4,50 @@
 |---|---|
 | **What it does** | In free roam, police ignore crimes against criminal-owned places, and non-lethal fist fights with NPCs other than cops. The master switch starts off |
 | **Where it is in the game** | F4 > Addons > Corrupt Cops |
-| **Options** | Corrupt Cops enabled (off). Gang hideouts (on). Criminal businesses (on). Brawls don't draw stars (on). Spillover radius 40 m. Spillover grace time 10 s. Strictness Normal. Feedback Notice. Debug overlay (off). Reset to defaults. Status rows |
-| **Keys** | None |
-| **What it changes in the game** | Wanted-level script block and incident dispatch, only while an immune crime is active and the master switch is on. Released on disable, Turn Everything Off, death and reload |
+| **Options** | Corrupt Cops enabled (off). Gang hideouts (on). Criminal businesses (on). Brawls don't draw stars (on). Spillover radius 40 m. Spillover grace time 10 s. Strictness Normal. Feedback Notice. Debug overlay (off). Survey mode (off). Log this spot. Teleport to next spot-check place. Reset to defaults. Status rows |
+| **Keys** | Survey log hotkey, default U, rebindable in Kerosene Settings > Hotkeys |
+| **What it changes in the game** | Wanted-level script block and incident dispatch, only while an immune crime is active and the master switch is on. Released on disable, Turn Everything Off, death and reload. Survey mode is read-only. Survey teleport only moves the player |
 | **Files it installs** | `CorruptCops.asi` and `locations.json`, in the mods folder |
 | **How to remove it** | Delete those files. Settings are in `Kerosene\addons\corruptcops.main` |
-| **Version** | 0.2.0 |
-| **Unverified functions it uses** | Robbery-location, interior, wanted-incident, wanted-block, faction, guard, death and robber-component natives listed in `docs/research-phase1.md`. Each miss falls back to vanilla |
+| **Version** | 0.3.1 |
+| **Unverified functions it uses** | Robbery-location, interior, wanted-incident, wanted-block, faction, guard, death and robber-component natives listed in `docs/research-phase1.md`. Each miss falls back to vanilla. Survey also reads `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` and `VI_GET_ROBBERY_LOCATION_DATA` (inferred). Ground probe uses `GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD` |
 
 ## Quality control
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 66 of 66 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 87 of 87 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
 ## Decided without asking
 
 - Folder `corrupt-cops/`, output `CorruptCops.asi`, Kerosene id `corruptcops.main`.
-- Until law-faction hashes are surveyed, an NPC whose role cannot be read is vanilla.
+- Until law-faction hashes are surveyed, an NPC whose role cannot be read is vanilla, except Bryan's Jan 1, 2027 brawl rule: a non-lethal fist fight is eligible unless the cop native reads true or cannot be read.
 - Scripted random events are detected by cutscene and by a surveyed script hash; the fake game uses `0xC0FFEE00`.
 - Debug logging follows the Debug overlay toggle and writes through `logLine` to `ViceHook.log`.
+- Survey mode is a separate toggle, off by default, and works with the master switch off. It logs player coords, interior name hash, room key, nearest robbery hash and distance. Automatic lines fire about every 3 s only when the reading changed. Log this spot and the U hotkey write at once. Survey never changes police, wanted level, stars or wanted blocks.
+- This build has no GET_PED_TYPE and no documented ped-type enum. Unnamed native `0xCC532654BF7AE433` (hash-database name `_IS_PED_A_COP`) marks law when true. Bryan decided on Jan 1, 2027: for non-lethal fist fights only, any victim is eligible unless that native reads true or cannot be read. Unknown role or relationship, including `0x2836dad`, is eligible for that brawl rule only. Survey logs nearby peds' raw cop-native answer, relationship group, model and faction.
+- Survey teleport cycles Brian's Lockup, Kingpin Bowling, then the optional other spot-check centres. Ground probe: high hit, hit from stored z+2, hit from stored z-8; prefer the lowest hit within 8 m of the stored z so a roof loses to street level. After arrival, wait until the player has stood still about 3 s, then one survey line. Refuse in a vehicle (leave it first) and during a mission or cutscene. Only the player position changes.
+- With the master switch off, the nearby ped and vehicle crime scan is skipped. That scan was the obvious per-frame cost while idle.
 - Criminal-row bounds centres come from LeonidaPedia game-file points of build 1.0.2.1. Provisional radii are core 25 m and grounds 35 m, except M7 Compound grounds 75 m and Weed Grow grounds 65 m so the GTAVIMap disagreement plus 35 m is covered.
-- Unconfirmed interior joaat hashes and the three front robbery hashes live in `candidate_keys`. The matcher ignores that block. The loader ignores live match hashes and bounds unless `verification` is `verified`.
+- Unconfirmed interior joaat hashes and the three front robbery hashes live in `candidate_keys`. The matcher ignores that block. The loader ignores live match hashes and bounds unless `verification` is `verified`. Survey teleport may still read an unverified row's stored centre.
 - `tools/import_survey_log.py` reads the debug log and proposes `locations.json` updates. Dry-run is the default. `--apply` marks only rows whose logged robbery or interior hash matches a candidate.
-- Bryan decided on Jan 1, 2027: if every spot-check passes, trust the other criminal locations in bulk for coordinates and bounds only. `--bulk-verify-bounds` does that and never promotes candidate hashes.
+- Bryan decided on Jan 1, 2027: if every spot-check passes, trust the other criminal locations in bulk for coordinates and bounds only. Later the same day he decided the spot-check can be just Brian's Lockup and Kingpin Bowling. `--bulk-verify-bounds` accepts at least two passing places, refuses on any failure, and never promotes candidate hashes.
 - After a passing M7 Compound or Weed Grow spot-check, tighten that row's grounds radius to 35 m.
 
 ## To see in the game
 
 What the made-up game can't prove. All of it goes in one game session. Real in-game tests need Bryan's explicit OK. Full steps: `docs/ingame-test-plan.md`.
 
-- Debug overlay on: hashes and bounds are written to the log.
-- Calibration spot-check at Brian's Lockup, Kingpin Bowling, Watson Bay Safehouse, Vespucci Mansion, M7 Compound and Weed Grow: logged coords within 5.0 m of the stored centre (or of either source point at M7 and Weed Grow), and logged hashes match `candidate_keys`.
+- Survey mode on, master switch off: standing at Brian's Lockup or Kingpin Bowling, Log this spot writes a survey line. Teleport targets may land on roofs; walk to street level first.
+- Calibration spot-check at Brian's Lockup and Kingpin Bowling (the other four optional): logged coords within 5.0 m of the stored centre, and logged hashes match `candidate_keys`.
 - Hideout fight: no stars. Store robbery: stars as vanilla.
 - Held stars stay. Killing a civilian is vanilla. Punching a cop is vanilla.
 - Standing inside a pre-filled bound with no confirmed match key: vanilla.
 
 ## Changes
 
+- 0.3.0: Survey mode, survey log hotkey, survey teleport with roof-to-street ground probe, idle crime-scan skip while the master switch is off. Bulk bounds verify accepts a spot-check set of at least two passing places.
 - 0.2.0: Phase 1 gameplay, runtime locations loader, Kerosene page, debug survey log. Criminal bounds pre-filled from online game-file coordinates; candidate keys cannot grant immunity.
 - 0.1.0: scaffold from the kit template.

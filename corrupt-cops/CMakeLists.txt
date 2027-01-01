@@ -16,7 +16,7 @@ set(VICEHOOK_SDK "${CMAKE_SOURCE_DIR}/../sdk/vicehook-0.37.0" CACHE PATH "ViceHo
 # Kerosene's addon interface: a single header, so the mod has its page in the Kerosene menu.
 set(KEROSENE_ADDON "${CMAKE_SOURCE_DIR}/../sdk/kerosene-addon-1.4" CACHE PATH "Folder with kerosene_addon.h")
 
-add_library(CorruptCops SHARED src/plugin.cpp src/json.cpp src/locations.cpp src/policy.cpp)
+add_library(CorruptCops SHARED src/plugin.cpp src/json.cpp src/locations.cpp src/policy.cpp src/survey.cpp)
 set_target_properties(CorruptCops PROPERTIES SUFFIX ".asi")
 target_include_directories(CorruptCops PRIVATE "${VICEHOOK_SDK}/inc" "${KEROSENE_ADDON}")
 target_link_libraries(CorruptCops PRIVATE "${VICEHOOK_SDK}/lib/ViceHook.lib")

@@ -20,6 +20,7 @@ struct Settings {
     Strictness strictness = Strictness::Normal;
     int feedback = 1;  // 0 Off, 1 Notice, 2 Phone
     bool debug = false;
+    bool survey = false;
 };
 
 struct Crime {
@@ -43,6 +44,8 @@ struct Crime {
     uint64_t vehicleId = 0;
     float x = 0, y = 0, z = 0;
     int pedId = 0;
+    bool copNativeOk = false;
+    bool copNative = false;
 };
 
 struct World {

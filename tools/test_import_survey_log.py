@@ -169,6 +169,58 @@ def main() -> int:
         if not bulk_report.get("bulk_verify_bounds", {}).get("allowed"):
             return fail("passing spot-checks did not allow bulk bounds verify")
 
+        two_log = tmp_path / "spot-two.log"
+        two_log.write_text(
+            line("brians_lockup", "0xc3555bdb") + line("kingpin_bowling", "0x6361c9ca"),
+            encoding="utf-8",
+        )
+        two_loc = tmp_path / "two-locations.json"
+        two_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        two_dry = run([str(two_log), "--locations", str(two_loc), "--bulk-verify-bounds"])
+        if two_dry.returncode != 0:
+            print(two_dry.stdout)
+            print(two_dry.stderr, file=sys.stderr)
+            return fail("bulk dry-run refused two passing spot-check places")
+        two_report = json.loads(two_dry.stdout)
+        if not two_report.get("bulk_verify_bounds", {}).get("allowed"):
+            return fail("two passing spot-checks did not allow bulk bounds verify")
+        two_apply = run([str(two_log), "--locations", str(two_loc), "--bulk-verify-bounds", "--apply"])
+        if two_apply.returncode != 0:
+            print(two_apply.stdout)
+            print(two_apply.stderr, file=sys.stderr)
+            return fail("bulk apply failed on two passing spot-check places")
+        two_after = json.loads(two_loc.read_text(encoding="utf-8"))
+        watson = next(row for row in two_after["locations"] if row["id"] == "watson_bay_safehouse")
+        if watson["verification"] != "verified" or watson.get("verified_for") != "bounds":
+            return fail("two-place bulk apply did not mark an unchecked remaining row verified for bounds")
+        if watson["match"]["interior_name_hash"] is not None or watson["candidate_keys"]["confirmed"] is not False:
+            return fail("two-place bulk apply promoted a candidate hash")
+
+        dup_log = tmp_path / "spot-dup.log"
+        dup_log.write_text(
+            line("brians_lockup", "0xc3555bdb") + line("brians_lockup", "0xc3555bdb"),
+            encoding="utf-8",
+        )
+        dup_loc = tmp_path / "dup-locations.json"
+        dup_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        dup = run([str(dup_log), "--locations", str(dup_loc), "--bulk-verify-bounds"])
+        if dup.returncode == 0:
+            return fail("bulk accepted two lines from one spot-check place")
+        dup_report = json.loads(dup.stdout)
+        if dup_report.get("bulk_verify_bounds", {}).get("allowed"):
+            return fail("duplicate lines from one place counted as two spot-check places")
+
+        one_log = tmp_path / "spot-one.log"
+        one_log.write_text(line("brians_lockup", "0xc3555bdb"), encoding="utf-8")
+        one_loc = tmp_path / "one-locations.json"
+        one_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        one_before = one_loc.read_text(encoding="utf-8")
+        one = run([str(one_log), "--locations", str(one_loc), "--bulk-verify-bounds", "--apply"])
+        if one.returncode == 0:
+            return fail("bulk apply accepted a single spot-check place")
+        if one_loc.read_text(encoding="utf-8") != one_before:
+            return fail("refused one-place bulk apply still wrote locations.json")
+
         bulk_apply = run([str(pass_log), "--locations", str(bulk_loc), "--bulk-verify-bounds", "--apply"])
         if bulk_apply.returncode != 0:
             print(bulk_apply.stdout)
@@ -186,11 +238,7 @@ def main() -> int:
         fail_log = tmp_path / "spot-fail.log"
         fail_log.write_text(
             line("brians_lockup", "0xc3555bdb")
-            + line("kingpin_bowling", "0x6361c9ca")
-            + line("watson_bay_safehouse", "0xad56dd7")
-            + line("vespucci_mansion", "0xfda5e91c")
-            + line("m7_compound", "0x64e1e720")
-            + "[CorruptCops] debug robbery=0x0 interior=0x5283de9d room=0x0 "
+            + "[CorruptCops] debug robbery=0x0 interior=0x6361c9ca room=0x0 "
             "coords=0,0,0 faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey\n",
             encoding="utf-8",
         )
@@ -238,6 +286,22 @@ def main() -> int:
             return fail("mixed-hash apply crashed")
         if mixed_loc.read_text(encoding="utf-8") != mixed_before:
             return fail("a matching robbery hash promoted a row whose interior hash mismatched")
+
+        ped_log = tmp_path / "survey-ped.log"
+        ped_log.write_text(
+            good_log
+            + "[CorruptCops] survey-ped i=0 pedtype=none copnative=0 rel=0x2836dad model=0x6000000000000001 faction=0x2836dad\n"
+            + "[CorruptCops] survey-ped i=1 pedtype=none copnative=1 rel=0xc0ffee02 model=0x1 faction=0x0\n",
+            encoding="utf-8",
+        )
+        ped = run([str(ped_log), "--locations", str(loc_path)])
+        if ped.returncode != 0:
+            print(ped.stdout)
+            print(ped.stderr, file=sys.stderr)
+            return fail("survey-ped lines crashed the importer")
+        ped_report = json.loads(ped.stdout)
+        if ped_report["samples"] != 2:
+            return fail("survey-ped lines were treated as survey samples")
 
         missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
         if missing.returncode == 0:
