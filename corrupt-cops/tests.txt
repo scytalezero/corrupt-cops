@@ -741,6 +741,17 @@ expect "mission or cutscene"
 expect-not "survey teleport to brians_lockup"
 check wanted 0
 
+test: survey teleport refuses while wanted
+locations survey
+row "Survey mode" on
+wanted 2
+mark
+row "Teleport to next spot-check place"
+wait 1
+expect "player is wanted"
+expect-not "survey teleport to brians_lockup"
+check wanted 2
+
 test: survey teleport refuses a vehicle
 locations survey
 row "Survey mode" on
@@ -816,10 +827,12 @@ check wanted 0
 test: a civilian hash with a cop relationship group stays vanilla
 locations hideout
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 stranger civcoprel
 punch
 wait 1
-check wanted 0
+check wanted 1
+expect "attacking police is vanilla"
 
 test: an unreadable cop native makes the brawl vanilla
 locations hideout

@@ -197,11 +197,12 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
             logDecision(&c, "none", lastWhy);
             continue;
         }
-        const bool brawlCopClear = c.kind == TargetKind::Ped && c.attack == Attack::Unarmed && c.copNativeOk && !c.copNative;
-        if (c.copNative || ((c.role == Role::Cop || c.role == Role::GuardLaw) && !brawlCopClear)) {
+        // A cop or law role is always vanilla. A readable cop native of false does not override that.
+        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {
             sawVanilla = true;
             allImmune = false;
-            lastWhy = "attacking police is vanilla";
+            lastWhy = (!c.copNativeOk && c.role != Role::Cop && c.role != Role::GuardLaw) ? "cop native unreadable"
+                                                                                       : "attacking police is vanilla";
             logDecision(&c, "none", lastWhy);
             continue;
         }
@@ -285,7 +286,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         // Global brawl: unarmed fist-fight, victim survives, cop native read and false.
         // Bryan 2027-01-01: unknown role or relationship is eligible; only a true cop native excludes.
         const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&
-                             c.copNativeOk && !c.copNative;
+                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;
         // Death is vanilla only through the civilian-death and tracked-death checks above.
         if (brawlOn && !brawlVanilla_) {
             track(c, true, false);

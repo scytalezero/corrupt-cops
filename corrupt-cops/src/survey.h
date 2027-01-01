@@ -26,12 +26,12 @@ void formatSurveyLine(char* out, unsigned cap, const SurveySample& s);
 // so a roof above the stored centre does not win. Returns false if no ground was found.
 bool probeStreetGround(float x, float y, float storedZ, float& outZ);
 
-enum class SurveyTeleportBlock { None, SurveyOff, NoLocations, MissingCentre, Mission, Vehicle, NoPlayer };
+enum class SurveyTeleportBlock { None, SurveyOff, NoLocations, MissingCentre, Mission, Vehicle, NoPlayer, Wanted };
 
 struct SurveyTeleportTarget {
     const char* id = "";
     float x = 0, y = 0, z = 0;
 };
 
-SurveyTeleportBlock surveyTeleportBlockReason(bool surveyOn, bool locationsLoaded);
+SurveyTeleportBlock surveyTeleportBlockReason(bool surveyOn, bool locationsLoaded, bool missionFlag);
 bool nextSurveySpot(const LocationDb& db, int& cycleIndex, SurveyTeleportTarget& out);

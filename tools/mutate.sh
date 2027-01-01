@@ -10,15 +10,18 @@ export WINEDEBUG=-all
 PLUGIN=corrupt-cops/src/plugin.cpp
 POLICY=corrupt-cops/src/policy.cpp
 LOCATIONS=corrupt-cops/src/locations.cpp
+IMPORT=tools/import_survey_log.py
 BACKUP="$(mktemp -d)"
 cp "$PLUGIN" "$BACKUP/plugin.cpp"
 cp "$POLICY" "$BACKUP/policy.cpp"
 cp "$LOCATIONS" "$BACKUP/locations.cpp"
+cp "$IMPORT" "$BACKUP/import_survey_log.py"
 
 restore() {
   cp "$BACKUP/plugin.cpp" "$PLUGIN"
   cp "$BACKUP/policy.cpp" "$POLICY"
   cp "$BACKUP/locations.cpp" "$LOCATIONS"
+  cp "$BACKUP/import_survey_log.py" "$IMPORT"
 }
 trap restore EXIT
 
@@ -196,8 +199,11 @@ replace "$POLICY" \
   '                                    c.copNativeOk && !c.copNative && !c.dead;' \
   '                                    !c.copNative && !c.dead;'
 replace "$POLICY" \
-  '                             c.copNativeOk && !c.copNative;' \
-  '                             !c.copNative;'
+  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
+  '                             !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;'
+replace "$POLICY" \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
+  '        if (c.kind == TargetKind::Ped && (c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
 run_tests || true
 report m "cop native unreadable treated as eligible"
 
@@ -207,11 +213,11 @@ replace "$PLUGIN" \
   '    if (pedCopNative(ped)) return Role::Cop;' \
   '    if (pedCopNative(ped)) return Role::Civilian;'
 replace "$POLICY" \
-  '        if (c.copNative || ((c.role == Role::Cop || c.role == Role::GuardLaw) && !brawlCopClear)) {' \
-  '        if (c.role == Role::GuardLaw && !brawlCopClear) {'
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
 replace "$POLICY" \
-  '                             c.copNativeOk && !c.copNative;' \
-  '                             c.copNativeOk;'
+  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
+  '                             c.copNativeOk && c.role != Role::Cop && c.role != Role::GuardLaw;'
 run_tests || true
 report n "cop native true treated as eligible"
 
@@ -256,6 +262,31 @@ replace "$POLICY" \
   '        if (c.kind == TargetKind::Place || (siteOk && inside && (place || holder || vehicle))) {'
 run_tests || true
 report s "legit-shop robbery made immune"
+
+# t: drop the Cop/GuardLaw role check so a false cop native can override a law role
+restore
+replace "$POLICY" \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative)) {'
+replace "$POLICY" \
+  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
+  '                             c.copNativeOk && !c.copNative;'
+run_tests || true
+report t "drop Cop/GuardLaw role check on brawls"
+
+# u: count survey lines instead of distinct spot-check places
+restore
+replace "$IMPORT" \
+  '    allowed = len(checked) >= 2 and not failed' \
+  '    allowed = len(proposals) >= 2 and not failed'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  u  count lines instead of distinct places"
+  survived=$((survived + 1))
+else
+  echo "KILLED    u  count lines instead of distinct places"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
 
 restore
 echo "killed $killed  survived $survived"

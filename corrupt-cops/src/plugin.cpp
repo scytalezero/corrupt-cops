@@ -188,13 +188,14 @@ static const char* teleportBlockText(SurveyTeleportBlock why) {
         case SurveyTeleportBlock::Mission: return "Survey teleport skipped: mission or cutscene";
         case SurveyTeleportBlock::Vehicle: return "Leave the vehicle before survey teleport";
         case SurveyTeleportBlock::NoPlayer: return "No player to teleport";
+        case SurveyTeleportBlock::Wanted: return "Survey teleport skipped: player is wanted";
         default: return "";
     }
 }
 
 static void tickSurveyTeleport(const Settings& settings, uint32_t nowMs) {
     if (g_reqSurveyTeleport.exchange(false)) {
-        const SurveyTeleportBlock why = surveyTeleportBlockReason(settings.survey, g_db.loaded);
+        const SurveyTeleportBlock why = surveyTeleportBlockReason(settings.survey, g_db.loaded, g_missionFlag.load());
         if (why != SurveyTeleportBlock::None) {
             const char* text = teleportBlockText(why);
             setSurveyStatus(text);
@@ -223,8 +224,9 @@ static void tickSurveyTeleport(const Settings& settings, uint32_t nowMs) {
         resetSurveyTeleport();
         return;
     }
-    const SurveyTeleportBlock why = surveyTeleportBlockReason(true, g_db.loaded);
-    if (why == SurveyTeleportBlock::Mission || why == SurveyTeleportBlock::Vehicle || why == SurveyTeleportBlock::NoPlayer) {
+    const SurveyTeleportBlock why = surveyTeleportBlockReason(true, g_db.loaded, g_missionFlag.load());
+    if (why == SurveyTeleportBlock::Mission || why == SurveyTeleportBlock::Vehicle || why == SurveyTeleportBlock::NoPlayer ||
+        why == SurveyTeleportBlock::Wanted) {
         resetSurveyTeleport();
         setSurveyStatus(teleportBlockText(why));
         return;

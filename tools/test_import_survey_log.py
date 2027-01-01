@@ -196,6 +196,20 @@ def main() -> int:
         if watson["match"]["interior_name_hash"] is not None or watson["candidate_keys"]["confirmed"] is not False:
             return fail("two-place bulk apply promoted a candidate hash")
 
+        dup_log = tmp_path / "spot-dup.log"
+        dup_log.write_text(
+            line("brians_lockup", "0xc3555bdb") + line("brians_lockup", "0xc3555bdb"),
+            encoding="utf-8",
+        )
+        dup_loc = tmp_path / "dup-locations.json"
+        dup_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        dup = run([str(dup_log), "--locations", str(dup_loc), "--bulk-verify-bounds"])
+        if dup.returncode == 0:
+            return fail("bulk accepted two lines from one spot-check place")
+        dup_report = json.loads(dup.stdout)
+        if dup_report.get("bulk_verify_bounds", {}).get("allowed"):
+            return fail("duplicate lines from one place counted as two spot-check places")
+
         one_log = tmp_path / "spot-one.log"
         one_log.write_text(line("brians_lockup", "0xc3555bdb"), encoding="utf-8")
         one_loc = tmp_path / "one-locations.json"

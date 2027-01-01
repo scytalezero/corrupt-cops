@@ -124,16 +124,17 @@ void formatSurveyLine(char* out, unsigned cap, const SurveySample& s) {
              static_cast<unsigned long long>(s.room), s.x, s.y, s.z, s.robberyDist);
 }
 
-SurveyTeleportBlock surveyTeleportBlockReason(bool surveyOn, bool locationsLoaded) {
+SurveyTeleportBlock surveyTeleportBlockReason(bool surveyOn, bool locationsLoaded, bool missionFlag) {
     if (!surveyOn) return SurveyTeleportBlock::SurveyOff;
     if (!locationsLoaded) return SurveyTeleportBlock::NoLocations;
     Ped me = PLAYER::PLAYER_PED_ID();
     if (!me.valid()) return SurveyTeleportBlock::NoPlayer;
     VhFlow flow{};
     const BOOL flowOk = getFlowState(&flow);
-    const bool mission = (flowOk && !flow.ticking) || AUDIO::VI_IS_CUTSCENE_ACTIVE() == TRUE ||
+    const bool mission = missionFlag || (flowOk && !flow.ticking) || AUDIO::VI_IS_CUTSCENE_ACTIVE() == TRUE ||
                          SCRIPT::DOES_SCRIPT_WITH_NAME_HASH_EXIST(0xC0FFEE00);
     if (!flowOk || mission) return SurveyTeleportBlock::Mission;
+    if (PLAYER::GET_PLAYER_WANTED_LEVEL(me) > 0) return SurveyTeleportBlock::Wanted;
     if (PED::IS_PED_IN_ANY_VEHICLE(me, FALSE, FALSE, FALSE)) return SurveyTeleportBlock::Vehicle;
     return SurveyTeleportBlock::None;
 }
