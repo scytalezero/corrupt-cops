@@ -66,29 +66,184 @@ The notebook does **not** yet record a robbery or a wanted incident from a shop.
 
 ## (b) Classifying legit vs criminal-owned
 
-### Approaches considered
+Bryan approved a fallback: if the engine cannot reliably say who owns a location, a **hard-coded / curated list of activity types that count as criminal** is acceptable. Examples: gang hideout raids, drug or stash locations, and criminal-business encounters.
 
-| Approach | Verdict | Why |
-|---|---|---|
-| Zones / `GET_NAME_OF_ZONE` | Not viable as a primary signal | Those natives are not in this build's table. Law areas name the responding faction, not the owner of a business. |
-| Interiors | Useful as a **key**, not as a classifier | `INTERIOR::GET_INTERIOR_FROM_ENTITY` `0xA89B909E4BE89767`, `GET_INTERIOR_AT_COORDS` `0xA3B96F8F322C9361`, `GET_INTERIOR_LOCATION_AND_NAMEHASH` `0xC3D4FD797BAE1782`, `IS_VALID_INTERIOR` `0xA6086093FE83E4CE` are named & documented (`corroborated`). An interior id or name hash can identify *which* shop. Nothing in NativeDB says "this interior is a gang hideout". |
-| Ped relationship groups | Weak fallback | `PED::GET_PED_RELATIONSHIP_GROUP_HASH` `0x9D26A0FB82422FB7` and `GET_RELATIONSHIP_BETWEEN_PEDS` `0xF1508EDE145A52C5` are named & documented (`corroborated`). `notebook/missions.md` lists relationships between groups as **untested**. A clerk and a gang member may share or not share groups in ways we have not seen. `PED::SET_RELATIONSHIP_GROUP_AFFECTS_WANTED_LEVEL` `0x72B764C3DFEE0542` (`inferred-medium`) might change who generates stars, but that is a global group switch, not a per-shop classifier. |
-| Script / mission state | Needed as a **gate**, not a classifier | Pause Phase 1 during story missions and cutscenes. Mission state does not say a free-roam shop is criminal-owned. |
-| Robbery-location hash | Best **identity** for shops | The game already names robbery locations. `VI_GET_ROBBERY_LOCATION_DATA` says the about-text includes "such as a shop". Whether gang hideouts appear in that same list is **unknown**. |
-| Law area | Wrong question | `VI_GET_LAW_AREA_*` answers "who polices here", not "who owns this till". |
-| Curated list | **Recommended classifier** | A table of robbery-location hashes, interior name hashes, and/or coord volumes, each tagged `legit` or `criminal`. Built from an in-game survey. Unknown places default to **legit** so police still respond unless we are sure. |
+Bragi's design (`docs/design-phase1.md`, drafted in parallel on `bragi/design-phase1`, not on this branch) already puts classification in a **per-location data file** of id, class and reason. Unknown means vanilla. The recommendation below is shaped so that file is the source of truth, and a curated activity-type list is one field on each entry.
 
-### Recommended approach, with fallbacks
+### Side-by-side evaluation
 
-1. **Primary identity:** robbery-location name hash from `VI_GET_ROBBERY_LOCATION_OF_PED` / `VI_GET_ROBBERY_LOCATION_NEAR_COORDS`. Look the hash up in a curated table shipped with the mod.
-2. **Fallback identity:** interior from `GET_INTERIOR_FROM_ENTITY(player)` plus `GET_INTERIOR_LOCATION_AND_NAMEHASH`, looked up in the same table.
-3. **Second fallback:** coord volume (centre + radius, or a box) for outdoor hideouts that have no robbery location and no interior.
-4. **Weak hint only:** nearby peds' `GET_PED_RELATIONSHIP_GROUP_HASH`. Use it to *suggest* a table entry during research, not to suppress police at runtime until relationship groups are tested in the game.
-5. **Default:** if the place is not in the table, treat it as **legit**. Phase 1 then changes nothing. False "this is criminal" is worse than a missed hideout.
+| Approach | Reliability | Maintenance cost | False positives | False negatives | Mod compatibility |
+|---|---|---|---|---|---|
+| **Zones** (`GET_NAME_OF_ZONE` and similar) | Not usable as a classifier. Those natives are **absent** from this build's NativeDB. Law areas name the responding faction, not the owner. | Low if they existed; they do not. | A whole district would be too coarse (Bragi: classify per location, never per block). | Hideouts inside a "normal" district would be missed. | Other mods that change population or law areas would not help us classify. |
+| **Interiors** | Good **identity** key, not ownership. An interior id or name hash can say *which* shop. Nothing in NativeDB says the interior is a gang hideout. | Medium: hashes can change across game builds. | Two businesses can share a building; matching only the interior can tag the wrong till. | Outdoor hideouts and street deals have no interior. | Interior ids are game data; another mod that swaps interiors would desync a hash list. |
+| **Ped relationship groups** | Weak. Groups exist, but `notebook/missions.md` lists relationships between groups as **untested**. A clerk and a gang member may or may not share a group. | High: group hashes are undocumented for this purpose and may differ by encounter. | A hostile ped near a legit shop (robbery in progress, random fight) could look "criminal". | A hideout whose guards use a generic combat group would be missed. | Another combat or gang mod can change groups under us. |
+| **Script / mission state** | Strong as a **gate** (stand down in a story mission). Weak as a free-roam classifier: mission state does not say a shop is criminal-owned. Script-name hashes can mark a *running activity* if we know the names. | High for script names: they are build-specific and not listed in NativeDB. | A mission script that reuses a hideout interior could look like a free-roam raid. | Many free-roam crimes never start a named script we can see. | Mission mods and story updates change script names. |
+| **Robbery-location hash** | Best engine **identity** for shops. About-text: "such as a shop". Whether hideouts are in that list is unknown. | Medium: hashes from a survey. | A robbery location that is a legit store must stay legit. | Hideouts that are not robbery locations are missed. | Other mods that add robbery locations would be unknown → vanilla. |
+| **Curated activity-type list** (approved fallback) | High **once the list is right**: we decide that `gang_hideout_raid`, `drug_or_stash`, `criminal_business` count as criminal. The engine only has to tell us *which* activity is happening. | Medium and ongoing: each new hideout or DLC site needs a row. Reviewable in PRs. | Low if unknown → vanilla, and if legit fronts stay tagged legit (Bragi edge case 4). A wrong row is a visible, fixable bug. | Any criminal site not yet in the file. Acceptable: missed immunity is vanilla GTA. | Best compatibility: other mods do not have to expose ownership. Unknown stays vanilla, so we do not fight another mod's wanted-level changes. |
 
-`VI_DOES_SHOP_OFFER_ITEM` `0xD790C2F4B1F419C5` (named & documented, `verified-descriptive`) can confirm a shop counter, but it does not say the shop is lawful.
+Engine-driven ownership is not available as a single reliable native. The curated activity list is the workable classifier. Engine signals remain the way we *detect* that an activity is happening and *where*.
 
-Bragi should own the first curated list after a survey session Bryan allows. Until that list exists, Phase 1 cannot classify.
+### Runtime detection for the curated option
+
+The data file says which activity types are criminal. At runtime the mod still has to notice that the player is in one of those activities. Use a combination; no single signal is enough.
+
+**1. Mission / story gate (always first)**
+
+| Signal | Id | Tag | Use |
+|---|---|---|---|
+| ViceHook `mission_started` / `mission_ended` | SDK event | named & documented (`docs/wiki/cpp-events-and-storage.md`) | Stand down for the mission. |
+| `getFlowState` (`ticking` FALSE during a mission) | SDK `main.h` | named & documented (`docs/wiki/cpp-scripts-and-natives.md`) | Same gate. Ask a few times a second, not every frame. |
+| Kerosene `KEROSENE_EVENT_MISSION_STARTED` / `_ENDED` | addon API | named & documented (`docs/KEROSENE-ADDONS.md`) | Same gate when Kerosene is loaded. |
+| Treating `ticking` FALSE as "do not classify" | | guessed | Safe default; confirm in game. |
+
+**2. Script names / script state (activity trigger, not ownership)**
+
+| Native | Id | Tag | Use |
+|---|---|---|---|
+| `SCRIPT::DOES_SCRIPT_WITH_NAME_HASH_EXIST` | `0x609D7D7B5CB1768B` | named & documented (`corroborated`) | True if a script with that name hash is loaded. Candidate trigger for a known hideout-raid or stash script, **after** a survey records the hashes. |
+| `SCRIPT::DOES_SCRIPT_EXIST` | `0xA30F4C78C1697E9D` | named & documented (`inferred-high`) | Same idea with a different argument shape. |
+| `SCRIPT::SCRIPT_THREAD_ITERATOR_RESET` / `_GET_NEXT_THREAD_ID` | `0x232797B2C6C7D147` / `0x817C8283C31C04E9` | named & documented (`corroborated`) | Walk running threads. |
+| `SCRIPT::IS_THREAD_ACTIVE` | `0x27059BE8B91651C9` | named & documented (`corroborated`) | Thread still running. |
+| `SCRIPT::GET_HASH_OF_THIS_SCRIPT_NAME` | `0xA3D9B69F43D36D80` | named & documented (`corroborated`) | Hash of *our* plugin script, not the game's activity. |
+| `VI_GET_SCRIPT_THREAD_HANDLE` | `0x6FBAC3921B05138F` | named & documented (`inferred-descriptive`) | Handle from a thread id. |
+| `MISC::GET_HASH_KEY` | `0x36D40BF6D8EA1B16` | named & documented (`inferred-medium`) | Turn a surveyed script name into a hash. |
+| Mapping a script hash to `gang_hideout_raid` | | guessed | No NativeDB list of activity script names. Survey only. |
+
+Script names are a useful extra trigger when a raid is script-driven. They are a poor sole detector: free-roam fights may never start a named script we recognise.
+
+**3. Interior IDs**
+
+| Native | Id | Tag | Use |
+|---|---|---|---|
+| `INTERIOR::GET_INTERIOR_FROM_ENTITY` | `0xA89B909E4BE89767` | named & documented (`corroborated`) | Interior the player is in. |
+| `INTERIOR::GET_INTERIOR_AT_COORDS` | `0xA3B96F8F322C9361` | named & documented (`corroborated`) | Interior at a crime point. |
+| `INTERIOR::GET_INTERIOR_LOCATION_AND_NAMEHASH` | `0xC3D4FD797BAE1782` | named & documented (`corroborated`) | Name hash to look up in the data file. Output pointers need `alignas(16)`. |
+| `INTERIOR::IS_VALID_INTERIOR` | `0xA6086093FE83E4CE` | named & documented (`corroborated`) | Guard before using an id. |
+| `INTERIOR::GET_ROOM_KEY_FROM_ENTITY` | `0x14AD5039F891B91F` | named & documented (`corroborated`) | Finer room key if one interior holds two businesses. |
+| Interior hash ⇒ activity type | | guessed | The hash identifies the place; the data file assigns the activity type. |
+
+**4. Zone / area names**
+
+| Native | Id | Tag | Use |
+|---|---|---|---|
+| `GET_NAME_OF_ZONE` / `GET_ZONE_AT_COORDS` | — | guessed (absent) | Not in this build's table. Do not plan on them. |
+| `VI_GET_LAW_AREA_AT_COORDS` | `0x59419E5A4F5129FB` | named & documented (`verified-descriptive`) | Which law faction answers here. Not ownership. |
+| `VI_GET_LAW_AREA_OF_PED` | `0xDF23DD34C99FFEF8` | named & documented (`verified-descriptive`) | Same, for a ped. |
+| `VI_GET_AREA_NAME` | `0x17FA81CF6B917402` | named & documented (`inferred-descriptive`) | Name hash of a law/area handle. Optional coarse filter only. |
+| `PATHFIND::GET_STREET_NAME_AT_COORD` | `0x4B3E1B3FD14BEF8D` | named & documented (`corroborated`) | Debug overlay / survey notes. Not a classifier. |
+| Law-area name ⇒ criminal activity | | guessed | Do not use. A law area can cover both a store and a hideout. |
+
+**5. Ped relationship groups of nearby hostile peds**
+
+| Native / SDK | Id | Tag | Use |
+|---|---|---|---|
+| `PED::GET_PED_RELATIONSHIP_GROUP_HASH` | `0x9D26A0FB82422FB7` | named & documented (`corroborated`) | Group of a nearby ped. |
+| `PED::GET_PED_RELATIONSHIP_GROUP_DEFAULT_HASH` | `0xE84E1C71BD022F0F` | named & documented (`corroborated`) | Default group. |
+| `PED::GET_RELATIONSHIP_BETWEEN_PEDS` | `0xF1508EDE145A52C5` | named & documented (`corroborated`) | Hate / like between two peds. |
+| `PED::IS_PED_IN_COMBAT` | `0x9959D871B7A60E03` | named & documented (`corroborated`); seen in notebook (`notebook/functions.md`, tested in the game) | Ped is fighting the player. |
+| `worldGetNear(VH_WORLD_PEDS, ...)` | SDK | named & documented (`docs/wiki/cpp-world.md`); seen in notebook (`notebook/functions.md`, probable) | Nearby peds to inspect. |
+| Group hash ⇒ gang / stash crew | | guessed | Survey must record which hashes appear at known hideouts. Until then, groups only *suggest* a data-file row; they do not classify at runtime. |
+
+Relationship groups help answer Bragi's "who you hit": if the target's group is listed on the matched location entry as a criminal holder, the crime can be immune. A hostile group alone, with no location match, stays vanilla.
+
+**6. Robbery / encounter identity (best engine key when present)**
+
+| Native | Id | Tag | Use |
+|---|---|---|---|
+| `VI_GET_ROBBERY_LOCATION_OF_PED` | `0x916768C5DC5526AD` | named & documented (`inferred-descriptive`) | Location the player is in, or nearest robber location. |
+| `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` | `0x9CC1940246AC4957` | named & documented (`inferred-descriptive`) | Location near a point. |
+| `VI_GET_ROBBERY_LOCATION_DATA` | `0x31A680B23ADA811A` | named & documented (`inferred-descriptive`) | Position, id, state. |
+| `VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE` | `0xBB37C9E0E033A2A5` | named & documented (`inferred-descriptive`) | Alarm on. |
+| Robbery hash ⇒ activity type | | guessed | Data file assigns `legit_shop` vs `criminal_business`. |
+
+**Combination at runtime**
+
+1. If a story mission is running, stand down.
+2. Resolve a location key: robbery-location hash, else interior name hash, else coord volume from the data file.
+3. Look up that key. The entry's `activity_type` and `classification` decide the class. Category toggles (gang hideouts vs criminal businesses) come from the menu and filter by `activity_type`.
+4. Optional confirmations, never sole classifiers: a listed script hash is running; nearby combat peds match the entry's `holder_relationship_groups`.
+5. No matching entry → unknown → vanilla.
+
+### Recommended approach and fallback order
+
+**Hybrid.** The per-location data file is the source of truth. Each entry names an `activity_type`. A short curated list of activity types that count as criminal (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy. Engine signals only *find* the location and *trigger* "an activity is happening".
+
+Fallback order when classifying a crime:
+
+1. **Mission gate.** Story mission or unreadable flow → vanilla.
+2. **Data-file match by robbery-location hash.** If the hash is listed, use that entry's classification and activity type.
+3. **Data-file match by interior name hash** (and room key if needed).
+4. **Data-file match by coord volume** (centre + radius) for outdoor hideouts and street stash encounters.
+5. **Activity trigger confirmation** (optional, never overrides a legit or unknown class): listed script hash running, and/or nearby hostile peds whose relationship group is on that entry.
+6. **Unknown.** No row, or activity type not in the criminal list → vanilla.
+
+Do not classify from relationship group, law area, or script name alone. Do not treat a whole zone as criminal.
+
+Default remains: false "criminal" is worse than a missed hideout.
+
+`VI_DOES_SHOP_OFFER_ITEM` `0xD790C2F4B1F419C5` (named & documented, `verified-descriptive`) can confirm a shop counter during a survey. It does not assign an activity type.
+
+### Example data-file schema
+
+Sketch only. No data file is added in this PR. Field names follow Bragi's per-location file (id, class, reason) and add the keys the runtime matcher needs. Phase 2 can layer a payoff override on `classification` without changing the matcher.
+
+```json
+{
+  "schema": 1,
+  "criminal_activity_types": [
+    "gang_hideout_raid",
+    "drug_or_stash",
+    "criminal_business"
+  ],
+  "locations": [
+    {
+      "id": "example_hideout",
+      "classification": "criminal",
+      "activity_type": "gang_hideout_raid",
+      "reason": "Game presents this as a gang hideout raid",
+      "match": {
+        "robbery_location_hash": null,
+        "interior_name_hash": "0x00000000",
+        "room_key": null,
+        "volume": { "x": 0.0, "y": 0.0, "z": 0.0, "radius": 35.0 },
+        "zone_or_law_area_hash": null
+      },
+      "triggers": {
+        "script_name_hashes": [],
+        "holder_relationship_groups": []
+      }
+    },
+    {
+      "id": "example_corner_store",
+      "classification": "legit",
+      "activity_type": "legit_shop",
+      "reason": "Lawful business with a till",
+      "match": {
+        "robbery_location_hash": "0x00000000",
+        "interior_name_hash": "0x00000000",
+        "room_key": null,
+        "volume": null,
+        "zone_or_law_area_hash": null
+      },
+      "triggers": {
+        "script_name_hashes": [],
+        "holder_relationship_groups": []
+      }
+    }
+  ]
+}
+```
+
+Rules for that file:
+
+- `classification` is `legit`, `criminal`, `public`, or omitted (unknown → vanilla).
+- `activity_type` is looked up in `criminal_activity_types`. A criminal class with an unlisted type stays vanilla until the type is approved.
+- Match keys are optional per entry; the first non-null key that hits wins, in the fallback order above.
+- `zone_or_law_area_hash` is recorded for survey notes only, not used as a classifier.
+- Empty `triggers` means location match alone is enough.
+- Unknown hashes are ignored.
+
+Bragi should own the first filled list after a survey session Bryan allows. Until that list exists, Phase 1 cannot classify.
 
 ## (c) Suppressing dispatch and wanted stars only in the criminal case
 
@@ -160,8 +315,9 @@ Bryan's explicit OK is required before any of this.
 5. Whether `SET_MAX_WANTED_LEVEL(0)` and `SET_POLICE_IGNORE_PLAYER` still work on ViceHook 0.37+ / current Kerosene (notebook tests were 0.27–0.29).
 6. Whether clearing stars after they appear also despawns cops already sent, or only stops new stars.
 7. Whether `SUPPRESS_CRIME_THIS_FRAME` argument values match GTA V habits (they must not be assumed).
-8. Interior name hashes for candidate shops and hideouts, and a first curated list.
-9. Relationship groups of clerks vs gang members.
+8. Interior name hashes, robbery-location hashes, and coord volumes for candidate shops and hideouts, plus the first filled data file.
+9. Relationship groups of clerks vs gang members, and any script name hashes that run during a hideout raid, stash job, or criminal-business encounter.
+13. Whether `DOES_SCRIPT_WITH_NAME_HASH_EXIST` can see those activity scripts from a plugin.
 10. Behaviour when the player is the robber, when two crimes overlap, after death, after arrest, after autosave, after pause-menu save, and after Insert reload.
 11. Whether story missions already manipulate wanted level in a way Phase 1 would fight.
 12. Heat (`police.heat_tier`) returning after we clear stars (`docs/wiki/cpp-engine.md` already saw stars come back within seconds on ViceHook 0.32.0).
@@ -170,8 +326,8 @@ Bryan's explicit OK is required before any of this.
 
 **Conditionally feasible, not yet proven.**
 
-Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, or untested relationship groups. A **curated list**, keyed first by robbery-location hash and then by interior or coords, is the only approach that matches the data we have. Suppression has verified read/clear/max-wanted natives and a script wanted-block that ViceHook has at least partly checked; dispatch-specific natives are named but mostly unverified.
+Detection of shop robberies looks plausible because this build has robbery-location natives, witness/crime records, and wanted-incident natives. Classification of legit vs criminal-owned is **not** provided by zones (those natives are missing), interiors, law areas, or untested relationship groups. **Recommendation:** a hybrid. The per-location data file is the source of truth; a curated list of criminal activity types (`gang_hideout_raid`, `drug_or_stash`, `criminal_business`) is the policy; engine signals only find the location and trigger that an activity is happening. Fallback order: mission gate → robbery-location hash → interior hash → coord volume → optional script/relationship confirmation → unknown = vanilla. Suppression has verified read/clear/max-wanted natives and a script wanted-block that ViceHook has at least partly checked; dispatch-specific natives are named but mostly unverified.
 
-Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; and how to keep a concurrent legit crime from being silenced.
+Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; how to keep a concurrent legit crime from being silenced; and which script names or relationship groups, if any, mark a hideout raid at runtime.
 
-Phase 1 should not start gameplay code until a permitted in-game survey fills the curated list and confirms the suppression native that actually works on Bryan's install.
+Phase 1 should not start gameplay code until a permitted in-game survey fills the data file and confirms the suppression native that actually works on Bryan's install.
