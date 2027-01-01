@@ -715,6 +715,11 @@ K(int32_t) k_item_set_visible(void*, KeroItem i, int32_t v) { Row* r = row(i); i
 K(int32_t) k_item_remove(void*, KeroItem i) { Row* r = row(i); if (!r) return KEROSENE_BAD_HANDLE; r->gone = true; return 0; }
 K(int32_t) k_menu_clear(void*, KeroMenu m) { for (Row& r : g_rows) if (r.menu == m) r.gone = true; return 0; }
 K(void) k_notify(void*, const char* t) { note(std::string("toast: ") + (t ? t : "")); noticed(); }
+K(int32_t) k_game_show(void*, int32_t, const char* t, const KeroGameOptionsV1*) {
+    note(std::string("toast: ") + (t ? t : ""));
+    noticed();
+    return KEROSENE_OK;
+}
 K(void) k_log(void*, int32_t, const char* t) { note(std::string("log: ") + (t ? t : "")); }
 K(int32_t) k_subscribe(void*, uint32_t type, KeroEventFn fn, void* u) { g_subs.push_back({type, fn, u}); return static_cast<int32_t>(g_subs.size()); }
 K(int32_t) k_unsubscribe(void*, int32_t h) { if (h < 1 || h > static_cast<int32_t>(g_subs.size())) return KEROSENE_BAD_HANDLE; g_subs[h - 1].on = false; return 0; }
@@ -792,6 +797,7 @@ void fillApi() {
     S(register_tick); S(post_job); S(menu_create); S(add_action); S(add_toggle); S(add_int); S(add_float); S(add_list); S(add_link); S(add_info); S(add_header);
     S(add_text_input); S(item_set_toggle); S(item_set_int); S(item_set_float); S(item_set_list); S(item_set_label); S(item_set_visible); S(item_remove); S(menu_clear);
     S(notify); S(log); S(subscribe); S(unsubscribe); S(get_data_dir); S(spawn_ped); S(spawn_vehicle); S(spawn_object); S(delete_spawned); S(model_key);
+    S(game_show);
     S(get_player_position); S(hud_create); S(hud_remove); S(hud_set_visible); S(draw_text); S(draw_text_ex); S(measure_text); S(world_to_screen);
     S(register_hotkey); S(add_hotkey_row); S(hotkey_get_info); S(hotkey_set_enabled); S(hotkey_state); S(key_state); S(has_feature);
 #undef S
@@ -1194,6 +1200,7 @@ int command(const char* line) {
         if (a == "holder") t.faction = 0x1111;
         if (a == "holder2") t.faction = 0x2222;
         if (a == "kolt") t.faction = 0x15EC0179;
+        if (a == "koltcop") t.faction = 0x15EC0179, t.copNative = 1;
         if (a == "civilian") t.faction = 0xC1710001;
         if (a == "cop") t.faction = 0xC0FFEE02;
         if (a == "guard") t.faction = 0xC0FFEE03;
@@ -1328,7 +1335,8 @@ int command(const char* line) {
                            "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
                            "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
                            "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
-                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"fakegame\"}}]}"))
                 return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else if (a == "unverified-bounds") {
@@ -1427,11 +1435,69 @@ int command(const char* line) {
                            "{\"schema_version\":1,\"locations\":["
                            "{\"id\":\"brooks_boatworks\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
                            "\"reason\":\"s3 Kolt compound\",\"illegal_operation\":false,\"faction\":[\"0x15ec0179\"],"
-                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":100}},"
-                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
-                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"confirmed\",\"from\":\"s3.log\"}},"
                            "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
                            "\"reason\":\"shop inside the large compound radius\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "kingpin") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"kingpin_bowling\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+                           "\"reason\":\"s4 Kingpin raid\",\"illegal_operation\":false,\"faction\":[\"0x15ec0179\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xf30fd614\",\"interior_name_hash\":\"0xfc40d6ce\",\"room_key\":\"0xdbd872aa\",\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"interior_and_room\","
+                           "\"candidate_keys\":{\"confirmed\":true,\"robbery_location_hash\":\"0xf30fd614\",\"interior_name_hash\":[],\"room_key\":null},"
+                           "\"faction_source\":{\"status\":\"confirmed\",\"from\":\"s3.log\"}},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop inside the Kingpin circle\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "room-optional") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"non-front live interior\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\",\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"interior_and_room\","
+                           "\"candidate_keys\":{\"confirmed\":true,\"robbery_location_hash\":null,\"interior_name_hash\":[\"0xBBB1\"],\"room_key\":null},"
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"fakegame\"}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "front-room") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_front\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+                           "\"reason\":\"Game lists this place as an Illegal Operation\",\"illegal_operation\":true,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":35}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA2\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC2\",\"room_optional\":false},"
+                           "\"verification\":\"verified\"},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop next door\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "compound-150") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_compound\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"150 m compound\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"fakegame\"}},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop inside the 150 m circle\",\"illegal_operation\":false,\"faction\":[],"
                            "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
                            "\"verification\":\"verified\"}]}"))
                 return failed("can't write locations.json");
@@ -1608,6 +1674,10 @@ int command(const char* line) {
         else if (a == "wanted") is = g_wanted;
         else if (a == "blocked") is = g_wantedBlocked ? 1 : 0;
         else if (a == "unblocks") is = g_unblocks;
+        else if (a == "payroll-toasts") {
+            for (size_t i = g_mark; i < g_lines.size(); i++)
+                if (g_lines[i].find("No units dispatched") != std::string::npos) is += 1;
+        }
         else if (a == "clean") { const std::string left = leftovers(); return left.empty() ? 0 : failed("the mod leaves behind: " + left); }
         else if (a == "near" || a == "far") {
             if (!his) return failed("there is no character of the mod");

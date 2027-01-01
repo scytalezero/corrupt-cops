@@ -16,6 +16,7 @@ struct Location {
     std::string reason;
     bool illegalOperation = false;
     std::vector<uint64_t> faction;
+    bool factionSourced = false;
     Sphere core;
     Sphere grounds;
     std::vector<uint64_t> vehicles;
@@ -25,6 +26,9 @@ struct Location {
     uint64_t interior = 0;
     bool hasRoom = false;
     uint64_t room = 0;
+    // Bryan 2027-01-01: interior alone may match a non-front criminal row.
+    // Fronts keep own-room. The flag has no effect without a live interior.
+    bool roomOptional = false;
     // Stored centre for survey teleport. Loaded even when the row is unverified.
     // Never used to grant immunity.
     bool hasSurveyCentre = false;
@@ -36,6 +40,9 @@ struct LocationDb {
     std::string error;
     std::vector<Location> rows;
     std::vector<std::string> log;
+    // Union of sourced factions on verified criminal rows. Built once at load.
+    // 0 is never stored. Unknown faction never matches.
+    std::vector<uint64_t> factionUnion;
 };
 
 bool approvedActivity(const std::string& activity);
@@ -57,6 +64,8 @@ const Location* findById(const LocationDb& db, const char* id);
 bool inSphere(const Sphere& s, float x, float y, float z);
 float distToSphereEdge(const Sphere& s, float x, float y, float z);
 bool listedHolder(const Location& loc, uint64_t faction);
+bool inFactionUnion(const LocationDb& db, uint64_t faction);
+const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses);
 bool listedVehicle(const Location& loc, uint64_t id);
 bool frontOverrideOk(const Location& loc);
 bool policyAllows(const Location& loc);

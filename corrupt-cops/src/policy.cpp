@@ -12,6 +12,7 @@ void Policy::reset() {
     suppressing_ = false;
     stoodDown_ = false;
     notice_ = false;
+    noticeShown_ = false;
     lastHostileMs_ = 0;
     spillExpired_ = false;
     brawlQuietMs_ = 0;
@@ -64,6 +65,13 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
         why = "legit or public match wins over criminal bounds";
         return loc;
     }
+    bool gangAnywhereHit = false;
+    // Bryan 2027-01-01: a listed gang member is star-free anywhere when the toggle is on.
+    // Cop checks already ran in tick() before this resolve. 0x0 and unknown never match.
+    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {
+        loc = findUnionRow(db, c.faction, s.hideouts, s.businesses);
+        gangAnywhereHit = loc != nullptr;
+    }
     if (!loc && c.kind == TargetKind::Ped && c.faction) {
         bool tie = false;
         loc = findByHolderBounds(db, c.faction, c.x, c.y, c.z, s.strictness != Strictness::Strict, tie);
@@ -86,17 +94,22 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
             inSpill = false;
             inGrounds = false;
         }
-        if (loc->core.set && !inCore && !inGrounds && !inSpill) {
+        if (!gangAnywhereHit && loc->core.set && !inCore && !inGrounds && !inSpill) {
             why = "target is outside the location bounds";
             return loc;
         }
-        if (loc->core.set && s.strictness == Strictness::Strict && !inCore) {
+        if (!gangAnywhereHit && loc->core.set && s.strictness == Strictness::Strict && !inCore) {
             why = "Strict: only the core bounds count";
             return loc;
         }
     }
+    if (gangAnywhereHit) {
+        inCore = inGrounds = true;
+        inSpill = false;
+    }
     // Front override covers only this entry's own bounds, interior and room.
-    if (loc->illegalOperation) {
+    // A gang-anywhere ped match skips the front zone; the target is the member, not the till.
+    if (loc->illegalOperation && !gangAnywhereHit) {
         if (loc->hasInterior && c.interior && loc->interior != c.interior) {
             why = "front override does not cover a shared interior or neighbour";
             return nullptr;
@@ -283,7 +296,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         const bool siteOk = loc && policyAllows(*loc) && categoryOn(*loc, settings) && frontOverrideOk(*loc);
         const bool inside = siteOk && (inCore || (settings.strictness != Strictness::Strict && inGrounds) ||
                                        (settings.strictness != Strictness::Strict && inSpill));
-        const bool holder = loc && c.kind == TargetKind::Ped && listedHolder(*loc, c.faction);
+        const bool holder = loc && c.kind == TargetKind::Ped &&
+                            (listedHolder(*loc, c.faction) || (settings.gangAnywhere && inFactionUnion(db, c.faction)));
         const bool place = loc && c.kind == TargetKind::Place;
         const bool vehicle = loc && c.kind == TargetKind::Vehicle && listedVehicle(*loc, c.vehicleId) &&
                              settings.strictness == Strictness::Loose;
@@ -427,6 +441,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         encounter_ = false;
         starsBefore_ = 0;
         suppressing_ = false;
+        noticeShown_ = false;
         d.reason = "no active crime";
         d.standDown = true;
         brawlVanilla_ = false;
@@ -468,7 +483,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
     d.holdSuppression = true;
     d.reason = lastWhy;
     suppressing_ = true;
-    if (!notice_) notice_ = true;
+    // One notice per encounter. A vanilla tick that resets encounter_ must not re-arm it.
+    if (!noticeShown_) notice_ = true;
     statusImmunity_ = "Immune: " + lastWhy;
     if (lastLoc) statusLocation_ = lastLoc->id + ": Criminal (" + lastLoc->activity + ")";
     return stamp(d);

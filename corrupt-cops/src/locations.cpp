@@ -137,6 +137,11 @@ LocationDb loadLocationsText(const std::string& text) {
 
         parseHashList(row.get("faction"), loc.faction);
         parseHashList(row.get("vehicles"), loc.vehicles);
+        const Json* factionSource = row.get("faction_source");
+        if (factionSource && factionSource->isObj()) {
+            const Json* status = factionSource->get("status");
+            loc.factionSourced = status && status->isStr() && (status->s == "confirmed" || status->s == "source-only");
+        }
         // Survey teleport may use the stored centre of an unverified row.
         // Immunity still ignores those bounds until verification is verified.
         const Json* bounds = row.get("bounds");
@@ -169,6 +174,10 @@ LocationDb loadLocationsText(const std::string& text) {
                 parseHash(match->get("robbery_location_hash"), loc.hasRobbery, loc.robbery);
                 parseHash(match->get("interior_name_hash"), loc.hasInterior, loc.interior);
                 parseHash(match->get("room_key"), loc.hasRoom, loc.room);
+                const Json* roomOpt = match->get("room_optional");
+                loc.roomOptional = roomOpt && roomOpt->isBool() && roomOpt->b;
+                // Fronts share buildings with legit tills: never match by interior alone.
+                if (loc.illegalOperation) loc.roomOptional = false;
             }
             if (candidates && candidates->isObj()) {
                 const Json* confirmed = candidates->get("confirmed");
@@ -182,9 +191,22 @@ LocationDb loadLocationsText(const std::string& text) {
         }
         db.rows.push_back(std::move(loc));
     }
+    db.factionUnion.clear();
+    for (const Location& loc : db.rows) {
+        if (loc.klass != "criminal" || !loc.factionSourced) continue;
+        for (uint64_t h : loc.faction) {
+            if (!h) continue;  // 0x0 never enters the union
+            bool seen = false;
+            for (uint64_t have : db.factionUnion)
+                if (have == h) seen = true;
+            if (!seen) db.factionUnion.push_back(h);
+        }
+    }
     db.loaded = true;
     char line[96];
     snprintf(line, sizeof line, "loaded %d location rows", static_cast<int>(db.rows.size()));
+    db.log.push_back(line);
+    snprintf(line, sizeof line, "faction union %d hashes", static_cast<int>(db.factionUnion.size()));
     db.log.push_back(line);
     return db;
 }
@@ -217,15 +239,25 @@ const Location* findById(const LocationDb& db, const char* id) {
 
 const Location* findByInterior(const LocationDb& db, uint64_t interior, uint64_t room, bool roomKnown) {
     if (!interior) return nullptr;
+    const Location* exact = nullptr;
+    const Location* optional = nullptr;
     const Location* loose = nullptr;
     for (const Location& loc : db.rows) {
         if (!loc.hasInterior || loc.interior != interior) continue;
-        if (loc.hasRoom) {
-            if (roomKnown && loc.room == room) return &loc;
-            continue;  // a room-keyed row never covers a shared interior
+        if (loc.hasRoom && roomKnown && loc.room == room) {
+            exact = &loc;
+            break;
         }
+        // Bryan 2027-01-01: a non-front criminal row may match by interior alone.
+        if (loc.roomOptional && !loc.illegalOperation) {
+            if (!optional) optional = &loc;
+            continue;
+        }
+        if (loc.hasRoom) continue;  // a room-keyed row never covers a shared interior
         if (!loose) loose = &loc;
     }
+    if (exact) return exact;
+    if (optional) return optional;
     return loose;
 }
 
@@ -286,6 +318,26 @@ bool listedHolder(const Location& loc, uint64_t faction) {
     for (uint64_t h : loc.faction)
         if (h == faction) return true;
     return false;
+}
+
+bool inFactionUnion(const LocationDb& db, uint64_t faction) {
+    if (!faction) return false;  // union lookup rejects 0x0
+    for (uint64_t h : db.factionUnion)
+        if (h == faction) return true;
+    return false;
+}
+
+const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses) {
+    if (!faction || !inFactionUnion(db, faction)) return nullptr;
+    const Location* fallback = nullptr;
+    for (const Location& loc : db.rows) {
+        if (loc.klass != "criminal" || !listedHolder(loc, faction)) continue;
+        if (!fallback) fallback = &loc;
+        const bool catOn = (loc.activity == "gang_hideout_raid" && hideouts) ||
+                           ((loc.activity == "drug_or_stash" || loc.activity == "criminal_business") && businesses);
+        if (catOn && policyAllows(loc)) return &loc;
+    }
+    return fallback;
 }
 
 bool listedVehicle(const Location& loc, uint64_t id) {

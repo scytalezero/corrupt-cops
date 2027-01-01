@@ -15,6 +15,7 @@ struct Settings {
     bool hideouts = true;
     bool businesses = true;
     bool brawls = true;
+    bool gangAnywhere = true;
     int spilloverM = 40;
     int graceS = 10;
     Strictness strictness = Strictness::Normal;
@@ -94,6 +95,7 @@ public:
     const std::vector<std::string>& debugLines() const { return debugLines_; }
     bool encounterNotice() const { return notice_; }
     void clearNotice() { notice_ = false; }
+    void markNoticeShown() { noticeShown_ = true; notice_ = false; }
     bool trackingAny() const;
 
 private:
@@ -102,6 +104,7 @@ private:
     bool suppressing_ = false;
     bool stoodDown_ = false;
     bool notice_ = false;
+    bool noticeShown_ = false;
     uint32_t lastHostileMs_ = 0;
     bool spillExpired_ = false;
     uint32_t brawlQuietMs_ = 0;

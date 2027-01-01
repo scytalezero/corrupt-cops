@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Session 2 (1 Jan 2027) coordinate spot-check passed for Brian's Lockup and Kingpin Bowling. Those two rows carry live interior and room hashes from the log. Their logged robbery hashes stay unconfirmed candidates. Joaat interior candidates for those two rows are disproven. The other criminal rows are verified for bounds only; their joaat interior candidates stay suspect. Bryan decided on 1 Jan 2027 that a listed gang holder inside a verified trusted area counts. Position alone still never grants immunity. Faction hashes come from LeonidaPedia map_businesses.csv; Kolt & Associates 0x15ec0179 is confirmed by s3.log, other factions are source-only. Rows with no source faction stay empty and cannot use gang+area. Compound grounds (gang_hideout_raid and drug_or_stash) are sized from plausible LeonidaPedia trigger volumes, otherwise 100 m, cap 200 m. Fronts and shop-adjacent rows stay tight. The matcher ignores candidate_keys.",
+  "note": "Session 2 (1 Jan 2027) coordinate spot-check passed for Brian's Lockup and Kingpin Bowling. Those two rows carry live interior and room hashes from the log. Kingpin Bowling robbery hash 0xf30fd614 is a live match key from s2.log centre survey and s4.log 16:11 survey plus raid ticks. Brian's Lockup robbery 0x2e12ef97 stays an unconfirmed candidate. Joaat interior candidates for those two rows are disproven. The other criminal rows are verified for bounds only; their joaat interior candidates stay suspect. Bryan decided on 1 Jan 2027 that a listed gang holder inside a verified trusted area counts. Position alone still never grants immunity. Faction hashes come from LeonidaPedia map_businesses.csv; Kolt & Associates 0x15ec0179 is confirmed by s3.log, other factions are source-only. Rows with no source faction stay empty and cannot use gang+area. Bryan decided on 1 Jan 2027: \"Make sure we apply those same room and zone fixes to all criminal sites. When in doubt, go large on the radius - I'd rather we spill over a bit than to get stars because of a zone being too tight.\" Non-front criminal rows have match.room_optional true so a live verified interior matches without the room key. The four fronts keep own-interior and own-room. Non-front criminal_business grounds are at least 75 m. Compounds and hideouts use max(plausible trigger volume, 150 m), cap 250 m. Fronts stay tight. The matcher ignores candidate_keys.",
   "locations": [
     {
       "id": "convenience_stores",
@@ -301,20 +301,21 @@
           "x": -3255.8,
           "y": -6552.6,
           "z": 3.2,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -3255.8,
           "y": -6552.6,
           "z": 3.2,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": "0xa404c49",
-        "room_key": "0xe6bf3105"
+        "room_key": "0xe6bf3105",
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -336,7 +337,9 @@
         "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
         "disagreement_m": 2.8,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": true,
@@ -367,9 +370,9 @@
         "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -385,20 +388,21 @@
           "x": -2675.1,
           "y": -6053.0,
           "z": 3.4,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -2675.1,
           "y": -6053.0,
           "z": 3.4,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -420,7 +424,9 @@
         "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
         "disagreement_m": 0.1,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -466,9 +472,9 @@
         "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -484,20 +490,21 @@
           "x": -6432.2,
           "y": 3698.1,
           "z": 9.0,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -6432.2,
           "y": 3698.1,
           "z": 9.0,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -519,7 +526,9 @@
         "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
         "disagreement_m": 0.9,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -557,9 +566,9 @@
         "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -575,20 +584,21 @@
           "x": -814.0,
           "y": 1423.0,
           "z": 6.7,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -814.0,
           "y": 1423.0,
           "z": 6.7,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -610,7 +620,9 @@
         "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
         "disagreement_m": 2.2,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -640,9 +652,9 @@
         "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -658,20 +670,21 @@
           "x": -6444.9,
           "y": 3280.5,
           "z": 5.2,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -6444.9,
           "y": 3280.5,
           "z": 5.2,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -693,7 +706,9 @@
         "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
         "disagreement_m": 4.9,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -723,9 +738,9 @@
         "note": "No LeonidaPedia map_businesses row matched this criminal place. Faction stays empty; gang+area cannot match."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -976,20 +991,21 @@
           "x": -2491.49,
           "y": -3372.64,
           "z": 9.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -2491.49,
           "y": -3372.64,
           "z": 9.0,
-          "radius": 62.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1014,8 +1030,8 @@
         "disagreement_m": 36.5,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 62.0,
-        "radius_reason": "lp_trigger_volume:compoundm7junkyard",
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m",
         "alt_centres": [
           {
             "from": "gtavimap",
@@ -1070,9 +1086,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundm7junkyard",
-        "grounds_m": 62.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 2,
@@ -1116,7 +1132,8 @@
             "from": "gtavimap",
             "dist_m": 36.65
           }
-        ]
+        ],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1134,20 +1151,21 @@
           "x": -2019.22,
           "y": 3915.75,
           "z": 25.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -2019.22,
           "y": 3915.75,
           "z": 25.0,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1174,8 +1192,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1214,12 +1232,13 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1237,20 +1256,21 @@
           "x": -4576.41,
           "y": -2931.78,
           "z": 8.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -4576.41,
           "y": -2931.78,
           "z": 8.0,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1277,8 +1297,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1317,9 +1337,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -1353,7 +1373,8 @@
             "cover_m": 40.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1371,20 +1392,21 @@
           "x": -1134.28,
           "y": 388.7,
           "z": 5.5,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1134.28,
           "y": 388.7,
           "z": 5.5,
-          "radius": 68.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1411,8 +1433,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 68.0,
-        "radius_reason": "lp_trigger_volume:compoundguardiabrothersstagingpoint"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1451,9 +1473,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundguardiabrothersstagingpoint",
-        "grounds_m": 68.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 0,
@@ -1490,7 +1512,8 @@
             "cover_m": 12.0
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1508,20 +1531,21 @@
           "x": -1339.7,
           "y": 702.4,
           "z": 4.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1339.7,
           "y": 702.4,
           "z": 4.0,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1548,8 +1572,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1604,9 +1628,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -1640,7 +1664,8 @@
             "cover_m": 65.3
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1658,20 +1683,21 @@
           "x": -4949.4,
           "y": -2548.4,
           "z": 3.9,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -4949.4,
           "y": -2548.4,
           "z": 3.9,
-          "radius": 85.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1698,8 +1724,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 85.0,
-        "radius_reason": "lp_trigger_volume:compoundcriminalgraffitilab"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1746,9 +1772,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundcriminalgraffitilab",
-        "grounds_m": 85.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 1,
@@ -1787,7 +1813,8 @@
             "cover_m": 12.9
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1805,20 +1832,21 @@
           "x": 489.2,
           "y": 1212.5,
           "z": 3.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": 489.2,
           "y": 1212.5,
           "z": 3.0,
-          "radius": 40.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1845,8 +1873,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 40.0,
-        "radius_reason": "lp_trigger_volume:compoundcriminaldrugkingpin"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -1885,9 +1913,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundcriminaldrugkingpin",
-        "grounds_m": 40.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 2,
@@ -1926,7 +1954,8 @@
             "cover_m": 13.1
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -1944,20 +1973,21 @@
           "x": -4716.52,
           "y": 4152.24,
           "z": 44.14,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -4716.52,
           "y": 4152.24,
           "z": 44.14,
-          "radius": 69.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -1984,8 +2014,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 69.0,
-        "radius_reason": "lp_trigger_volume:compoundcriminalmushroomgrow"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2024,9 +2054,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundcriminalmushroomgrow",
-        "grounds_m": 69.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 5,
@@ -2063,7 +2093,8 @@
             "cover_m": 45.9
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2081,20 +2112,21 @@
           "x": -5355.67,
           "y": -3131.72,
           "z": 4.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -5355.67,
           "y": -3131.72,
           "z": 4.0,
-          "radius": 57.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2121,8 +2153,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 57.0,
-        "radius_reason": "lp_trigger_volume:compoundlapolillanegrafishwarehouse"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2169,9 +2201,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundlapolillanegrafishwarehouse",
-        "grounds_m": 57.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 4,
@@ -2208,7 +2240,8 @@
             "cover_m": 75.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2226,7 +2259,7 @@
           "x": -2777.34,
           "y": 4062.2,
           "z": 25.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -2777.34,
@@ -2239,7 +2272,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2308,7 +2342,7 @@
       "radius_source": {
         "grounds": "lp_trigger_volume:compoundfinalchaptercarwash",
         "grounds_m": 158.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 0,
@@ -2319,7 +2353,8 @@
           }
         ],
         "ignored_volumes": [],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2337,20 +2372,21 @@
           "x": -3023.21,
           "y": 3966.3,
           "z": 25.4,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -3023.21,
           "y": 3966.3,
           "z": 25.4,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2377,8 +2413,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2417,9 +2453,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -2453,7 +2489,8 @@
             "cover_m": 39.7
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2471,20 +2508,21 @@
           "x": -1270.5,
           "y": 1205.5,
           "z": 5.5,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1270.5,
           "y": 1205.5,
           "z": 5.5,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2511,8 +2549,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2559,9 +2597,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -2595,7 +2633,8 @@
             "cover_m": 20.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2613,7 +2652,7 @@
           "x": -1422.4,
           "y": 182.5,
           "z": 3.7,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1422.4,
@@ -2626,7 +2665,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2695,7 +2735,7 @@
       "radius_source": {
         "grounds": "lp_trigger_volume:compoundguardiabrothersboatyard",
         "grounds_m": 180.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 0,
@@ -2738,7 +2778,8 @@
             "cover_m": 16.0
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2756,20 +2797,21 @@
           "x": -1541.46,
           "y": 579.44,
           "z": 4.05,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1541.46,
           "y": 579.44,
           "z": 4.05,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2796,8 +2838,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2836,9 +2878,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -2872,7 +2914,8 @@
             "cover_m": 31.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -2890,20 +2933,21 @@
           "x": 119.12,
           "y": 358.24,
           "z": 7.42,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": 119.12,
           "y": 358.24,
           "z": 7.42,
-          "radius": 96.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -2930,8 +2974,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 96.0,
-        "radius_reason": "lp_trigger_volume:compoundcriminalcartheftring"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -2970,9 +3014,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundcriminalcartheftring",
-        "grounds_m": 96.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 0,
@@ -3013,7 +3057,8 @@
             "cover_m": 52.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -3031,7 +3076,7 @@
           "x": -3889.87,
           "y": 8591.28,
           "z": 7.18,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -3889.87,
@@ -3044,7 +3089,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3113,7 +3159,7 @@
       "radius_source": {
         "grounds": "lp_trigger_volume:compoundcriminalnarcoboatrunner",
         "grounds_m": 187.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 1,
@@ -3154,7 +3200,8 @@
             "cover_m": 16.0
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -3172,20 +3219,21 @@
           "x": -3016.67,
           "y": -4114.43,
           "z": 3.0,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -3016.67,
           "y": -4114.43,
           "z": 3.0,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3211,7 +3259,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3251,9 +3301,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -3271,20 +3321,21 @@
           "x": -1001.4,
           "y": 1488.9,
           "z": 5.5,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -1001.4,
           "y": 1488.9,
           "z": 5.5,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3310,7 +3361,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3337,9 +3390,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -3357,20 +3410,21 @@
           "x": -1434.39,
           "y": -1343.76,
           "z": 2.89,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -1434.39,
           "y": -1343.76,
           "z": 2.89,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3396,7 +3450,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3443,9 +3499,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -3463,20 +3519,21 @@
           "x": -2348.67,
           "y": 693.47,
           "z": 4.4,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -2348.67,
           "y": 693.47,
           "z": 4.4,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3502,7 +3559,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3541,9 +3600,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -3561,20 +3620,21 @@
           "x": -1711.68,
           "y": -1814.1,
           "z": 5.83,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -1711.68,
           "y": -1814.1,
           "z": 5.83,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -3600,7 +3660,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -3639,9 +3701,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -3672,7 +3734,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": false
       },
       "verification": "verified",
       "sources": [
@@ -3740,7 +3803,7 @@
       "radius_source": {
         "grounds": "front_tight",
         "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "note": "Flagged fronts stay at the current tight radii and own-interior plus own-room."
       }
     },
     {
@@ -3771,7 +3834,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": false
       },
       "verification": "verified",
       "sources": [
@@ -3839,7 +3903,7 @@
       "radius_source": {
         "grounds": "front_tight",
         "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "note": "Flagged fronts stay at the current tight radii and own-interior plus own-room."
       }
     },
     {
@@ -3870,7 +3934,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": false
       },
       "verification": "verified",
       "sources": [
@@ -3938,7 +4003,7 @@
       "radius_source": {
         "grounds": "front_tight",
         "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "note": "Flagged fronts stay at the current tight radii and own-interior plus own-room."
       }
     },
     {
@@ -3969,7 +4034,8 @@
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": false
       },
       "verification": "verified",
       "sources": [
@@ -4051,7 +4117,7 @@
       "radius_source": {
         "grounds": "front_tight",
         "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "note": "Flagged fronts stay at the current tight radii and own-interior plus own-room."
       }
     },
     {
@@ -4069,20 +4135,21 @@
           "x": -1692.49,
           "y": -1956.04,
           "z": 5.5,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -1692.49,
           "y": -1956.04,
           "z": 5.5,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4107,7 +4174,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4146,9 +4215,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -4166,20 +4235,21 @@
           "x": -397.55,
           "y": 1923.43,
           "z": 2.52,
-          "radius": 25.0
+          "radius": 40.0
         },
         "grounds": {
           "x": -397.55,
           "y": 1923.43,
           "z": 2.52,
-          "radius": 35.0
+          "radius": 75.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4205,7 +4275,9 @@
         "cross_check": "GTAVIMap 0.0 m away",
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
-        "units": "game world metres"
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "bryan_floor_75m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4252,9 +4324,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "shop_or_fence_tight",
-        "grounds_m": 35.0,
-        "note": "Fronts, fences and shop-adjacent criminal businesses keep the current tight radii and the own-bounds-only override."
+        "grounds": "bryan_floor_75m",
+        "grounds_m": 75.0,
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Non-front criminal businesses use a 75 m grounds floor. Core is 40 m, proportionate to the old 25/35 shop ratio."
       }
     },
     {
@@ -4272,20 +4344,21 @@
           "x": -6500.52,
           "y": 3558.1,
           "z": 6.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -6500.52,
           "y": 3558.1,
           "z": 6.0,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4313,8 +4386,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4353,12 +4426,13 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -4376,20 +4450,21 @@
           "x": -4504.72,
           "y": -4432.5,
           "z": 4.4,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -4504.72,
           "y": -4432.5,
           "z": 4.4,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4416,8 +4491,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4465,9 +4540,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -4501,7 +4576,8 @@
             "cover_m": 36.4
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -4519,20 +4595,21 @@
           "x": -3478.9,
           "y": -4494.4,
           "z": 3.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -3478.9,
           "y": -4494.4,
           "z": 3.0,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4559,8 +4636,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4588,9 +4665,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -4624,7 +4701,8 @@
             "cover_m": 24.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -4642,20 +4720,21 @@
           "x": -6388.35,
           "y": 3216.22,
           "z": 5.6,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -6388.35,
           "y": 3216.22,
           "z": 5.6,
-          "radius": 25.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
-        "robbery_location_hash": null,
+        "robbery_location_hash": "0xf30fd614",
         "interior_name_hash": "0xfc40d6ce",
-        "room_key": "0xdbd872aa"
+        "room_key": "0xdbd872aa",
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4682,12 +4761,12 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 25.0,
-        "radius_reason": "lp_trigger_volume:compoundkoltbowlingalley"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": true,
-        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "note": "Live robbery hash 0xf30fd614 confirmed at Kingpin: s2.log lines 584, 589 and 604 at the centre, s4.log line 813 at 16:11 and raid ticks from 16:13:07. Joaat interior candidates stay disproven.",
         "robbery_location_hash": "0xf30fd614",
         "interior_name_hash": [
           "0x6361c9ca",
@@ -4712,7 +4791,7 @@
           }
         ],
         "room_key": null,
-        "robbery_unconfirmed": true,
+        "robbery_unconfirmed": false,
         "interior_joaat_status": "disproven"
       },
       "verified_for": "interior_and_room",
@@ -4731,9 +4810,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundkoltbowlingalley",
-        "grounds_m": 25.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 2,
@@ -4770,7 +4849,8 @@
             "cover_m": 31.6
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -4788,20 +4868,21 @@
           "x": -6864.4,
           "y": 3957.67,
           "z": 7.1,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -6864.4,
           "y": 3957.67,
           "z": 7.1,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4828,8 +4909,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -4856,9 +4937,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -4892,7 +4973,8 @@
             "cover_m": 51.9
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -4910,20 +4992,21 @@
           "x": -6555.95,
           "y": 4333.89,
           "z": 4.11,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -6555.95,
           "y": 4333.89,
           "z": 4.11,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -4950,8 +5033,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5014,12 +5097,13 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5037,20 +5121,21 @@
           "x": -6359.2,
           "y": 4321.4,
           "z": 13.3,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -6359.2,
           "y": 4321.4,
           "z": 13.3,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5077,8 +5162,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5117,9 +5202,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -5153,7 +5238,8 @@
             "cover_m": 2.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5171,20 +5257,21 @@
           "x": -1360.16,
           "y": 7115.22,
           "z": 32.24,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1360.16,
           "y": 7115.22,
           "z": 32.24,
-          "radius": 45.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5211,8 +5298,8 @@
         "disagreement_m": 28.5,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 45.0,
-        "radius_reason": "lp_trigger_volume:compoundm7weedgrow",
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m",
         "alt_centres": [
           {
             "from": "gtavimap",
@@ -5259,9 +5346,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundm7weedgrow",
-        "grounds_m": 45.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 4,
@@ -5303,7 +5390,8 @@
             "from": "gtavimap",
             "dist_m": 29.37
           }
-        ]
+        ],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5321,20 +5409,21 @@
           "x": -1200.57,
           "y": 3728.34,
           "z": 35.43,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1200.57,
           "y": 3728.34,
           "z": 35.43,
-          "radius": 33.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5361,8 +5450,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 33.0,
-        "radius_reason": "lp_trigger_volume:compoundfinalchaptermethfacility"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5401,9 +5490,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundfinalchaptermethfacility",
-        "grounds_m": 33.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 2,
@@ -5440,7 +5529,8 @@
             "cover_m": 25.1
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5458,20 +5548,21 @@
           "x": -789.09,
           "y": 1708.66,
           "z": 5.5,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -789.09,
           "y": 1708.66,
           "z": 5.5,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5498,8 +5589,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5554,9 +5645,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -5590,7 +5681,8 @@
             "cover_m": 20.8
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5608,20 +5700,21 @@
           "x": -1719.91,
           "y": -2156.68,
           "z": 7.54,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -1719.91,
           "y": -2156.68,
           "z": 7.54,
-          "radius": 31.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5648,8 +5741,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 31.0,
-        "radius_reason": "lp_trigger_volume:compoundpttyhouselockup"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5688,9 +5781,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundpttyhouselockup",
-        "grounds_m": 31.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 0,
@@ -5731,7 +5824,8 @@
             "cover_m": 22.7
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5749,20 +5843,21 @@
           "x": -5337.0,
           "y": -1176.0,
           "z": 38.0,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": -5337.0,
           "y": -1176.0,
           "z": 38.0,
-          "radius": 124.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5789,8 +5884,8 @@
         "disagreement_m": 0.0,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 124.0,
-        "radius_reason": "lp_trigger_volume:compoundcriminalindustrialweedgrow"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5829,9 +5924,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "lp_trigger_volume:compoundcriminalindustrialweedgrow",
-        "grounds_m": 124.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [
           {
             "i": 5,
@@ -5868,7 +5963,8 @@
             "cover_m": 119.5
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -5886,20 +5982,21 @@
           "x": 1804.23,
           "y": 601.21,
           "z": 4.5,
-          "radius": 25.0
+          "radius": 50.0
         },
         "grounds": {
           "x": 1804.23,
           "y": 601.21,
           "z": 4.5,
-          "radius": 100.0
+          "radius": 150.0
         }
       },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
         "interior_name_hash": null,
-        "room_key": null
+        "room_key": null,
+        "room_optional": true
       },
       "verification": "verified",
       "sources": [
@@ -5926,8 +6023,8 @@
         "disagreement_m": 9.8,
         "build": "1.0.2.1",
         "units": "game world metres",
-        "grounds_radius_m": 100.0,
-        "radius_reason": "default_compound_100m"
+        "grounds_radius_m": 150.0,
+        "radius_reason": "bryan_compound_150m"
       },
       "candidate_keys": {
         "confirmed": false,
@@ -5982,9 +6079,9 @@
         "research_note": "location-coords-research.csv gang_owner_hash is the enterprise/operation key, not the gang faction hash."
       },
       "radius_source": {
-        "grounds": "default_compound_100m",
-        "grounds_m": 100.0,
-        "compound_rule": "gang_hideout_raid and drug_or_stash use compound sizing; cap 200 m",
+        "grounds": "bryan_compound_150m",
+        "grounds_m": 150.0,
+        "compound_rule": "gang_hideout_raid and drug_or_stash use max(plausible trigger volume, 150 m); cap 250 m",
         "plausible_volumes": [],
         "ignored_volumes": [
           {
@@ -5993,7 +6090,8 @@
             "cover_m": 7.6
           }
         ],
-        "alt_centres": []
+        "alt_centres": [],
+        "note": "Bryan 1 Jan 2027: when in doubt go large. Compound grounds are max(plausible trigger volume, 150 m). Core is 50 m so Strict stays proportionate to the larger grounds."
       }
     },
     {
@@ -6129,7 +6227,7 @@
       "class": "public",
       "category": "public",
       "activity_type": "vanilla",
-      "reason": "Draft left this Unsure. Approved types describe places. Phase 1 keeps the three types; street encounters stay vanilla.",
+      "reason": "Bryan decision 1 Jan 2027: attacking listed gang members is star-free anywhere. This public row stays unused by the matcher; immunity comes from the sourced faction union.",
       "illegal_operation": false,
       "faction": [],
       "bounds": null,
