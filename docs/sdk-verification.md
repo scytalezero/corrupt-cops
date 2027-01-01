@@ -103,4 +103,6 @@ The kit also vendors `sdk/kerosene-addon-1.4/kerosene_addon.h` from the official
 | Kit / this repo `sdk/kerosene-addon-1.4/kerosene_addon.h` | `39ce82a3206e59a98c6f9ff27352c1159aeafb61cc6d2a038bc5d7e05cef03ef` | 129692 |
 | Official tag `include/kerosene_addon.h` | `39ce82a3206e59a98c6f9ff27352c1159aeafb61cc6d2a038bc5d7e05cef03ef` | 129692 |
 
+What was checked: cloned https://github.com/ACDevkit/Kerosene at tag `v0.15.0-alpha`, confirmed `git rev-parse HEAD` = `b811081d50ae3c2062f5ef79d50c26043cdca6e1`, then compared `include/kerosene_addon.h` with this repo's `sdk/kerosene-addon-1.4/kerosene_addon.h` using SHA-256 and `cmp`. Both files are 129692 bytes.
+
 Result: **MATCH**, byte-for-byte. No Kerosene binary was downloaded.

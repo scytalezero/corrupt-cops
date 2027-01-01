@@ -6,7 +6,7 @@ The ViceHook SDK, Kerosene addon header, NativeDB, fake-game tester, template-de
 - Commit: `2ea35dde45f88aab0d1d767cfc3107d326e5c5af` (short name `2ea35dd`)
 - Path in that commit: `kit/ModDev/`
 
-Those contents were copied into this repository root so the kit's relative paths still work (`sdk/`, `nativedb/`, `tools/`, `docs/`, `notebook/`). The original `template/` was renamed to `corrupt-cops/` and given this mod's names. `THIRD_PARTY.md` is the kit repository's file, copied unmodified; its table still uses the original `kit/ModDev/...` paths.
+Those contents were copied into this repository root so the kit's relative paths still work (`sdk/`, `nativedb/`, `tools/`, `docs/`, `notebook/`). The original `template/` was renamed to `corrupt-cops/` and given this mod's names. `THIRD_PARTY.md` started as the kit repository's file; its path column now uses this vendored layout. Licence names and the rest of that file are unchanged.
 
 Not vendored as active config:
 
