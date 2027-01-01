@@ -1,18 +1,273 @@
 # What this mod must do, checked in the made-up game by build.cmd. Each `test:` starts a fresh game.
 # The steps that can be written here: tools/fakegame/README.md
 
-test: Heal me gives all the health back
-health 40
-row "Heal me"
-check health 130
-expect "toast: Corrupt Cops: healed"
+test: master switch starts off
+check row "Corrupt Cops enabled" off
+check row "Brawls don't draw stars" on
+check row "Gang hideouts" on
+check row "Criminal businesses" on
 
-test: the key shows the position
-key P
-expect "toast: [CorruptCops] position 100.0 200.0 30.0"
+test: missing locations file stays vanilla
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+expect "locations.json missing"
 
-test: without Kerosene, its page in ViceHook's menu does the same
-no-kerosene
-health 40
-menu "Corrupt Cops/Heal me"
-check health 130
+test: bad locations file stays vanilla
+locations bad
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1
+punch
+wait 1
+check wanted 1
+expect "staying vanilla"
+
+test: a null matcher never matches
+locations null-match
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1
+punch
+wait 1
+check wanted 1
+
+test: malformed illegal_operation counts as false
+locations malformed-flag
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1
+punch
+wait 1
+check wanted 1
+expect "counted as false"
+
+test: illegal_operation true without a reason is rejected
+locations no-reason
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA2
+punch
+wait 1
+check wanted 1
+expect "row rejected"
+
+test: hideout holder crime is immune and adds no stars
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0
+expect "debug robbery="
+expect "Immune: target is criminal-owned"
+
+test: stash maps to criminal businesses
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA4
+punch
+wait 1
+check wanted 0
+
+test: turning criminal businesses off makes a stash vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Criminal businesses" off
+stranger holder
+place 0xAAA4
+punch
+wait 1
+check wanted 1
+
+test: front override covers its own room
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA2 0xBBB2 0xCCC2
+punch
+wait 1
+check wanted 0
+
+test: front override does not cover a neighbour sharing the interior
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA3 0xBBB2 0xCCC3
+shoot
+wait 1
+check wanted 1
+
+test: player property stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA5
+shoot
+wait 1
+check wanted 1
+
+test: unidentified target stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+place 0xAAA1
+wait 1
+check wanted 0
+expect-not "decision=immune"
+
+test: failed incident coordinates stay vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+incident fail
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
+test: held stars stay and the hideout adds none
+locations hideout
+row "Corrupt Cops enabled" on
+wanted 2
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 2
+
+test: Q3 wounding a civilian at a hideout stays immune
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0
+
+test: Q3 killing a civilian at a hideout is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+place 0xAAA1 0xBBB1 0xCCC1
+crime kill
+wait 1
+check wanted 1
+
+test: attacking a cop is vanilla even at a hideout
+locations hideout
+row "Corrupt Cops enabled" on
+stranger cop
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
+test: street brawl with a civilian gives no stars
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+
+test: a guard counts as an NPC unless marked law
+locations hideout
+row "Corrupt Cops enabled" on
+stranger guard
+punch
+wait 1
+check wanted 0
+
+test: unknown NPC role makes the brawl vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger unknown
+punch
+wait 1
+check wanted 1
+
+test: a vanished brawl victim makes the brawl vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+vanish
+wait 1
+check wanted 1
+
+test: theft during a brawl is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+theft
+wait 1
+check wanted 1
+
+test: mission gate stands down
+locations hideout
+row "Corrupt Cops enabled" on
+mission on
+wanted 2
+check wanted 2
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 3
+
+test: scripted random event stands down
+locations hideout
+row "Corrupt Cops enabled" on
+random-event on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
+test: effects-off restores vanilla wanted
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0
+effects-off
+stranger civilian
+punch
+wait 1
+check wanted 1
+
+test: unload restore on reload
+locations hideout
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0
+reload
+check wanted 0
+
+test: the mod never adds stars
+locations hideout
+row "Corrupt Cops enabled" on
+wanted 0
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 0

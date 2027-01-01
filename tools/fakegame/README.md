@@ -60,6 +60,13 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
+| `stranger holder`, `civilian`, `cop`, `guard`, `unknown` | A stranger with that role, for Corrupt Cops tests |
+| `role holder` | Sets the nearest stranger's role |
+| `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match` |
+| `crime`, `punch`, `shoot`, `crime kill` | The player hits the nearest stranger; wanted rises unless the mod blocked it |
+| `vanish`, `theft` | The stranger disappears, or a theft starts |
+| `random-event on`, `incident fail` | A scripted random event, or wanted-incident coords that fail |
 | `stranger`, `stranger attacks`, `stranger attacks-him` | Someone appears 5 m away, and attacks the player or the mod's character |
 | `hit`, `kill`, `lose` | The player hits or kills the mod's nearest character, or the game takes it away |
 | `aim`, `aim gun`, `aim off` | The player aims, with bare hands or with a gun, or stops |

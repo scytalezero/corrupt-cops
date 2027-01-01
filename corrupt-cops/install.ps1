@@ -25,5 +25,10 @@ if (Test-Path $target) {
     Write-Host "Backup: $backup"
 }
 Copy-Item $Asi $target -Force
+$locations = Join-Path $PSScriptRoot '..\data\locations.json'
+if (Test-Path $locations) {
+    Copy-Item $locations (Join-Path $Mods 'locations.json') -Force
+    Write-Host "Installed: locations.json"
+}
 Write-Host "Installed: $target"
 Write-Host "To remove it, delete that file."
