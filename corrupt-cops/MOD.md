@@ -9,14 +9,14 @@
 | **What it changes in the game** | Wanted-level script block and incident dispatch, only while an immune crime is active and the master switch is on. Released on disable, Turn Everything Off, death and reload. Survey mode is read-only. Survey teleport only moves the player |
 | **Files it installs** | `CorruptCops.asi` and `locations.json`, in the mods folder |
 | **How to remove it** | Delete those files. Settings are in `Kerosene\addons\corruptcops.main` |
-| **Version** | 0.3.0 |
+| **Version** | 0.3.1 |
 | **Unverified functions it uses** | Robbery-location, interior, wanted-incident, wanted-block, faction, guard, death and robber-component natives listed in `docs/research-phase1.md`. Each miss falls back to vanilla. Survey also reads `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` and `VI_GET_ROBBERY_LOCATION_DATA` (inferred). Ground probe uses `GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD` |
 
 ## Quality control
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 75 of 75 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 83 of 83 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -27,6 +27,7 @@
 - Scripted random events are detected by cutscene and by a surveyed script hash; the fake game uses `0xC0FFEE00`.
 - Debug logging follows the Debug overlay toggle and writes through `logLine` to `ViceHook.log`.
 - Survey mode is a separate toggle, off by default, and works with the master switch off. It logs player coords, interior name hash, room key, nearest robbery hash and distance. Automatic lines fire about every 3 s only when the reading changed. Log this spot and the U hotkey write at once. Survey never changes police, wanted level, stars or wanted blocks.
+- This build has no GET_PED_TYPE and no documented ped-type enum. Brawl victims stay unknown/vanilla unless a surveyed relationship or faction hash matches. Unnamed native `0xCC532654BF7AE433` (hash-database name `_IS_PED_A_COP`) marks law when true; false does not mean civilian. Survey logs nearby peds' raw cop-native answer, relationship group, model and faction.
 - Survey teleport cycles Brian's Lockup, Kingpin Bowling, then the optional other spot-check centres. Ground probe: high hit, hit from stored z+2, hit from stored z-8; prefer the lowest hit within 8 m of the stored z so a roof loses to street level. After arrival, wait until the player has stood still about 3 s, then one survey line. Refuse in a vehicle (leave it first) and during a mission or cutscene. Only the player position changes.
 - With the master switch off, the nearby ped and vehicle crime scan is skipped. That scan was the obvious per-frame cost while idle.
 - Criminal-row bounds centres come from LeonidaPedia game-file points of build 1.0.2.1. Provisional radii are core 25 m and grounds 35 m, except M7 Compound grounds 75 m and Weed Grow grounds 65 m so the GTAVIMap disagreement plus 35 m is covered.

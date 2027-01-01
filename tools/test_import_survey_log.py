@@ -273,6 +273,22 @@ def main() -> int:
         if mixed_loc.read_text(encoding="utf-8") != mixed_before:
             return fail("a matching robbery hash promoted a row whose interior hash mismatched")
 
+        ped_log = tmp_path / "survey-ped.log"
+        ped_log.write_text(
+            good_log
+            + "[CorruptCops] survey-ped i=0 pedtype=none copnative=0 rel=0x2836dad model=0x6000000000000001 faction=0x2836dad\n"
+            + "[CorruptCops] survey-ped i=1 pedtype=none copnative=1 rel=0xc0ffee02 model=0x1 faction=0x0\n",
+            encoding="utf-8",
+        )
+        ped = run([str(ped_log), "--locations", str(loc_path)])
+        if ped.returncode != 0:
+            print(ped.stdout)
+            print(ped.stderr, file=sys.stderr)
+            return fail("survey-ped lines crashed the importer")
+        ped_report = json.loads(ped.stdout)
+        if ped_report["samples"] != 2:
+            return fail("survey-ped lines were treated as survey samples")
+
         missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
         if missing.returncode == 0:
             return fail("missing locations path succeeded")

@@ -180,6 +180,28 @@ replace "$LOCATIONS" \
 run_tests || true
 report l "bypass verification gate"
 
+# m: unknown role treated as civilian
+restore
+replace "$PLUGIN" \
+  '    return Role::Unknown;
+}
+
+static Role classifyPed(Ped ped) {' \
+  '    return Role::Civilian;
+}
+
+static Role classifyPed(Ped ped) {'
+run_tests || true
+report m "unknown role treated as civilian"
+
+# n: cop native treated as civilian
+restore
+replace "$PLUGIN" \
+  '    if (pedCopNative(ped)) return Role::Cop;' \
+  '    if (pedCopNative(ped)) return Role::Civilian;'
+run_tests || true
+report n "cop ped type treated as civilian"
+
 restore
 echo "killed $killed  survived $survived"
 if [[ "$survived" -ne 0 ]]; then exit 1; fi

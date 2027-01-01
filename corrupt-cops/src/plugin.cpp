@@ -20,7 +20,7 @@
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.0"
+#define MOD_VERSION "0.3.1"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -119,6 +119,9 @@ static void resetSurveyTeleport() {
     g_stillArmed = false;
 }
 
+static void logSurveyPeds();
+static bool pedCopNative(Ped ped);
+
 static void tickSurvey(const Settings& settings, uint32_t nowMs) {
     const bool force = g_reqSurveyLog.exchange(false);
     if (!settings.survey) {
@@ -138,6 +141,7 @@ static void tickSurvey(const Settings& settings, uint32_t nowMs) {
     if (force) {
         emitSurveyLine(sample);
         g_lastSurveyLogMs = nowMs;
+        logSurveyPeds();
         setSurveyStatus("Logged this spot");
         return;
     }
@@ -146,6 +150,31 @@ static void tickSurvey(const Settings& settings, uint32_t nowMs) {
     if (g_lastSurveyLogMs != 0 && nowMs - g_lastSurveyLogMs < 3000u) return;
     emitSurveyLine(sample);
     g_lastSurveyLogMs = nowMs;
+    logSurveyPeds();
+}
+
+static void logSurveyPeds() {
+    Ped me = PLAYER::PLAYER_PED_ID();
+    if (!me.valid()) return;
+    Vector3 p = ENTITY::GET_ENTITY_COORDS(me, FALSE);
+    Entity nearPeds[8];
+    const int n = worldGetNear(VH_WORLD_PEDS, &p, 40.f, nearPeds, 8);
+    int logged = 0;
+    for (int i = 0; i < n && i < 8 && logged < 8; i++) {
+        Ped ped = nearPeds[i];
+        if (!ped.valid() || ped == me || !ENTITY::DOES_ENTITY_EXIST(ped)) continue;
+        const uint64_t rel = PED::GET_PED_RELATIONSHIP_GROUP_HASH(ped);
+        const uint64_t model = ENTITY::GET_ENTITY_MODEL(ped);
+        const uint64_t faction = static_cast<uint64_t>(static_cast<uint32_t>(ENTITY::VI_GET_ENTITY_FACTION(ped)));
+        const int copNative = pedCopNative(ped) ? 1 : 0;
+        char buf[320];
+        snprintf(buf, sizeof buf,
+                 "[CorruptCops] survey-ped i=%d pedtype=none copnative=%d rel=0x%llx model=0x%llx faction=0x%llx",
+                 logged, copNative, static_cast<unsigned long long>(rel), static_cast<unsigned long long>(model),
+                 static_cast<unsigned long long>(faction));
+        logBoth(buf);
+        logged++;
+    }
 }
 
 static const char* teleportBlockText(SurveyTeleportBlock why) {
@@ -334,11 +363,36 @@ static bool listedHash(const std::vector<uint64_t>& list, uint64_t hash) {
     return false;
 }
 
+// This build has no GET_PED_TYPE and no documented ped-type enum.
+// 0xCC532654BF7AE433 is unnamed here; the hash database calls it _IS_PED_A_COP
+// (openrage exe-ghidra-consensus). A true answer is treated as law. A false
+// answer is not treated as civilian.
+static bool pedCopNative(Ped ped) {
+    return _UNNAMED::_0xCC532654BF7AE433(ped) == TRUE;
+}
+
 static Role classifyRole(uint64_t faction) {
     // Unsurveyed hashes stay Unknown. Unknown is never treated as a civilian for immunity.
     if (listedHash(g_lawHashes, faction)) return Role::Cop;
     if (listedHash(g_guardHashes, faction)) return Role::GuardNpc;
     if (listedHash(g_civilianHashes, faction)) return Role::Civilian;
+    return Role::Unknown;
+}
+
+static Role classifyPed(Ped ped) {
+    const uint64_t faction = pedFaction(ped);
+    const uint64_t rel = PED::GET_PED_RELATIONSHIP_GROUP_HASH(ped);
+    if (pedCopNative(ped)) return Role::Cop;
+    if (listedHash(g_lawHashes, faction) || listedHash(g_lawHashes, rel)) return Role::Cop;
+    const Role fromFaction = classifyRole(faction);
+    const Role fromRel = classifyRole(rel);
+    if (fromFaction == Role::Cop || fromRel == Role::Cop) return Role::Cop;
+    if (fromFaction == Role::GuardNpc || fromRel == Role::GuardNpc) return Role::GuardNpc;
+    if (fromFaction == Role::Civilian || fromRel == Role::Civilian) {
+        if ((fromFaction == Role::Civilian || fromFaction == Role::Unknown) &&
+            (fromRel == Role::Civilian || fromRel == Role::Unknown))
+            return Role::Civilian;
+    }
     return Role::Unknown;
 }
 
@@ -427,7 +481,7 @@ static World readWorld() {
                 keep.inCombat = PED::IS_PED_IN_COMBAT(ped, me) || PED::IS_PED_IN_COMBAT(me, ped);
                 fillPlace(keep, ped);
                 keep.faction = pedFaction(ped);
-                keep.role = classifyRole(keep.faction);
+                keep.role = classifyPed(ped);
                 for (const Location& loc : g_db.rows)
                     if (listedHolder(loc, keep.faction)) keep.role = Role::Holder;
                 keep.dead = PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || ENTITY::IS_ENTITY_DEAD(ped);
@@ -438,7 +492,7 @@ static World readWorld() {
         c.identified = true;
         fillPlace(c, ped);
         c.faction = pedFaction(ped);
-        c.role = classifyRole(c.faction);
+        c.role = classifyPed(ped);
         for (const Location& loc : g_db.rows)
             if (listedHolder(loc, c.faction)) c.role = Role::Holder;
         if (c.robbery) {
@@ -478,7 +532,7 @@ static World readWorld() {
             dead.dead = true;
             dead.attack = attack;
             dead.faction = pedFaction(ped);
-            dead.role = classifyRole(dead.faction);
+            dead.role = classifyPed(ped);
             fillPlace(dead, ped);
             w.crimes.push_back(dead);
             continue;

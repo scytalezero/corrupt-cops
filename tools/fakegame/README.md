@@ -61,7 +61,7 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown` | A stranger with that role, for Corrupt Cops tests |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `swat`, `army`, `civcoprel` | A stranger with that role, for Corrupt Cops tests |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
 | `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `split-faction`, `survey` |

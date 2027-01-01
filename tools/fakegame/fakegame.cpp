@@ -139,6 +139,8 @@ struct Thing {
     Vector3 place;
     uint32_t weapon = 0;
     uint64_t faction = 0;  // 0 unknown; test roles use the hashes in roles.json
+    uint64_t relationship = 0;  // 0 means use faction
+    int copNative = -1;  // -1: derive from faction; 1 cop; 0 not
     std::set<int> hurtBy;
     int reply = 0;  // 1 he was greeted, -1 antagonized, until replyEnds
     ULONGLONG replyEnds = 0;
@@ -462,7 +464,17 @@ void fillWorld() {
     };
     w["GET_ROOM_KEY_FROM_ENTITY"] = [] { give(g_room); };
     w["VI_GET_ENTITY_FACTION"] = [] { Thing* t = find(argEntity(0)); give(t ? t->faction : 0); };
-    w["GET_PED_RELATIONSHIP_GROUP_HASH"] = [] { Thing* t = find(argEntity(0)); give(t ? static_cast<uint32_t>(t->faction) : 0u); };
+    w["GET_PED_RELATIONSHIP_GROUP_HASH"] = [] {
+        Thing* t = find(argEntity(0));
+        if (!t) { give(0u); return; }
+        give(static_cast<uint32_t>(t->relationship ? t->relationship : t->faction));
+    };
+    w["_0xCC532654BF7AE433"] = [] {
+        Thing* t = find(argEntity(0));
+        if (!t) { give<int>(0); return; }
+        if (t->copNative >= 0) { give<int>(t->copNative); return; }
+        give<int>(t->faction == 0xC0FFEE02 || t->faction == 0xC0FFEE04 ? 1 : 0);
+    };
     w["VI_IS_FACTION_OF_TYPE"] = [] { give<int>(static_cast<int>(arg(0)) == 2 && static_cast<int>(arg(1)) == 2); };
     w["VI_GET_GUARD_PED_STATE"] = [] { Thing* t = find(argEntity(0)); give(t && t->faction == 3 ? 2 : 0); };
     w["IS_PED_FATALLY_INJURED"] = [] { Thing* t = find(argEntity(0)); give<int>(t && t->health <= 0); };
@@ -1185,6 +1197,8 @@ int command(const char* line) {
         if (a == "guard") t.faction = 0xC0FFEE03;
         if (a == "offduty") t.faction = 0xC0FFEE04;
         if (a == "unknown") t.faction = 0;
+        if (a == "swat" || a == "army") t.copNative = 1;
+        if (a == "civcoprel") t.faction = 0xC1710001, t.relationship = 0xC0FFEE02;
         note("world: a stranger appears" + (a.empty() ? "" : " and " + a));
         tick();
     } else if (c == "role") {

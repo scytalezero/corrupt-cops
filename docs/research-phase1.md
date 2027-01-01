@@ -468,7 +468,7 @@ A brawl counts only when the player is unarmed, the hit is melee, and no melee w
 
 ### Guards and law classification
 
-This build has **no** named `GET_PED_TYPE`, `PED_TYPE_COP`, or `IS_PED_A_COP` in NativeDB. Guard and law checks have to use the natives that do exist.
+This build has **no** named `GET_PED_TYPE`, `PED_TYPE_COP`, or `IS_PED_A_COP` in NativeDB, and no documented ped-type enum. Guard and law checks have to use the natives that do exist. The unnamed native `0xCC532654BF7AE433` is listed as `_IS_PED_A_COP` only in the research-pack hash database (`openrage:exe-ghidra-consensus`); it is not a ped-type enum.
 
 | Native | Id | Tag | What it can say |
 |---|---|---|---|

@@ -74,6 +74,7 @@
 | `PATHFIND::VI_GET_PROPERTY_OWNERS(property)` | NativeDB/`native-names.json`: character name hashes of a property's owners, or 0 if the property is not in the owned-property table. Scripts compare with `VI_GET_PLAYER_CHARACTER_HASH`. Not a gang/legit flag. | P |
 | `PED::IS_PED_DEAD_OR_DYING`, `GET_PED_SOURCE_OF_DEATH`, `GET_PED_CAUSE_OF_DEATH` | Named in NativeDB as `corroborated`. Not run in this project. | P |
 | `GET_PED_TYPE` / `PED_TYPE_COP` / `IS_PED_A_COP` | No named native in this build's table. | P |
+| `_0xCC532654BF7AE433` | This build: unnamed, bool, one entity. Hash database `gta6-hash-database/data/natives/natives.tsv` names it `_IS_PED_A_COP` (`openrage:exe-ghidra-consensus`). Not verified in this project. A true answer is treated as law; a false answer is not treated as civilian. | P |
 | `PED::VI_GET_GUARD_PED_STATE`, `VI_GET_GUARD_PED_BEHAVIOUR` | Guard component state/behaviour. A default behaviour comes back when the ped has no guard data. Not a law flag. | P |
 | Phase 1 loader and policy | 1 Jan 2027, fake-game: missing/bad `locations.json` stays vanilla; a null matcher never matches; malformed `illegal_operation` counts as false; `true` without a reason is rejected. | tested in the made-up game |
 | Wanted block in the fake game | 1 Jan 2027: `VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT` is simulated so a blocked crime does not raise stars. Not run in the real game. | tested in the made-up game |
