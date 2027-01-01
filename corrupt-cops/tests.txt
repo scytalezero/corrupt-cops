@@ -284,6 +284,52 @@ vanish
 wait 1
 check wanted 1
 
+test: a vanished victim keeps a later punch of the other victim vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+stranger civilian
+punch-all
+wait 1
+check wanted 0
+vanish
+wait 1
+check wanted 1
+punch
+wait 1
+check wanted 2
+
+test: candidate keys never grant immunity
+locations candidates
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+expect "candidate_keys ignored by the matcher"
+
+test: a copied unconfirmed candidate hash still grants no immunity
+locations copied-candidate
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+expect "unconfirmed candidate_keys"
+
+test: bounds alone never grant immunity
+locations bounds-only
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+punch
+wait 1
+check wanted 1
+
 test: theft during a brawl is vanilla
 locations hideout
 row "Corrupt Cops enabled" on

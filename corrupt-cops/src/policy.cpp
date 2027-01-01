@@ -119,7 +119,6 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
     d.standDown = true;
     d.immune = false;
     d.holdSuppression = false;
-    d.mayClearStars = false;
 
     auto logDecision = [&](const Crime* c, const char* matched, const std::string& why) {
         if (!settings.debug) return;
@@ -411,7 +410,6 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
     d.immune = true;
     d.standDown = false;
     d.holdSuppression = true;
-    d.mayClearStars = starsBefore_ == 0;  // never clear stars the player already had
     d.reason = lastWhy;
     suppressing_ = true;
     if (!notice_) notice_ = true;

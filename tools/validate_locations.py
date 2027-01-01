@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -207,9 +208,124 @@ EXPECTED_EXAMPLES = {
 }
 
 
+HASH_RE = re.compile(r"^0x[0-9a-fA-F]+$")
+CRIMINAL_IDS = {loc_id for loc_id, klass in EXPECTED_CLASS.items() if klass == "criminal"}
+WIDE_GROUNDS = {
+    "m7_compound": 75.0,
+    "weed_grow": 65.0,
+}
+FRONT_ROBBERY_CANDIDATES = {
+    "exotic_animals_front": "0xa6bc8c2f",
+    "cigar_import_front": "0x74b5f13b",
+    "gas_station_meth_front": "0x45bb24f9",
+}
+GAME_FILE_MARKERS = (
+    "leonidapedia.wiki",
+    "jeanropke.github.io/GTAVIMap",
+    "gta6-leonida-data",
+)
+
+
 def fail(message: str) -> None:
     print(f"validate_locations: {message}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_sphere(loc_id: str, name: str, sphere: object) -> tuple[float, float, float, float]:
+    if not isinstance(sphere, dict):
+        fail(f"{loc_id}: bounds.{name} must be an object")
+    for key in ("x", "y", "z", "radius"):
+        if key not in sphere or not is_number(sphere[key]):
+            fail(f"{loc_id}: bounds.{name}.{key} must be a number")
+    radius = float(sphere["radius"])
+    if radius <= 0 or radius > 150:
+        fail(f"{loc_id}: bounds.{name}.radius must be between 0 and 150 m")
+    return float(sphere["x"]), float(sphere["y"]), float(sphere["z"]), radius
+
+
+def validate_hash_or_null(loc_id: str, label: str, value: object) -> None:
+    if value is None:
+        return
+    if not isinstance(value, str) or not HASH_RE.match(value):
+        fail(f"{loc_id}: {label} must be null or a 0x hex string")
+
+
+def validate_bounds_and_candidates(row: dict) -> None:
+    loc_id = row["id"]
+    bounds = row["bounds"]
+    if row["class"] != "criminal":
+        if bounds is not None:
+            fail(f"{loc_id}: non-criminal seed bounds must stay null")
+        if "candidate_keys" in row:
+            fail(f"{loc_id}: candidate_keys belong only on criminal rows")
+        if "coord_source" in row:
+            fail(f"{loc_id}: coord_source belongs only on criminal rows")
+        return
+
+    if not isinstance(bounds, dict):
+        fail(f"{loc_id}: criminal bounds must be filled from the online game-file centres")
+    core = validate_sphere(loc_id, "core", bounds.get("core"))
+    grounds = validate_sphere(loc_id, "grounds", bounds.get("grounds"))
+    if grounds[3] < core[3]:
+        fail(f"{loc_id}: grounds radius must be at least the core radius")
+    if core[:3] != grounds[:3]:
+        fail(f"{loc_id}: core and grounds must share the same centre")
+    want_grounds = WIDE_GROUNDS.get(loc_id, 35.0)
+    if core[3] != 25.0:
+        fail(f"{loc_id}: provisional core radius must be 25 m")
+    if grounds[3] != want_grounds:
+        fail(f"{loc_id}: provisional grounds radius must be {want_grounds} m")
+
+    source = row.get("coord_source")
+    if not isinstance(source, dict):
+        fail(f"{loc_id}: criminal rows need coord_source")
+    urls = source.get("urls")
+    if not isinstance(urls, list) or not urls:
+        fail(f"{loc_id}: coord_source.urls must be a non-empty array")
+    if not all(isinstance(item, str) and item.startswith("http") for item in urls):
+        fail(f"{loc_id}: each coord_source url must be an http(s) link")
+    if not any(marker in url for url in urls for marker in GAME_FILE_MARKERS):
+        fail(f"{loc_id}: coord_source.urls must include a game-file source")
+    if not isinstance(source.get("centre_from"), str) or not source["centre_from"].strip():
+        fail(f"{loc_id}: coord_source.centre_from must name the source of the centre")
+    disagree = source.get("disagreement_m")
+    if disagree is not None and not is_number(disagree):
+        fail(f"{loc_id}: coord_source.disagreement_m must be a number or null")
+    if loc_id in WIDE_GROUNDS:
+        if not is_number(disagree) or float(disagree) + 35.0 > grounds[3] + 0.01:
+            fail(f"{loc_id}: grounds radius must cover the source disagreement plus 35 m")
+    for url in urls:
+        if url not in row["sources"]:
+            fail(f"{loc_id}: sources must include coord_source url {url}")
+
+    candidates = row.get("candidate_keys")
+    if not isinstance(candidates, dict):
+        fail(f"{loc_id}: criminal rows need candidate_keys")
+    if candidates.get("confirmed") is not False:
+        fail(f"{loc_id}: candidate_keys.confirmed must be false until an in-game check")
+    validate_hash_or_null(loc_id, "candidate_keys.robbery_location_hash", candidates.get("robbery_location_hash"))
+    interiors = candidates.get("interior_name_hash")
+    if not isinstance(interiors, list):
+        fail(f"{loc_id}: candidate_keys.interior_name_hash must be an array")
+    for item in interiors:
+        validate_hash_or_null(loc_id, "candidate_keys.interior_name_hash[]", item)
+        if item is None:
+            fail(f"{loc_id}: candidate interior hashes must not be null")
+    if candidates.get("room_key") is not None:
+        fail(f"{loc_id}: candidate_keys.room_key must stay null until a survey")
+    expected_robbery = FRONT_ROBBERY_CANDIDATES.get(loc_id)
+    if expected_robbery:
+        if candidates.get("robbery_location_hash") != expected_robbery:
+            fail(f"{loc_id}: candidate robbery hash must stay {expected_robbery}")
+    elif loc_id == "backroom_weed_front":
+        if candidates.get("robbery_location_hash") is not None:
+            fail(f"{loc_id}: salon front has no robbery-location candidate")
+    elif candidates.get("robbery_location_hash") is not None:
+        fail(f"{loc_id}: only the three mapped fronts carry a candidate robbery hash")
 
 
 def main(argv: list[str]) -> int:
@@ -270,8 +386,6 @@ def main(argv: list[str]) -> int:
             fail(f"{loc_id}: illegal_operation must be a boolean")
         if row["faction"] != []:
             fail(f"{loc_id}: seed faction must be empty until a survey")
-        if row["bounds"] is not None:
-            fail(f"{loc_id}: seed bounds must be null until a survey")
         if row["vehicles"] != []:
             fail(f"{loc_id}: seed vehicles must be empty until a survey")
         match = row["match"]
@@ -281,12 +395,13 @@ def main(argv: list[str]) -> int:
             if key not in match:
                 fail(f"{loc_id}: match missing {key}")
             if match[key] is not None:
-                fail(f"{loc_id}: match.{key} must be null until a survey")
+                fail(f"{loc_id}: match.{key} must be null until an in-game confirmation")
         sources = row["sources"]
         if not isinstance(sources, list) or not sources:
             fail(f"{loc_id}: sources must be a non-empty array")
         if not all(isinstance(item, str) and item.startswith("http") for item in sources):
             fail(f"{loc_id}: each source must be an http(s) link")
+        validate_bounds_and_candidates(row)
 
         if row["class"] == "criminal":
             activity = row["activity_type"]
@@ -318,6 +433,11 @@ def main(argv: list[str]) -> int:
     extra = set(classes_by_id) - set(EXPECTED_CLASS)
     if extra:
         fail(f"unpinned rows: {sorted(extra)}")
+    missing_criminal = CRIMINAL_IDS - {row["id"] for row in locations if row.get("class") == "criminal"}
+    if missing_criminal:
+        fail(f"missing criminal rows: {sorted(missing_criminal)}")
+    if len(CRIMINAL_IDS) != 45:
+        fail("expected 45 criminal rows")
 
     conflicts = {
         name: sorted(classes)

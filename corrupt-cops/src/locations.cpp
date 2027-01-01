@@ -148,6 +148,20 @@ LocationDb loadLocationsText(const std::string& text) {
             parseHash(match->get("interior_name_hash"), loc.hasInterior, loc.interior);
             parseHash(match->get("room_key"), loc.hasRoom, loc.room);
         }
+        // candidate_keys are unconfirmed online hashes. The matcher never reads them.
+        // If the block is present and not confirmed, live match hashes are also ignored
+        // so a copied candidate cannot grant immunity.
+        const Json* candidates = row.get("candidate_keys");
+        if (candidates && candidates->isObj()) {
+            const Json* confirmed = candidates->get("confirmed");
+            const bool keysConfirmed = confirmed && confirmed->isBool() && confirmed->b;
+            db.log.push_back(loc.id + ": candidate_keys ignored by the matcher");
+            if (!keysConfirmed && (loc.hasRobbery || loc.hasInterior || loc.hasRoom)) {
+                loc.hasRobbery = loc.hasInterior = loc.hasRoom = false;
+                loc.robbery = loc.interior = loc.room = 0;
+                db.log.push_back(loc.id + ": unconfirmed candidate_keys; live match hashes ignored");
+            }
+        }
         db.rows.push_back(std::move(loc));
     }
     db.loaded = true;

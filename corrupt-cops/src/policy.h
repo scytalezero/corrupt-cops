@@ -62,7 +62,6 @@ struct Decision {
     bool immune = false;
     bool standDown = true;
     bool holdSuppression = false;
-    bool mayClearStars = false;
     std::string reason;
     std::string locationId;
     std::string locationClass;

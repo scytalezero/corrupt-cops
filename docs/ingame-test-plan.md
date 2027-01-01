@@ -9,11 +9,18 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
 3. I install only after Bryan's OK, with `install.ps1` → an existing `CorruptCops.asi` and `locations.json` are each copied to a `.before-*` backup first.
 4. To uninstall, I delete `CorruptCops.asi` and `locations.json`, restore the `.before-*` backups if they exist, and reload or restart → police and wanted stars behave as vanilla, with the mod gone.
 
-## Setup and survey
+## Setup and calibration spot-check
 
 5. I start offline story mode on the test save, and open F4 > Addons > Corrupt Cops → the master switch is off, and police behave as vanilla.
 6. I turn on Debug overlay, walk to a convenience store, a hideout, a flagged front and a player garage → the log next to the usual ViceHook log records robbery-location hash, interior name hash, room key, coords, faction and the vanilla decision.
-7. I stand in each surveyed place and write those hashes and a core/grounds volume into `locations.json` → a later load accepts the file; a bad file stays vanilla and is logged.
+7. I do a calibration spot-check at six spread-out places, not a hand survey of all 45 criminal rows. At each place I stand still and log coords, interior name hash, room key and robbery-location hash:
+   - Brian's Lockup
+   - Kingpin Bowling
+   - Watson Bay Safehouse
+   - Vespucci Mansion
+   - M7 Compound (LeonidaPedia and GTAVIMap disagree by 36.5 m)
+   - Weed Grow (they disagree by 28.5 m)
+   If the logged coords agree with `data/locations.json` within a few metres, and the logged hashes match that row's `candidate_keys`, the remaining criminal centres and candidate hashes are accepted in bulk. `python3 tools/import_survey_log.py ViceHook.log` proposes the `locations.json` updates and writes nothing unless `--apply` is given. A later load accepts the file; a bad file stays vanilla and is logged. Live `match` hashes stay unused until that confirmation. Candidate keys never grant immunity.
 8. I record relationship groups and factions of clerks, gang holders, on-duty cops, off-duty cops and shop guards → unknown roles stay vanilla until those hashes are known.
 9. I note whether a hideout fight creates a wanted incident and whether its coords match the hideout → failed coords stay vanilla.
 
@@ -33,7 +40,7 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
 18. I attack one of the four flagged fronts → no stars for crimes against that location. I rob an unflagged legit-looking shop → vanilla.
 19. I attack a neighbouring till that shares a building with a flagged front → vanilla. Player property and a loose cache inside a front stay vanilla.
 20. I fight hideout holders 20 m past the edge within grace → immune on Normal. At 60 m, or after grace expires, or on Strict → vanilla.
-21. Position alone, with no identified target → vanilla.
+21. Position alone, with no identified target → vanilla. Standing inside a pre-filled bound with no confirmed match key → vanilla.
 
 ## Held stars, Q3, cops
 
@@ -59,9 +66,10 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
 
 ## Open research unknowns
 
-35. Do robbery-location hashes exist for hideouts and fronts?
+35. Do robbery-location hashes exist for hideouts and fronts? Online candidates exist for Three Sheets (`0xa6bc8c2f`, Exotic Animals Front), Palmis (`0x74b5f13b`, Cigar Import Front) and 247 Emerald Springs (`0x45bb24f9`, Gas Station Meth Front). The salon front has none.
 36. Does the wanted-block native stop stars and dispatch, and does a concurrent civilian or cop crime still form a record?
 37. Can a star increase be attributed while already wanted?
 38. Do death natives confirm a delayed or indirect kill after a wanted block?
 39. Which faction or relationship hashes mark law, off-duty cops and holders?
 40. How can a plugin see a scripted random event if mission events do not fire?
+41. Do `GET_INTERIOR_LOCATION_AND_NAMEHASH` values equal the joaat of the interior internal names stored as candidates?

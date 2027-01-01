@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Unverified first-pass seed from Bryan's classification draft. Hashes and bounds stay null until an in-game survey. Nothing here was checked in the game.",
+  "note": "Unverified first-pass seed from Bryan's classification draft. Criminal-row bounds centres come from online game-file coordinates of build 1.0.2.1 (LeonidaPedia map layers, cross-checked with GTAVIMap). Live match hashes stay null. candidate_keys holds unconfirmed interior joaat hashes and, for three fronts, robbery-location hashes. The matcher ignores candidate_keys. Nothing here was checked in the game.",
   "locations": [
     {
       "id": "convenience_stores",
@@ -296,7 +296,20 @@
       "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal. Buys stolen goods.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3255.8,
+          "y": -6552.6,
+          "z": 3.2,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3255.8,
+          "y": -6552.6,
+          "z": 3.2,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -306,12 +319,45 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
-        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
       ],
       "draft_activity": "Fences and stolen-car buyers",
       "examples": [
         "Brian's Lockup"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_activity:Mission script: Hidden Charges",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
+        ],
+        "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
+        "disagreement_m": 2.8,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xc3555bdb"
+        ],
+        "interior_names": [
+          "ky51_str_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ky51_str_1_gfa",
+            "label": "Trawls Deep",
+            "distance_m": 2.7,
+            "joaat": "0xc3555bdb"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "donnies_trailer",
@@ -321,7 +367,20 @@
       "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2675.1,
+          "y": -6053.0,
+          "z": 3.4,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2675.1,
+          "y": -6053.0,
+          "z": 3.4,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -331,12 +390,61 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
-        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
       ],
       "draft_activity": "Fences and stolen-car buyers",
       "examples": [
         "Donnie's trailer"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_activity:Mission script: Hidden Charges",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
+        ],
+        "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
+        "disagreement_m": 0.1,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x16113f67",
+          "0x3075e69e",
+          "0x9854c161"
+        ],
+        "interior_names": [
+          "ky44_trl_1_gfa_bespoke",
+          "ky44_twr_1_gfa_bespoke",
+          "ky44_twr_1_f1a_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ky44_trl_1_gfa_bespoke",
+            "label": "ky44_trl_1_gfa_bespoke",
+            "distance_m": 7.2,
+            "joaat": "0x16113f67"
+          },
+          {
+            "name": "ky44_twr_1_gfa_bespoke",
+            "label": "Badger R&D Office",
+            "distance_m": 35.0,
+            "joaat": "0x3075e69e"
+          },
+          {
+            "name": "ky44_twr_1_f1a_bespoke",
+            "label": "Badger R&D Office",
+            "distance_m": 35.3,
+            "joaat": "0x9854c161"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "dunk_fence",
@@ -346,7 +454,20 @@
       "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6432.2,
+          "y": 3698.1,
+          "z": 9.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6432.2,
+          "y": 3698.1,
+          "z": 9.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -356,12 +477,53 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
-        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
       ],
       "draft_activity": "Fences and stolen-car buyers",
       "examples": [
         "Dunk"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_activity:Mission script: Hidden Charges",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
+        ],
+        "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
+        "disagreement_m": 0.9,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xb52ea508",
+          "0x29039ca5"
+        ],
+        "interior_names": [
+          "tw10_05_trl_1_gfa_bespoke",
+          "int_trl_2_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_05_trl_1_gfa_bespoke",
+            "label": "tw10_05_trl_1_gfa_bespoke",
+            "distance_m": 4.6,
+            "joaat": "0xb52ea508"
+          },
+          {
+            "name": "int_trl_2_gfa",
+            "label": "int_trl_2_gfa",
+            "distance_m": 36.2,
+            "joaat": "0x29039ca5"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "tyrones_apartment",
@@ -371,7 +533,20 @@
       "reason": "Back-alley fence. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -814.0,
+          "y": 1423.0,
+          "z": 6.7,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -814.0,
+          "y": 1423.0,
+          "z": 6.7,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -381,12 +556,45 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
-        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
       ],
       "draft_activity": "Fences and stolen-car buyers",
       "examples": [
         "Tyrone's apartment"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_activity:Dealer Contact",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
+        ],
+        "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
+        "disagreement_m": 2.2,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x8c19213b"
+        ],
+        "interior_names": [
+          "sn11_fen_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn11_fen_1_gfa_bespoke",
+            "label": "sn11_fen_1_gfa_bespoke",
+            "distance_m": 18.8,
+            "joaat": "0x8c19213b"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "moses_watkins_auto_parts",
@@ -396,7 +604,20 @@
       "reason": "Back-alley stolen-car buyer. Bryan decision 6: attacking the player's non-storefront fences is Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6444.9,
+          "y": 3280.5,
+          "z": 5.2,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6444.9,
+          "y": 3280.5,
+          "z": 5.2,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -406,12 +627,45 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-fence-locations/",
-        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing"
+        "https://www.gtaboss.gg/gta-6/guides/gta-6-car-stealing",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
       ],
       "draft_activity": "Fences and stolen-car buyers",
       "examples": [
         "Moses at Watkins Auto Parts"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_activity:Mechanic Contact",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv"
+        ],
+        "cross_check": "n/a (fence; GTAVIMap files carry no contact markers)",
+        "disagreement_m": 4.9,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xdc83a38c"
+        ],
+        "interior_names": [
+          "tw10_03_fen_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_03_fen_1_gfa_bespoke",
+            "label": "Watkins Auto Parts",
+            "distance_m": 13.3,
+            "joaat": "0xdc83a38c"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "tropik_haze",
@@ -654,7 +908,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2491.49,
+          "y": -3372.64,
+          "z": 9.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2491.49,
+          "y": -3372.64,
+          "z": 9.0,
+          "radius": 75.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -664,12 +931,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "M7 Compound"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 36.5 m away",
+        "disagreement_m": 36.5,
+        "build": "1.0.2.1",
+        "units": "game world metres",
+        "grounds_radius_m": 75.0,
+        "radius_reason": "sources disagree by 36.5 m; grounds radius is disagreement + 35 m, rounded up"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x64e1e720",
+          "0x8ff8b625"
+        ],
+        "interior_names": [
+          "tw2_14_whs_1_gfa_bespoke",
+          "tw2_14_lok_1_gf"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw2_14_whs_1_gfa_bespoke",
+            "label": "Warehouse",
+            "distance_m": 5.6,
+            "joaat": "0x64e1e720"
+          },
+          {
+            "name": "tw2_14_lok_1_gf",
+            "label": "Nova Auto Repair",
+            "distance_m": 5.6,
+            "joaat": "0x8ff8b625"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "biker_hideout",
@@ -679,7 +991,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2019.22,
+          "y": 3915.75,
+          "z": 25.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2019.22,
+          "y": 3915.75,
+          "z": 25.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -689,12 +1014,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Biker Hideout"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x475a331"
+        ],
+        "interior_names": [
+          "lo_lkl04_bar_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "lo_lkl04_bar_1_gfa_bespoke",
+            "label": "The Thirsty Wolf",
+            "distance_m": 7.5,
+            "joaat": "0x475a331"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "watson_bay_safehouse",
@@ -704,7 +1066,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -4576.41,
+          "y": -2931.78,
+          "z": 8.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -4576.41,
+          "y": -2931.78,
+          "z": 8.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -714,12 +1089,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Watson Bay Safehouse"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xad56dd7"
+        ],
+        "interior_names": [
+          "tw7_30_hse_2_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw7_30_hse_2_gfa_bespoke",
+            "label": "Watson Bay Safehouse",
+            "distance_m": 6.6,
+            "joaat": "0xad56dd7"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "casa_guardia",
@@ -729,7 +1141,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1134.28,
+          "y": 388.7,
+          "z": 5.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1134.28,
+          "y": 388.7,
+          "z": 5.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -739,12 +1164,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Casa Guardia"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x73d27133"
+        ],
+        "interior_names": [
+          "ss15_lok_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss15_lok_1_gfa_bespoke",
+            "label": "ss15_lok_1_gfa_bespoke",
+            "distance_m": 8.5,
+            "joaat": "0x73d27133"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "parlor_apartments",
@@ -754,7 +1216,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1339.7,
+          "y": 702.4,
+          "z": 4.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1339.7,
+          "y": 702.4,
+          "z": 4.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -764,12 +1239,65 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Parlor Apartments"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x7bed9e14",
+          "0xff76a658",
+          "0x8a07c9bd"
+        ],
+        "interior_names": [
+          "sn42_apt_2_f4",
+          "sn42_apt_2_gf",
+          "sn42_apt_2_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn42_apt_2_f4",
+            "label": "Parlor Apts",
+            "distance_m": 20.5,
+            "joaat": "0x7bed9e14"
+          },
+          {
+            "name": "sn42_apt_2_gf",
+            "label": "Parlor Apts",
+            "distance_m": 20.5,
+            "joaat": "0xff76a658"
+          },
+          {
+            "name": "sn42_apt_2_gfa_bespoke",
+            "label": "Parlor Apts",
+            "distance_m": 29.2,
+            "joaat": "0x8a07c9bd"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "mill_station_radar_base",
@@ -779,7 +1307,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -4949.4,
+          "y": -2548.4,
+          "z": 3.9,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -4949.4,
+          "y": -2548.4,
+          "z": 3.9,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -789,12 +1330,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Mill Station Radar Base"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x3b20dcde",
+          "0xb8e50d57"
+        ],
+        "interior_names": [
+          "tw7_02_abd_1_gfa_bespoke",
+          "tw7_02_abd_1_f1a_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw7_02_abd_1_gfa_bespoke",
+            "label": "M. Station Radar Base",
+            "distance_m": 16.0,
+            "joaat": "0x3b20dcde"
+          },
+          {
+            "name": "tw7_02_abd_1_f1a_bespoke",
+            "label": "M. Station Radar Base",
+            "distance_m": 16.0,
+            "joaat": "0xb8e50d57"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "vespucci_mansion",
@@ -804,7 +1390,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": 489.2,
+          "y": 1212.5,
+          "z": 3.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": 489.2,
+          "y": 1212.5,
+          "z": 3.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -814,12 +1413,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Vespucci Mansion"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xfda5e91c"
+        ],
+        "interior_names": [
+          "vi07b_man_2_f1a_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "vi07b_man_2_f1a_bespoke",
+            "label": "vi07b_man_2_f1a_bespoke",
+            "distance_m": 2.1,
+            "joaat": "0xfda5e91c"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "walker_farm",
@@ -829,7 +1465,20 @@
       "reason": "Listed as an illegal gang operation and named as a base or hideout.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -4716.52,
+          "y": 4152.24,
+          "z": 44.14,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -4716.52,
+          "y": 4152.24,
+          "z": 44.14,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -839,12 +1488,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt gang bases, compounds and homes",
       "examples": [
         "Walker Farm"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x44047a8a"
+        ],
+        "interior_names": [
+          "lo_afm05_whs_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "lo_afm05_whs_1_gfa_bespoke",
+            "label": "Walker Farm",
+            "distance_m": 6.0,
+            "joaat": "0x44047a8a"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "palmer_fishing_warehouse",
@@ -854,7 +1540,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Check in game that it does not still operate as a public business.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -5355.67,
+          "y": -3131.72,
+          "z": 4.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -5355.67,
+          "y": -3131.72,
+          "z": 4.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -864,12 +1563,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Palmer Fishing Warehouse"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xf1f0d304",
+          "0xacfded5d"
+        ],
+        "interior_names": [
+          "tw7_04_str_1_gf",
+          "tw7_04_whs_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw7_04_str_1_gf",
+            "label": "Palmer Fisheries",
+            "distance_m": 9.4,
+            "joaat": "0xf1f0d304"
+          },
+          {
+            "name": "tw7_04_whs_1_gfa",
+            "label": "Palmer Fisheries",
+            "distance_m": 9.4,
+            "joaat": "0xacfded5d"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "hog_stars_garage",
@@ -879,7 +1623,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2777.34,
+          "y": 4062.2,
+          "z": 25.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2777.34,
+          "y": 4062.2,
+          "z": 25.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -889,12 +1646,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Hog Stars Garage"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 5.5 m away",
+        "disagreement_m": 5.5,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x739b8a49"
+        ],
+        "interior_names": [
+          "tw3_23_off_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw3_23_off_1_gfa_bespoke",
+            "label": "Hog Stars",
+            "distance_m": 12.7,
+            "joaat": "0x739b8a49"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "irons_building_supply",
@@ -904,7 +1698,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal. Wiki: Final Chapter's clubhouse.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3023.21,
+          "y": 3966.3,
+          "z": 25.4,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3023.21,
+          "y": 3966.3,
+          "z": 25.4,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -914,12 +1721,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Irons Building Supply"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xf6fe9bfa"
+        ],
+        "interior_names": [
+          "tw3_08_whs_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw3_08_whs_1_gfa",
+            "label": "Irons Building Supply",
+            "distance_m": 12.2,
+            "joaat": "0xf6fe9bfa"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "janjaks_garage",
@@ -929,7 +1773,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1270.5,
+          "y": 1205.5,
+          "z": 5.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1270.5,
+          "y": 1205.5,
+          "z": 5.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -939,12 +1796,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "JanJak's Garage"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x2a91dd9c",
+          "0xdc0b4f1e"
+        ],
+        "interior_names": [
+          "sn18_whs_1_gfa_bespoke",
+          "int_del_19_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn18_whs_1_gfa_bespoke",
+            "label": "Janjak's Garage",
+            "distance_m": 8.5,
+            "joaat": "0x2a91dd9c"
+          },
+          {
+            "name": "int_del_19_gfa_bespoke",
+            "label": "Aunt Zola's",
+            "distance_m": 27.0,
+            "joaat": "0xdc0b4f1e"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "saber_shipping_yard",
@@ -954,7 +1856,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1422.4,
+          "y": 182.5,
+          "z": 3.7,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1422.4,
+          "y": 182.5,
+          "z": 3.7,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -964,12 +1879,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Saber Shipping Yard"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x3609b870"
+        ],
+        "interior_names": [
+          "ss09_lok_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss09_lok_1_gfa",
+            "label": "Warehouse",
+            "distance_m": 31.7,
+            "joaat": "0x3609b870"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "saber_shipping_facility",
@@ -979,7 +1931,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1541.46,
+          "y": 579.44,
+          "z": 4.05,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1541.46,
+          "y": 579.44,
+          "z": 4.05,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -989,12 +1954,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Saber Shipping Facility"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xbe9be8c2"
+        ],
+        "interior_names": [
+          "id11b_dlv_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "id11b_dlv_1_gfa_bespoke",
+            "label": "Saber Shipping",
+            "distance_m": 18.2,
+            "joaat": "0xbe9be8c2"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "chatfield_storage_logistics",
@@ -1004,7 +2006,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": 119.12,
+          "y": 358.24,
+          "z": 7.42,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": 119.12,
+          "y": 358.24,
+          "z": 7.42,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1014,12 +2029,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Chatfield Storage & Logistics"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x52282747"
+        ],
+        "interior_names": [
+          "vi13_pot_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "vi13_pot_1_gfa_bespoke",
+            "label": "Chatfield Storage",
+            "distance_m": 14.1,
+            "joaat": "0x52282747"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "carter_mining_boathouse",
@@ -1029,7 +2081,20 @@
       "reason": "Bryan decision 2: gang-used warehouses and shipping sites are Criminal.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3889.87,
+          "y": 8591.28,
+          "z": 7.18,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3889.87,
+          "y": 8591.28,
+          "z": 7.18,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1039,12 +2104,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang-held warehouses, garages and shipping sites (provisional)",
       "examples": [
         "Carter Mining Boathouse"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xfc3f0751"
+        ],
+        "interior_names": [
+          "fh_shl07_plt_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "fh_shl07_plt_1_gfa_bespoke",
+            "label": "Carter Mining Co.",
+            "distance_m": 2.4,
+            "joaat": "0xfc3f0751"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "manatee_motel",
@@ -1054,7 +2156,20 @@
       "reason": "Game lists this as an illegal operation; described as exotic-animal trafficking.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3016.67,
+          "y": -4114.43,
+          "z": 3.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3016.67,
+          "y": -4114.43,
+          "z": 3.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1064,12 +2179,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt illegal trades tied to gangs",
       "examples": [
         "Manatee Motel (exotic animals)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x3dd1c4c1"
+        ],
+        "interior_names": [
+          "ma_mar02_mot_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ma_mar02_mot_1_gfa_bespoke",
+            "label": "Manatee Motel",
+            "distance_m": 4.6,
+            "joaat": "0x3dd1c4c1"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "illegal_sneaker_trade",
@@ -1079,7 +2231,20 @@
       "reason": "Game lists this as an illegal operation.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1001.4,
+          "y": 1488.9,
+          "z": 5.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1001.4,
+          "y": 1488.9,
+          "z": 5.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1089,12 +2254,38 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt illegal trades tied to gangs",
       "examples": [
         "Illegal Sneaker Trade"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [],
+        "interior_names": [],
+        "interior_candidates": [],
+        "room_key": null
+      }
     },
     {
       "id": "slator_towing",
@@ -1104,7 +2295,20 @@
       "reason": "Game lists this as an illegal operation; described as a chop shop.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1434.39,
+          "y": -1343.76,
+          "z": 2.89,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1434.39,
+          "y": -1343.76,
+          "z": 2.89,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1114,12 +2318,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt illegal trades tied to gangs",
       "examples": [
         "Slator Towing Inc (chop shop)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xd619c978",
+          "0xda06eddb"
+        ],
+        "interior_names": [
+          "ss50_whs_1_gf",
+          "ss50_off_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss50_whs_1_gf",
+            "label": "Slator Towing Inc",
+            "distance_m": 1.1,
+            "joaat": "0xd619c978"
+          },
+          {
+            "name": "ss50_off_1_gfa_bespoke",
+            "label": "Slator Towing Inc",
+            "distance_m": 1.1,
+            "joaat": "0xda06eddb"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "leonida_carrier_warehouse",
@@ -1129,7 +2378,20 @@
       "reason": "Game lists this as an illegal operation; described as illegal firearms export.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2348.67,
+          "y": 693.47,
+          "z": 4.4,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2348.67,
+          "y": 693.47,
+          "z": 4.4,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1139,12 +2401,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt illegal trades tied to gangs",
       "examples": [
         "Leonida Carrier Warehouse (illegal firearms)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xb0aa8e9"
+        ],
+        "interior_names": [
+          "id08_whs_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "id08_whs_1_gfa",
+            "label": "Leonida Carrier Ltd",
+            "distance_m": 21.0,
+            "joaat": "0xb0aa8e9"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "illegal_goods_store",
@@ -1154,7 +2453,20 @@
       "reason": "Game lists this as an illegal operation (Ultimate Edition).",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1711.68,
+          "y": -1814.1,
+          "z": 5.83,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1711.68,
+          "y": -1814.1,
+          "z": 5.83,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1164,12 +2476,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Overt illegal trades tied to gangs",
       "examples": [
         "Illegal Goods Store (Ultimate Edition)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x66f07140"
+        ],
+        "interior_names": [
+          "ss56_whs_1_gf"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss56_whs_1_gf",
+            "label": "Krystal Inc Electronics",
+            "distance_m": 2.3,
+            "joaat": "0x66f07140"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "exotic_animals_front",
@@ -1179,7 +2528,20 @@
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -2460.37,
+          "y": -5981.39,
+          "z": 4.4,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -2460.37,
+          "y": -5981.39,
+          "z": 4.4,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1188,12 +2550,51 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
       ],
       "draft_activity": "Storefronts hiding a criminal back room",
       "examples": [
         "Exotic Animals Front (liquor store)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": "0xa6bc8c2f",
+        "interior_name_hash": [
+          "0x9f3ca075"
+        ],
+        "interior_names": [
+          "ky42_lqr_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ky42_lqr_1_gfa",
+            "label": "Three Sheets Liquor",
+            "distance_m": 10.5,
+            "joaat": "0x9f3ca075"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "cigar_import_front",
@@ -1203,7 +2604,20 @@
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1070.98,
+          "y": 1258.64,
+          "z": 5.55,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1070.98,
+          "y": 1258.64,
+          "z": 5.55,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1212,12 +2626,51 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
       ],
       "draft_activity": "Storefronts hiding a criminal back room",
       "examples": [
         "Cigar Import Front (liquor store)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": "0x74b5f13b",
+        "interior_name_hash": [
+          "0x2366a9d3"
+        ],
+        "interior_names": [
+          "sn20_lqr_1_gf"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn20_lqr_1_gf",
+            "label": "Palmis Liquor",
+            "distance_m": 10.3,
+            "joaat": "0x2366a9d3"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "gas_station_meth_front",
@@ -1227,7 +2680,20 @@
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3382.0,
+          "y": 2816.4,
+          "z": 17.2,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3382.0,
+          "y": 2816.4,
+          "z": 17.2,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1236,12 +2702,51 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
       ],
       "draft_activity": "Storefronts hiding a criminal back room",
       "examples": [
         "Gas Station Meth Front (convenience store)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/robbery_locations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": "0x45bb24f9",
+        "interior_name_hash": [
+          "0xa237f792"
+        ],
+        "interior_names": [
+          "lo_orc02_gas_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "lo_orc02_gas_1_gfa",
+            "label": "247 Gas Station",
+            "distance_m": 5.7,
+            "joaat": "0xa237f792"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "backroom_weed_front",
@@ -1251,7 +2756,20 @@
       "reason": "Game lists this place as an Illegal Operation. Bryan decision 1: criminal as a whole location, not split.",
       "illegal_operation": true,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6336.38,
+          "y": 3281.04,
+          "z": 5.75,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6336.38,
+          "y": 3281.04,
+          "z": 5.75,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1260,12 +2778,65 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Storefronts hiding a criminal back room",
       "examples": [
         "Backroom Weed Front (salon)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x57bcbc9e",
+          "0xd4f8894d",
+          "0x7d467356"
+        ],
+        "interior_names": [
+          "tw10_03_cnv_1_gf",
+          "tw10_03_har_1_gf",
+          "int_del_14_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_03_cnv_1_gf",
+            "label": "Dale's Shopwell",
+            "distance_m": 12.1,
+            "joaat": "0x57bcbc9e"
+          },
+          {
+            "name": "tw10_03_har_1_gf",
+            "label": "Pearl Hair Salon",
+            "distance_m": 12.1,
+            "joaat": "0xd4f8894d"
+          },
+          {
+            "name": "int_del_14_gfa_bespoke",
+            "label": "Asian Fusion",
+            "distance_m": 14.9,
+            "joaat": "0x7d467356"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "kamar_devon_community_center",
@@ -1275,7 +2846,20 @@
       "reason": "Bryan decision 2: Kamar Devon Community Center is Criminal. Wiki: PTT Youngin$ stolen goods.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1692.49,
+          "y": -1956.04,
+          "z": 5.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1692.49,
+          "y": -1956.04,
+          "z": 5.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1284,12 +2868,49 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Community or entertainment venues used by gangs",
       "examples": [
         "Kamar Devon Community Center"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x5d3f755a"
+        ],
+        "interior_names": [
+          "ss58_abd_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss58_abd_1_gfa_bespoke",
+            "label": "Community Center",
+            "distance_m": 9.8,
+            "joaat": "0x5d3f755a"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "san4san_studio",
@@ -1299,7 +2920,20 @@
       "reason": "Bryan decision 2: Sound4Sound/San4San studio is Criminal. Wiki spells it Sound4Sound.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -397.55,
+          "y": 1923.43,
+          "z": 2.52,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -397.55,
+          "y": 1923.43,
+          "z": 2.52,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1308,13 +2942,58 @@
       },
       "verification": "unverified",
       "sources": [
-        "https://www.gta.wiki/wiki/Gang_Operations"
+        "https://www.gta.wiki/wiki/Gang_Operations",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Community or entertainment venues used by gangs",
       "examples": [
         "Sound4Sound Studio",
         "San4San"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xa6fce107",
+          "0x33ed6e6c"
+        ],
+        "interior_names": [
+          "sn02_whs_1_gfa",
+          "sn02_stu_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn02_whs_1_gfa",
+            "label": "Sound4Sound",
+            "distance_m": 3.5,
+            "joaat": "0xa6fce107"
+          },
+          {
+            "name": "sn02_stu_1_gfa_bespoke",
+            "label": "Sound4Sound",
+            "distance_m": 7.9,
+            "joaat": "0x33ed6e6c"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "june_warehouse",
@@ -1324,7 +3003,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs. Bryan decision 9: gang-owned vehicles take this home location's type; vehicles stay empty until a survey lists specific instances.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6500.52,
+          "y": 3558.1,
+          "z": 6.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6500.52,
+          "y": 3558.1,
+          "z": 6.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1334,13 +3026,50 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "June Warehouse",
         "Kolt & Associates pill vans at June Warehouse"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xf4839818"
+        ],
+        "interior_names": [
+          "tw10_04d_whs_2_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_04d_whs_2_gfa",
+            "label": "June Import & Export",
+            "distance_m": 1.9,
+            "joaat": "0xf4839818"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "fishing_shacks",
@@ -1350,7 +3079,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -4504.72,
+          "y": -4432.5,
+          "z": 4.4,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -4504.72,
+          "y": -4432.5,
+          "z": 4.4,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1360,12 +3102,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Fishing Shacks"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xbbecdad0",
+          "0xb23e72cb"
+        ],
+        "interior_names": [
+          "tr_mari03_str_2_gfa_bespoke",
+          "tr_mari03_str_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tr_mari03_str_2_gfa_bespoke",
+            "label": "Kingfishers Shack",
+            "distance_m": 5.1,
+            "joaat": "0xbbecdad0"
+          },
+          {
+            "name": "tr_mari03_str_1_gfa_bespoke",
+            "label": "Kingfishers Shack",
+            "distance_m": 5.1,
+            "joaat": "0xb23e72cb"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "sunrise_rv_park",
@@ -1375,7 +3162,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -3478.9,
+          "y": -4494.4,
+          "z": 3.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -3478.9,
+          "y": -4494.4,
+          "z": 3.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1385,12 +3185,38 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Sunrise RV Park"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [],
+        "interior_names": [],
+        "interior_candidates": [],
+        "room_key": null
+      }
     },
     {
       "id": "kingpin_bowling",
@@ -1400,7 +3226,20 @@
       "reason": "Listed illegal operation. Kingpin Bowling opens through an optional mission; stay vanilla during that mission.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6388.35,
+          "y": 3216.22,
+          "z": 5.6,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6388.35,
+          "y": 3216.22,
+          "z": 5.6,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1410,12 +3249,57 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Kingpin Bowling (abandoned)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x6361c9ca",
+          "0x29039ca5"
+        ],
+        "interior_names": [
+          "tw10_03_bwl_1_bespoke",
+          "int_trl_2_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_03_bwl_1_bespoke",
+            "label": "Kingpin Bowling",
+            "distance_m": 1.4,
+            "joaat": "0x6361c9ca"
+          },
+          {
+            "name": "int_trl_2_gfa",
+            "label": "int_trl_2_gfa",
+            "distance_m": 37.9,
+            "joaat": "0x29039ca5"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "la_cascara_motel",
@@ -1425,7 +3309,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6864.4,
+          "y": 3957.67,
+          "z": 7.1,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6864.4,
+          "y": 3957.67,
+          "z": 7.1,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1435,12 +3332,38 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "La Cascara Motel (abandoned)"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [],
+        "interior_names": [],
+        "interior_candidates": [],
+        "room_key": null
+      }
     },
     {
       "id": "brooks_boatworks",
@@ -1450,7 +3373,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6555.95,
+          "y": 4333.89,
+          "z": 4.11,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6555.95,
+          "y": 4333.89,
+          "z": 4.11,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1460,12 +3396,73 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Brooks Boatworks"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x3c3166f9",
+          "0x7cd88607",
+          "0x95c311ba",
+          "0x17e52eaa"
+        ],
+        "interior_names": [
+          "tw10_08d_whs_2_gfa_bespoke",
+          "tw10_08d_pot_1_f1a_bespoke",
+          "tw10_08d_str_1_gfa_bespoke",
+          "tw10_08d_off_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_08d_whs_2_gfa_bespoke",
+            "label": "Brooks Boatworks",
+            "distance_m": 33.7,
+            "joaat": "0x3c3166f9"
+          },
+          {
+            "name": "tw10_08d_pot_1_f1a_bespoke",
+            "label": "tw10_08d_pot_1_f1a_bespoke",
+            "distance_m": 33.7,
+            "joaat": "0x7cd88607"
+          },
+          {
+            "name": "tw10_08d_str_1_gfa_bespoke",
+            "label": "Brooks Boatworks",
+            "distance_m": 33.7,
+            "joaat": "0x95c311ba"
+          },
+          {
+            "name": "tw10_08d_off_1_gfa_bespoke",
+            "label": "Brooks Boatworks",
+            "distance_m": 33.7,
+            "joaat": "0x17e52eaa"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "stash_house",
@@ -1475,7 +3472,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -6359.2,
+          "y": 4321.4,
+          "z": 13.3,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -6359.2,
+          "y": 4321.4,
+          "z": 13.3,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1485,12 +3495,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Stash House"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xdfa3318a"
+        ],
+        "interior_names": [
+          "tw10_07b_sth_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "tw10_07b_sth_1_gfa_bespoke",
+            "label": "Stash House",
+            "distance_m": 2.5,
+            "joaat": "0xdfa3318a"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "weed_grow",
@@ -1500,7 +3547,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1360.16,
+          "y": 7115.22,
+          "z": 32.24,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1360.16,
+          "y": 7115.22,
+          "z": 32.24,
+          "radius": 65.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1510,12 +3570,51 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Weed Grow"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 28.5 m away",
+        "disagreement_m": 28.5,
+        "build": "1.0.2.1",
+        "units": "game world metres",
+        "grounds_radius_m": 65.0,
+        "radius_reason": "sources disagree by 28.5 m; grounds radius is disagreement + 35 m, rounded up"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x5283de9d"
+        ],
+        "interior_names": [
+          "nb_tpk03_whs_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "nb_tpk03_whs_1_gfa_bespoke",
+            "label": "nb_tpk03_whs_1_gfa_bespoke",
+            "distance_m": 38.1,
+            "joaat": "0x5283de9d"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "farm_fix_meth_lab",
@@ -1525,7 +3624,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1200.57,
+          "y": 3728.34,
+          "z": 35.43,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1200.57,
+          "y": 3728.34,
+          "z": 35.43,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1535,12 +3647,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Farm Fix Meth Lab"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x2790e0b6"
+        ],
+        "interior_names": [
+          "lo_spl05_whs_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "lo_spl05_whs_1_gfa_bespoke",
+            "label": "Farmfix",
+            "distance_m": 7.4,
+            "joaat": "0x2790e0b6"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "la_perle_trap_house",
@@ -1550,7 +3699,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -789.09,
+          "y": 1708.66,
+          "z": 5.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -789.09,
+          "y": 1708.66,
+          "z": 5.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1560,12 +3722,65 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "La Perle Trap House"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x2c2c856a",
+          "0xb68438da",
+          "0xa02b66f"
+        ],
+        "interior_names": [
+          "sn04_sth_1_gfa_bespoke",
+          "sn04_fir_1_gf",
+          "sn04_fir_1_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sn04_sth_1_gfa_bespoke",
+            "label": "San4San Stash House",
+            "distance_m": 7.5,
+            "joaat": "0x2c2c856a"
+          },
+          {
+            "name": "sn04_fir_1_gf",
+            "label": "Fire Station 9",
+            "distance_m": 22.8,
+            "joaat": "0xb68438da"
+          },
+          {
+            "name": "sn04_fir_1_bespoke",
+            "label": "Fire Station 9",
+            "distance_m": 34.5,
+            "joaat": "0xa02b66f"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "southside_trap_house",
@@ -1575,7 +3790,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -1719.91,
+          "y": -2156.68,
+          "z": 7.54,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -1719.91,
+          "y": -2156.68,
+          "z": 7.54,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1585,12 +3813,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Southside Trap House"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-operation-regions.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x17fb8ed9"
+        ],
+        "interior_names": [
+          "ss63_hse_1_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ss63_hse_1_gfa_bespoke",
+            "label": "Southside Trap House",
+            "distance_m": 6.7,
+            "joaat": "0x17fb8ed9"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "industrial_weed_grow",
@@ -1600,7 +3865,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": -5337.0,
+          "y": -1176.0,
+          "z": 38.0,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": -5337.0,
+          "y": -1176.0,
+          "z": 38.0,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1610,12 +3888,49 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Industrial Weed Grow"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 0.0 m away",
+        "disagreement_m": 0.0,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0xe9b800e5"
+        ],
+        "interior_names": [
+          "ma_sqr08_plt_1_gfa"
+        ],
+        "interior_candidates": [
+          {
+            "name": "ma_sqr08_plt_1_gfa",
+            "label": "ma_sqr08_plt_1_gfa",
+            "distance_m": 36.1,
+            "joaat": "0xe9b800e5"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "ocean_beach_lab",
@@ -1625,7 +3940,20 @@
       "reason": "Listed illegal operation used to grow, make, sell or store drugs.",
       "illegal_operation": false,
       "faction": [],
-      "bounds": null,
+      "bounds": {
+        "core": {
+          "x": 1804.23,
+          "y": 601.21,
+          "z": 4.5,
+          "radius": 25.0
+        },
+        "grounds": {
+          "x": 1804.23,
+          "y": 601.21,
+          "z": 4.5,
+          "radius": 35.0
+        }
+      },
       "vehicles": [],
       "match": {
         "robbery_location_hash": null,
@@ -1635,12 +3963,65 @@
       "verification": "unverified",
       "sources": [
         "https://www.gta.wiki/wiki/Gang_Operations",
-        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/"
+        "https://www.powerpyx.com/gta-6-all-illegal-gang-operations-locations/",
+        "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+        "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+        "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+        "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
       ],
       "draft_activity": "Gang drug labs, grows and drug storage sites",
       "examples": [
         "Ocean Beach Lab"
-      ]
+      ],
+      "coord_source": {
+        "centre_from": "lp_business",
+        "urls": [
+          "https://leonidapedia.wiki/media/downloads/data/map-layers-0121494c38.zip",
+          "https://jeanropke.github.io/GTAVIMap/data/gtavi/native-criminal-compounds.json",
+          "https://github.com/clientswebynite-blip/gta6-leonida-data/blob/main/data/map/places.csv",
+          "https://github.com/NotHGM/gta6-hash-database/blob/main/data/save/gang_operations.tsv"
+        ],
+        "cross_check": "GTAVIMap 9.8 m away",
+        "disagreement_m": 9.8,
+        "build": "1.0.2.1",
+        "units": "game world metres"
+      },
+      "candidate_keys": {
+        "confirmed": false,
+        "note": "Unconfirmed online candidates. The matcher ignores this block until an in-game log confirms a key.",
+        "robbery_location_hash": null,
+        "interior_name_hash": [
+          "0x3c0eff3c",
+          "0x3fff0302",
+          "0x93ce879c"
+        ],
+        "interior_names": [
+          "sb17_har_1_gfa",
+          "sb17_whs_1_gfa",
+          "int_sho_3_gfa_bespoke"
+        ],
+        "interior_candidates": [
+          {
+            "name": "sb17_har_1_gfa",
+            "label": "Gabriel Wexler",
+            "distance_m": 18.1,
+            "joaat": "0x3c0eff3c"
+          },
+          {
+            "name": "sb17_whs_1_gfa",
+            "label": "sb17_whs_1_gfa",
+            "distance_m": 18.1,
+            "joaat": "0x3fff0302"
+          },
+          {
+            "name": "int_sho_3_gfa_bespoke",
+            "label": "Callus",
+            "distance_m": 39.9,
+            "joaat": "0x93ce879c"
+          }
+        ],
+        "room_key": null
+      }
     },
     {
       "id": "apollo_aggregates_stash",

@@ -16,7 +16,7 @@
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 60 of 60 fake-game tests passed | 2027-01-01 |
+| Builds and passes `build.cmd` | Völund | 64 of 64 fake-game tests passed | 2027-01-01 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -26,16 +26,21 @@
 - Until law-faction hashes are surveyed, an NPC whose role cannot be read is vanilla.
 - Scripted random events are detected by cutscene and by a surveyed script hash; the fake game uses `0xC0FFEE00`.
 - Debug logging follows the Debug overlay toggle and writes through `logLine` to `ViceHook.log`.
+- Criminal-row bounds centres come from LeonidaPedia game-file points of build 1.0.2.1. Provisional radii are core 25 m and grounds 35 m, except M7 Compound grounds 75 m and Weed Grow grounds 65 m so the GTAVIMap disagreement plus 35 m is covered.
+- Unconfirmed interior joaat hashes and the three front robbery hashes live in `candidate_keys`. The matcher ignores that block. Live `match` hashes stay null until an in-game confirmation.
+- `tools/import_survey_log.py` reads the debug log and proposes `locations.json` updates. Dry-run is the default.
 
 ## To see in the game
 
 What the made-up game can't prove. All of it goes in one game session. Real in-game tests need Bryan's explicit OK. Full steps: `docs/ingame-test-plan.md`.
 
 - Debug overlay on: hashes and bounds are written to the log.
+- Calibration spot-check at Brian's Lockup, Kingpin Bowling, Watson Bay Safehouse, Vespucci Mansion, M7 Compound and Weed Grow: logged coords agree with the pre-filled centres within a few metres, and logged hashes match `candidate_keys`.
 - Hideout fight: no stars. Store robbery: stars as vanilla.
 - Held stars stay. Killing a civilian is vanilla. Punching a cop is vanilla.
+- Standing inside a pre-filled bound with no confirmed match key: vanilla.
 
 ## Changes
 
-- 0.2.0: Phase 1 gameplay, runtime locations loader, Kerosene page, debug survey log.
+- 0.2.0: Phase 1 gameplay, runtime locations loader, Kerosene page, debug survey log. Criminal bounds pre-filled from online game-file coordinates; candidate keys cannot grant immunity.
 - 0.1.0: scaffold from the kit template.

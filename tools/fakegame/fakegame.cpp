@@ -1219,6 +1219,32 @@ int command(const char* line) {
                            "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"seed\",\"illegal_operation\":false,\"faction\":[],"
                            "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null}}]}"))
                 return failed("can't write locations.json");
+        } else if (a == "candidates") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"candidate_keys\":{\"confirmed\":false,\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":[\"0xBBB1\"],\"room_key\":null}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "copied-candidate") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":\"0xBBB1\",\"room_key\":\"0xCCC1\"},"
+                           "\"candidate_keys\":{\"confirmed\":false,\"robbery_location_hash\":\"0xAAA1\",\"interior_name_hash\":[\"0xBBB1\"],\"room_key\":null}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "bounds-only") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":[{\"id\":\"test_hideout\",\"class\":\"criminal\",\"category\":\"hideout\","
+                           "\"activity_type\":\"gang_hideout_raid\",\"reason\":\"test hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null}}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else return failed("unknown locations variant");
         tick();
     } else if (c == "crime" || c == "punch" || c == "shoot") {
