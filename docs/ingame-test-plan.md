@@ -38,7 +38,7 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
    Side evidence from the first in-game look (no data change; rows stay unverified until the import flow says otherwise):
    - Kerosene's own Brian's Lockup teleport target was `(-3256.8, -6557.1)`, 4.6 m from our centre `(-3255.8, -6552.6)`. Its ground z 5.5 was a roof, and the player ended at street level `(-3251.5, -6553.4, 2.5)`. Teleport targets may land on roofs; walk to street level before logging.
    - Bryan's map-marker waypoint at Kingpin Bowling logged `(-6388.3, 3216.2)` vs our centre `(-6388.35, 3216.22)`, so Kingpin's coordinates are confirmed from the game's own blip. This is evidence only. Do not mark the row verified in data from this note; the import flow does that.
-8. I record relationship groups and factions of clerks, gang holders, on-duty cops, off-duty cops and shop guards → unknown roles stay vanilla until those hashes are known.
+8. I record relationship groups and factions of clerks, gang holders, on-duty cops, off-duty cops and shop guards → unknown roles stay vanilla for everything except the non-lethal fist-fight rule, where only a cop native that reads true or cannot be read is vanilla.
 9. I note whether a hideout fight creates a wanted incident and whether its coords match the hideout → failed coords stay vanilla.
 
 ## Master switch and menu
@@ -71,7 +71,7 @@ Nothing here is run until Bryan says the game may be opened. Each step is "I do 
 26. I punch a civilian on the street without killing them → no stars. I punch until they die → stars at the death.
 27. I punch a civilian into traffic and they die → stars. A vanished body before the encounter ends → vanilla.
 28. I knock a civilian down and steal their car, or mug them, including after the punches stop while suppression is still held → vanilla for the theft.
-29. I punch a cop or an off-duty cop → vanilla. I punch a shop guard the engine does not mark as law → no stars. **Bryan's decision (Jan 1, 2027):** a non-lethal fist fight with an unknown-role NPC whose cop native reads false → no stars. If the cop native cannot be read → vanilla.
+29. I punch an on-duty cop → vanilla. I punch an off-duty cop → vanilla only if `copnative=1`; otherwise I record the reading and take it back to Bryan. I punch a shop guard the engine does not mark as law → no stars. **Bryan's decision (Jan 1, 2027):** a non-lethal fist fight with an unknown-role NPC whose cop native reads false → no stars. If the cop native cannot be read → vanilla.
    Cop-native survey: turn Survey mode on, stand near the ped, press Log this spot. Read the `survey-ped` line `copnative=` value (`1` true, `0` false, `-1` unreadable). Confirm `copnative=1` on an on-duty cop. Record `copnative` on an off-duty cop and on a shop security guard. If an off-duty cop or a guard reads `0`, that ped would be eligible for the brawl rule; take that finding back to Bryan before treating those fights as settled.
 30. I hit a civilian with a bat or knife → vanilla.
 31. Out of combat means out of combat with every tracked victim: I keep fighting a second victim → tracking continues.
