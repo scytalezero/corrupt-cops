@@ -68,6 +68,8 @@ struct World {
     uint32_t nowMs = 0;
     float playerX = 0, playerY = 0, playerZ = 0;
     bool playerDead = false;
+    bool inLock = false;
+    int lockId = 0;
     std::vector<Crime> crimes;
 };
 
@@ -107,6 +109,8 @@ public:
     void clearNotice() { notice_ = false; }
     void markNoticeShown() { noticeShown_ = true; notice_ = false; }
     bool trackingAny() const;
+    void clearLearnedPending();
+    const char* noticeKind() const { return noticeKind_; }
 
 private:
     int starsBefore_ = 0;
@@ -123,6 +127,7 @@ private:
     std::vector<Tracked> tracked_;
     std::string statusLocation_ = "Unknown";
     std::string statusImmunity_ = "Vanilla";
+    const char* noticeKind_ = "location";
     std::vector<std::string> debugLines_;
     mutable std::vector<std::string> learnedSeen_;
     mutable std::vector<std::string> learnedNew_;
