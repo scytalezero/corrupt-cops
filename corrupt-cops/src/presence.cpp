@@ -1,5 +1,6 @@
 #include "presence.h"
 
+#include "lock.h"
 #include "main.h"
 #include "natives.h"
 
@@ -17,7 +18,6 @@ static constexpr uint32_t kCombatScanMs = 1000;
 static constexpr uint32_t kBodyMs = 1000;
 static constexpr uint32_t kIdleHeartbeatMs = 10000;
 static constexpr uint32_t kTailMs = 60000;
-static constexpr uint64_t kCivRel = 0x2836dad;
 
 enum PedLife { LifeAlive = 0, LifeKo = 1, LifeDead = 2 };
 
@@ -65,7 +65,6 @@ static uint32_t g_lastDeathMs = 0;
 static uint32_t g_lastBodyPassMs = 0;
 static bool g_inTail = false;
 static bool g_capTold = false;
-static int g_lastWanted = -1;
 static uint64_t g_lastRobbery = 0;
 static uint64_t g_lastInterior = 0;
 static uint64_t g_lastRoom = 0;
@@ -103,6 +102,13 @@ static uint64_t presencePedFaction(Ped ped) {
     return PED::GET_PED_RELATIONSHIP_GROUP_HASH(ped);
 }
 
+void presenceOnJump() {
+    g_lastRobbery = 0;
+    g_lastInterior = 0;
+    g_lastRoom = 0;
+    g_lastAlarm = false;
+}
+
 void presenceReset() {
     for (int i = 0; i < kTrackCap; i++) g_track[i] = TrackedPed{};
     g_lastCounts = Counts{};
@@ -113,7 +119,6 @@ void presenceReset() {
     g_lastBodyPassMs = 0;
     g_inTail = false;
     g_capTold = false;
-    g_lastWanted = -1;
     g_lastRobbery = 0;
     g_lastInterior = 0;
     g_lastRoom = 0;
@@ -232,17 +237,6 @@ static void logPlaceEvent(const char* kind, uint64_t robbery, uint64_t interior,
     logPresence(buf);
 }
 
-static void tickWanted(Ped me, uint32_t nowMs) {
-    if (!me.valid()) return;
-    const int stars = PLAYER::GET_PLAYER_WANTED_LEVEL(me);
-    if (g_lastWanted >= 0 && stars != g_lastWanted) {
-        char buf[128];
-        snprintf(buf, sizeof buf, "[CorruptCops] wanted from=%d to=%d t=%u seq=%u", g_lastWanted, stars, nowMs, nextSeq());
-        logPresence(buf);
-    }
-    g_lastWanted = stars;
-}
-
 static void tickPlaceEvents(Ped me, const LocationDb& db) {
     uint64_t robbery = 0, interior = 0, room = 0;
     readPlaceKeys(me, robbery, interior, room);
@@ -317,7 +311,7 @@ static bool anyBodyTracked() {
 void tickPresence(const Settings& settings, const LocationDb& db, uint32_t nowMs, bool forceEvent,
                   const std::vector<uint64_t>& lawHashes) {
     if (!settings.enabled || !settings.presenceLog || !settings.debug) {
-        if (g_haveLast || g_lastScanMs || g_lastWanted >= 0) presenceReset();
+        if (g_haveLast || g_lastScanMs) presenceReset();
         return;
     }
 
@@ -336,7 +330,6 @@ void tickPresence(const Settings& settings, const LocationDb& db, uint32_t nowMs
     const bool scanDue = forceEvent || g_lastScanMs == 0 || nowMs - g_lastScanMs >= interval;
     const bool bodyDue = bodies && (g_lastBodyPassMs == 0 || nowMs - g_lastBodyPassMs >= kBodyMs);
     if (!scanDue && !bodyDue) {
-        tickWanted(me, nowMs);
         return;
     }
     if (scanDue) g_lastScanMs = nowMs;
@@ -363,6 +356,7 @@ void tickPresence(const Settings& settings, const LocationDb& db, uint32_t nowMs
         uint64_t faction = 0, rel = 0;
         const bool readable = readFactionRel(ped, faction, rel);
         if (!readable) faction = presencePedFaction(ped);
+        if (lockIsAnimal(ped, faction, rel)) continue;
         const bool cop = isCopPed(ped, faction, rel, lawHashes);
         const bool listed = !cop && inFactionUnion(db, faction);
         const bool dead = PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || ENTITY::IS_ENTITY_DEAD(ped);
@@ -372,14 +366,14 @@ void tickPresence(const Settings& settings, const LocationDb& db, uint32_t nowMs
         counts.total++;
         if (cop) counts.cop++;
         else if (listed) counts.gang++;
-        else if (faction && faction != kCivRel) counts.other++;
+        else if (!lockIsCivFaction(faction)) counts.other++;
         else counts.civ++;
         if (dead) counts.dead++;
         if (ko) counts.ko++;
         if (dist <= kNearRadius) {
             counts.r50Total++;
             if (!cop && listed) counts.r50Gang++;
-            if (!cop && !listed && (!faction || faction == kCivRel)) counts.r50Civ++;
+            if (!cop && !listed && lockIsCivFaction(faction)) counts.r50Civ++;
         }
         addBin(factions, factionN, faction, listed);
         addBin(rels, relN, rel, false);
@@ -430,8 +424,6 @@ void tickPresence(const Settings& settings, const LocationDb& db, uint32_t nowMs
         t = TrackedPed{};
     }
     if (bodyDue || bodies) g_lastBodyPassMs = nowMs;
-
-    tickWanted(me, nowMs);
 
     if (!scanDue) return;
 

@@ -12,12 +12,14 @@ POLICY=corrupt-cops/src/policy.cpp
 LOCATIONS=corrupt-cops/src/locations.cpp
 IMPORT=tools/import_survey_log.py
 PRESENCE=corrupt-cops/src/presence.cpp
+LOCK=corrupt-cops/src/lock.cpp
 BACKUP="$(mktemp -d)"
 cp "$PLUGIN" "$BACKUP/plugin.cpp"
 cp "$POLICY" "$BACKUP/policy.cpp"
 cp "$LOCATIONS" "$BACKUP/locations.cpp"
 cp "$IMPORT" "$BACKUP/import_survey_log.py"
 cp "$PRESENCE" "$BACKUP/presence.cpp"
+cp "$LOCK" "$BACKUP/lock.cpp"
 cp data/locations.json "$BACKUP/locations.json"
 cp tools/validate_locations.py "$BACKUP/validate_locations.py"
 
@@ -27,6 +29,7 @@ restore() {
   cp "$BACKUP/locations.cpp" "$LOCATIONS"
   cp "$BACKUP/import_survey_log.py" "$IMPORT"
   cp "$BACKUP/presence.cpp" "$PRESENCE"
+  cp "$BACKUP/lock.cpp" "$LOCK"
   cp "$BACKUP/locations.json" data/locations.json
   cp "$BACKUP/validate_locations.py" tools/validate_locations.py
 }
@@ -114,19 +117,18 @@ replace "$PLUGIN" \
 }' \
   '            return Role::Civilian;
     }
-    return Role::Holder;
+    return Role::Cop;
 }'
 run_tests || true
-report c "unknown role returns Role::Holder"
+report c "unknown role returns Role::Cop"
 
-# d: any ped at a matched location counts as holder
+# d: a removed veto restored
 restore
 replace "$POLICY" \
-  '        const bool holder = loc && c.kind == TargetKind::Ped &&
-                            (listedHolder(*loc, c.faction) || (settings.gangAnywhere && inFactionUnion(db, c.faction)));' \
-  '        const bool holder = loc && c.kind == TargetKind::Ped;'
+  '            lastWhy = world.inLock ? "gang territory lock" : "inverted default, no cop or legit signal";' \
+  '            sawVanilla = true; lastWhy = "vanilla target";'
 run_tests || true
-report d "drop listedHolder check"
+report d "a removed veto restored"
 
 # e: standing in a robbery location grants a place crime
 restore
@@ -160,20 +162,21 @@ replace "$PLUGIN" \
 run_tests || true
 report g2 "release a pre-existing external block"
 
-# h: theft during a brawl stays immune
-restore
-replace "$POLICY" '    if (theft && brawlHeld) {' '    if (false && theft && brawlHeld) {'
-run_tests || true
-report h "ignore theft during a brawl"
-
-# i: civilian death does not force vanilla
+# h: drop the legit-signal star path
 restore
 replace "$POLICY" \
-  'if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
-  'if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
-replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+  '        if (legitSignal(c, db, legitLoc)) {' \
+  '        if (false && legitSignal(c, db, legitLoc)) {'
 run_tests || true
-report i "disable civilian death and tracked death"
+report h "drop the legit-signal star path"
+
+# i: a confirmed cop made immune
+restore
+replace "$POLICY" \
+  '        if (copBlocks(c)) {' \
+  '        if (false && copBlocks(c)) {'
+run_tests || true
+report i "a confirmed cop made immune"
 
 # j: raw banned hash must fail the CI grep
 restore
@@ -187,11 +190,13 @@ else
   survived=$((survived + 1))
 fi
 
-# k: disable the brawlVanilla_ latch
+# k: drop inverted-default immunity for an unknown role
 restore
-replace "$POLICY" '        if (brawlOn && !brawlVanilla_) {' '        if (brawlOn) {'
+replace "$POLICY" \
+  '            lastWhy = world.inLock ? "gang territory lock" : "inverted default, no cop or legit signal";' \
+  '            sawVanilla = true; lastWhy = "NPC role unknown";'
 run_tests || true
-report k "disable brawlVanilla_ latch"
+report k "a removed veto restored"
 
 # l: bypass the verification gate
 restore
@@ -220,45 +225,46 @@ replace "$POLICY" \
 run_tests || true
 report n "cop native true treated as eligible"
 
-# o: brawl death made immune
+# o: civilian kill made to raise stars again
 restore
 replace "$POLICY" \
-  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
-  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
-replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+  '        if (copBlocks(c)) {' \
+  '        if (copBlocks(c) || (c.dead && c.kind == TargetKind::Ped)) {'
 run_tests || true
-report o "brawl death made immune"
+report o "civilian kill made vanilla again"
 
-# p: weapon fight made immune
+# p: animal counted as human
 restore
-replace "$POLICY" \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) &&' \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped &&'
+replace "$LOCK" \
+  '    if (animalRel(faction) || animalRel(rel)) return false;' \
+  '    if (false && (animalRel(faction) || animalRel(rel))) return false;'
+replace "$LOCK" \
+  '    return PED::IS_PED_HUMAN(ped) == TRUE;' \
+  '    return true;'
 run_tests || true
-report p "weapon fight made immune"
+report p "animal counted as human"
 
-# q: vehicle hit made immune
+# q: civ 0xe884f9b9 treated as otherfaction
 restore
-replace "$POLICY" \
-  '        if (c.attack == Attack::Gun || c.attack == Attack::Vehicle || c.attack == Attack::Other)' \
-  '        if (false && (c.attack == Attack::Gun || c.attack == Attack::Vehicle || c.attack == Attack::Other))'
-replace "$POLICY" \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) &&' \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && (brawlAttack(c.attack) || c.attack == Attack::Vehicle) &&'
+replace "$LOCK" \
+  'bool lockIsCivFaction(uint64_t hash) { return hash == kCivRel || hash == kCivFaction || hash == 0; }' \
+  'bool lockIsCivFaction(uint64_t hash) { return hash == kCivRel || hash == 0; }'
 run_tests || true
-report q "vehicle hit made immune"
+report q "civ 0xe884f9b9 treated as otherfaction"
 
-# r: theft during brawl made immune
+# r: lock forming at 49 percent
 restore
-replace "$POLICY" '    if (theft && brawlHeld) {' '    if (false && theft && brawlHeld) {'
+replace "$LOCK" \
+  '    if (gangN * 100 < 50 * humans) return;' \
+  '    if (gangN * 100 < 49 * humans) return;'
 run_tests || true
-report r "theft during brawl made immune"
+report r "a lock forming at 49%"
 
 # s: legit-shop robbery made immune
 restore
 replace "$POLICY" \
-  '        if (siteOk && inside && (place || holder || vehicle)) {' \
-  '        if (c.kind == TargetKind::Place || (siteOk && inside && (place || holder || vehicle))) {'
+  '        if (legitSignal(c, db, legitLoc)) {' \
+  '        if (false && legitSignal(c, db, legitLoc)) {'
 run_tests || true
 report s "legit-shop robbery made immune"
 
@@ -284,24 +290,21 @@ else
   killed=$((killed + 1))
 fi
 
-# v: phantom filter widened to drop every faction=0x0 entry
+# v: stale key learned after a teleport
 restore
-replace "$POLICY" \
-  '        const bool phantom = placeWithoutEvidence(c);' \
-  '        const bool phantom = c.faction == 0 || placeWithoutEvidence(c);'
+replace "$PLUGIN" \
+  '        notePlayerJump(jumpPos.x, jumpPos.y, jumpPos.z);' \
+  '        (void)jumpPos;'
 run_tests || true
-report v "phantom filter widened to drop all faction=0x0 entries"
+report v "a stale key learned after a teleport"
 
-# w: phantom filter removed
+# w: lock forming with 2 gang
 restore
-replace "$POLICY" \
-  '        if (phantom && brawlContext) {' \
-  '        if (false && phantom && brawlContext) {'
-replace "$POLICY" \
-  '        if (c.theft && !((phantom || unknownInteriorBrawl) && brawlContext)) theft = true;' \
-  '        if (c.theft) theft = true;'
+replace "$LOCK" \
+  'static constexpr int kMinGang = 3;' \
+  'static constexpr int kMinGang = 2;'
 run_tests || true
-report w "phantom filter removed"
+report w "a lock forming with 2 gang"
 
 # x: spot-check still fails on a wrong interior candidate
 restore
@@ -342,19 +345,17 @@ restore
 replace "$LOCATIONS" \
   '        const bool inside = inSphere(loc.core, x, y, z) || (grounds && inSphere(loc.grounds, x, y, z));' \
   '        const bool inside = true;'
+replace "$LOCATIONS" \
+  '        const bool inside = inSphere(loc.core, x, y, z) || (grounds && inSphere(loc.grounds, x, y, z));' \
+  '        const bool inside = true;'
 run_tests || true
 report aa "drop the bounds radius check"
 
 # ab: drop legit-wins precedence so criminal bounds override a legit hash or interior
 restore
 replace "$POLICY" \
-  '    if (loc && loc->klass != "criminal") {
-        why = "legit or public match wins over criminal bounds";
-        return loc;
-    }' \
-  '    if (loc && loc->klass != "criminal") {
-        loc = nullptr;
-    }'
+  '    if (loc && loc->klass != "criminal") return true;' \
+  '    if (false && loc && loc->klass != "criminal") return true;'
 run_tests || true
 report ab "drop legit-wins precedence"
 
@@ -418,17 +419,8 @@ report af "room_optional applied to all rows"
 # ag: legit-robbery Place resolves criminal
 restore
 replace "$POLICY" \
-  '    if (loc && loc->klass != "criminal") {
-        why = "legit or public match wins over criminal bounds";
-        return loc;
-    }' \
-  '    if (loc && loc->klass != "criminal") {
-        loc = nullptr;
-    }'
-replace "$PLUGIN" \
-  '        if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);' \
-  '        if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);
-        if (loc && loc->klass != "criminal") loc = findById(g_db, "kingpin_bowling");'
+  '    if (loc && loc->klass != "criminal") return true;' \
+  '    if (false && loc && loc->klass != "criminal") return true;'
 run_tests || true
 report ag "legit-robbery Place resolves criminal"
 
@@ -512,9 +504,6 @@ replace "$LOCATIONS" \
 replace "$POLICY" \
   '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {' \
   '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped) {'
-replace "$POLICY" \
-  '                            (listedHolder(*loc, c.faction) || (settings.gangAnywhere && inFactionUnion(db, c.faction)));' \
-  '                            (listedHolder(*loc, c.faction) || settings.gangAnywhere);'
 run_tests || true
 report al "allow 0x0 into union"
 
@@ -535,25 +524,27 @@ restore
 replace "$PLUGIN" \
   '    if (feedbackCooling(feedback, nowMs)) return;' \
   '    if (false && feedbackCooling(feedback, nowMs)) return;'
+replace "$PLUGIN" \
+  '    if (feedbackCooling(feedback, nowMs)) return;' \
+  '    if (false && feedbackCooling(feedback, nowMs)) return;'
 run_tests || true
 report ap "drop 60 s feedback cooldown"
 
-# am: ignore the gang-anywhere toggle
+# am: ignore the master switch
 restore
-replace "$POLICY" \
-  '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {' \
-  '    if (!loc && c.kind == TargetKind::Ped && c.faction) {'
+replace "$PLUGIN" \
+  '    if (!settings.enabled) {' \
+  '    if (false && !settings.enabled) {'
 run_tests || true
-report am "ignore gang-anywhere toggle"
+report am "ignore the master switch"
 
-# an: drop civilian-kill veto
+# an: drop cop star path
 restore
 replace "$POLICY" \
-  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
-  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
-replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+  '        if (copBlocks(c)) {' \
+  '        if (false && copBlocks(c)) {'
 run_tests || true
-report an "drop civilian-kill veto"
+report an "drop cop star path"
 
 # aq: unknown Place inside criminal bounds stays unmatched
 restore
@@ -618,34 +609,31 @@ replace "$POLICY" \
 run_tests || true
 report av "learned log repeats every tick"
 
-# aw: keyless faction-0 brawl target still vetoes
+# aw: unknown role veto restored
 restore
 replace "$POLICY" \
-  '            const bool brawlPed = c.kind == TargetKind::Ped && brawlAttack(c.attack);
-            const bool bumped = c.kind == TargetKind::Vehicle;
-            if (brawlPed || bumped) {' \
-  '            const bool brawlPed = false;
-            const bool bumped = false;
-            if (brawlPed || bumped) {'
+  '            lastWhy = world.inLock ? "gang territory lock" : "inverted default, no cop or legit signal";' \
+  '            sawVanilla = true; lastWhy = "NPC role unknown";'
 run_tests || true
-report aw "keyless faction-0 brawl target still vetoes"
+report aw "unknown role veto restored"
 
-# ax: unknown interior during a brawl still vetoes
+# ax: unidentified target veto restored
 restore
 replace "$POLICY" \
-  '            unknownInteriorBrawl = !inside && !tie;' \
-  '            unknownInteriorBrawl = false;'
+  '        if (legitSignal(c, db, legitLoc)) {' \
+  '        if (!c.identified || legitSignal(c, db, legitLoc)) {'
 run_tests || true
-report ax "unknown interior during a brawl still vetoes"
+report ax "unidentified target veto restored"
 
-# ay: death during a brawl made immune
+# ay: missing locations file made immune
 restore
 replace "$POLICY" \
-  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
-  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
-replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+  '    // Missing locations cannot confirm a legit key. Stand down rather than hide a shop robbery.
+    if (!db.loaded) {' \
+  '    // Missing locations cannot confirm a legit key. Stand down rather than hide a shop robbery.
+    if (false && !db.loaded) {'
 run_tests || true
-report ay "death during a brawl made immune"
+report ay "missing locations file made immune"
 
 # az: bat counted as a gun
 restore
@@ -687,14 +675,13 @@ replace "$POLICY" \
 run_tests || true
 report bd "ignore law role when cop native is unreadable"
 
-# be: unreadable loot state fails closed
+# be: legit match ignored
 restore
 replace "$POLICY" \
-  '            lastWhy = c.stateReadable ? "looting a knocked-out ped" : "loot state unreadable, allowed";' \
-  '            if (!c.stateReadable) { sawVanilla = true; allImmune = false; lastWhy = "loot state unreadable"; logDecision(&c, "none", lastWhy); continue; }
-            lastWhy = "looting a knocked-out ped";'
+  '    if (loc && loc->klass != "criminal") return true;' \
+  '    if (false && loc && loc->klass != "criminal") return true;'
 run_tests || true
-report be "unreadable loot state fails closed"
+report be "legit match ignored"
 
 # bf: known firearm counted as a brawl
 restore
@@ -707,11 +694,10 @@ report bf "known firearm counted as a brawl"
 # bg: Place-only legit key loses to the nearest criminal row
 restore
 replace "$POLICY" \
-  '    if (loc && loc->klass != "criminal") {' \
-  '    if (loc && loc->klass != "criminal" && c.kind != TargetKind::Place) {'
-replace "$LOCATIONS" \
-  '    if (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior)) return nullptr;' \
-  '    if (false && (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior))) return nullptr;'
+  '    loc = nullptr;
+    if (c.robbery) loc = findByRobbery(db, c.robbery);' \
+  '    loc = nullptr;
+    if (c.robbery && c.kind != TargetKind::Place) loc = findByRobbery(db, c.robbery);'
 run_tests || true
 report bg "Place-only legit key loses to nearest row"
 
@@ -726,13 +712,13 @@ replace "$LOCATIONS" \
 run_tests || true
 report bh "unknown Place bounds keep the first overlapping row"
 
-# bi: loot ignores the brawl toggle
+# bi: lock ignores the 3-gang floor
 restore
-replace "$POLICY" \
-  '            if (!settings.brawls) {' \
-  '            if (false && !settings.brawls) {'
+replace "$LOCK" \
+  '    if (humans <= 0 || gangN < kMinGang) return;' \
+  '    if (humans <= 0) return;'
 run_tests || true
-report bi "loot ignores the brawl toggle"
+report bi "lock ignores the 3-gang floor"
 
 # bj: learned promotion drops the foreign-hash check
 restore
@@ -840,17 +826,19 @@ report bs "dead peds skipped by the probe"
 # bt: presence probe changes a street brawl decision
 restore
 replace "$PLUGIN" \
-  '    if (applyDecision(d, w)) showFeedback(d, w.nowMs);' \
+  '    if (applyDecision(d, w)) {
+        showFeedback(d, w.nowMs);' \
   '    if (settings.presenceLog && settings.debug && d.immune) { d.immune = false; d.holdSuppression = false; }
-    if (applyDecision(d, w)) showFeedback(d, w.nowMs);'
+    if (applyDecision(d, w)) {
+        showFeedback(d, w.nowMs);'
 run_tests || true
 report bt "presence probe changes a street brawl decision"
 
 # bu: wanted change is not logged
 restore
-replace "corrupt-cops/src/presence.cpp" \
-  '    if (g_lastWanted >= 0 && stars != g_lastWanted) {' \
-  '    if (false && g_lastWanted >= 0 && stars != g_lastWanted) {'
+replace "$PLUGIN" \
+  '    if (g_lastWantedLog >= 0 && stars != g_lastWantedLog) {' \
+  '    if (false && g_lastWantedLog >= 0 && stars != g_lastWantedLog) {'
 run_tests || true
 report bu "wanted change is not logged"
 

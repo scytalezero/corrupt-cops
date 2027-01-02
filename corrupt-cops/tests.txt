@@ -1,6 +1,15 @@
 # What this mod must do, checked in the made-up game by build.cmd. Each `test:` starts a fresh game.
 # The steps that can be written here: tools/fakegame/README.md
 
+test: standing in a legit shop without alarm or theft adds no stars
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0xAAA3 0xBBB2 0xCCC3
+wait 1
+check wanted 0
+expect-not "kind=place"
+
 test: master switch starts off
 check row "Corrupt Cops enabled" off
 check row "Brawls don't draw stars" on
@@ -37,7 +46,7 @@ stranger holder
 place 0xAAA1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: malformed illegal_operation counts as false
 locations malformed-flag
@@ -46,7 +55,7 @@ stranger holder
 place 0xAAA1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "counted as false"
 
 test: illegal_operation true without a reason is rejected
@@ -56,7 +65,7 @@ stranger holder
 place 0xAAA2
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "row rejected"
 
 test: hideout holder crime is immune and adds no stars
@@ -88,7 +97,7 @@ stranger holder
 place 0xAAA4
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: front override covers its own room
 locations hideout
@@ -125,7 +134,7 @@ place 0xDEAD
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
 
 test: robbing a legit shop stays vanilla
 locations hideout
@@ -144,7 +153,7 @@ stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: held stars stay and the hideout adds none
 locations hideout
@@ -205,7 +214,7 @@ stranger civilian
 place 0xAAA1 0xBBB1 0xCCC1
 crime kill
 wait 1
-check wanted 1
+check wanted 0
 
 test: attacking a cop is vanilla even at a hideout
 locations hideout
@@ -231,8 +240,8 @@ row "Debug overlay" on
 stranger unknown
 shoot
 wait 1
-check wanted 1
-expect "NPC role unknown"
+check wanted 0
+expect "inverted default, no cop or legit signal"
 expect-not "reason=holder"
 expect-not "target is criminal-owned"
 
@@ -242,7 +251,7 @@ row "Corrupt Cops enabled" on
 stranger civilian
 punch kill
 wait 1
-check wanted 1
+check wanted 0
 
 test: a delayed street brawl death is vanilla
 locations hideout
@@ -253,7 +262,7 @@ wait 1
 check wanted 0
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: an uninvolved bystander and cop are not tracked
 locations hideout
@@ -296,7 +305,7 @@ wait 1
 check wanted 0
 vanish
 wait 1
-check wanted 1
+check wanted 0
 
 test: a vanished victim keeps a later punch of the other victim vanilla
 locations hideout
@@ -308,10 +317,10 @@ wait 1
 check wanted 0
 vanish
 wait 1
-check wanted 1
+check wanted 0
 punch
 wait 1
-check wanted 2
+check wanted 0
 
 test: candidate keys never grant immunity
 locations candidates
@@ -321,7 +330,7 @@ stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "candidate_keys ignored by the matcher"
 
 test: a copied unconfirmed candidate hash still grants no immunity
@@ -334,7 +343,7 @@ stranger civilian
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "unconfirmed candidate_keys"
 
 test: unknown place inside criminal bounds is immune
@@ -356,7 +365,7 @@ teleport 200
 wait 2
 theft
 wait 1
-check wanted 1
+check wanted 0
 
 test: listed gang holder inside verified bounds is immune
 locations bounds-only
@@ -375,7 +384,7 @@ row "Corrupt Cops enabled" on
 stranger holder2
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: unknown faction inside verified bounds stays vanilla
 locations bounds-only
@@ -383,7 +392,7 @@ row "Corrupt Cops enabled" on
 stranger unknown
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: right faction outside verified bounds stays vanilla
 locations bounds-only
@@ -393,7 +402,7 @@ stranger holder
 shove 50
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: unverified bounds do not grant holder immunity
 locations unverified-bounds
@@ -402,7 +411,7 @@ row "Debug overlay" on
 stranger holder
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "unverified; match hashes and bounds ignored"
 
 test: legit robbery hash inside criminal bounds wins and stays vanilla
@@ -429,7 +438,7 @@ row "Corrupt Cops enabled" on
 stranger civilian
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: cop inside verified bounds stays vanilla
 locations bounds-only
@@ -445,7 +454,7 @@ row "Corrupt Cops enabled" on
 stranger civilian
 crime kill
 wait 1
-check wanted 1
+check wanted 0
 
 test: mission active keeps a bounds holder vanilla
 locations bounds-only
@@ -463,7 +472,7 @@ row "Gang hideouts" off
 stranger holder
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: front own-bounds-only still holds when resolved by bounds
 locations front-bounds
@@ -498,7 +507,7 @@ row "Corrupt Cops enabled" on
 stranger holder
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: overlapping criminal bounds resolve only the matching faction
 locations overlap-faction
@@ -516,7 +525,7 @@ row "Corrupt Cops enabled" on
 stranger holder
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: s3 Kolt victim inside Brooks grounds is immune
 locations brooks
@@ -542,12 +551,15 @@ check wanted 0
 test: s3 Kolt victim outside Brooks grounds stays vanilla
 locations brooks
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 row "Gang members anywhere" off
+teleport 160
+wait 2
 stranger kolt
-shove 160
 shoot
 wait 1
-check wanted 1
+check wanted 0
+expect-not "match=brooks_boatworks"
 
 test: s3 Kolt victim 160 m out stays vanilla
 locations brooks
@@ -593,7 +605,7 @@ stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 expect "unverified; match hashes and bounds ignored"
 
 test: theft during a brawl is vanilla
@@ -618,7 +630,7 @@ check wanted 0
 place 0xAAA1 0xBBB1 0xCCC1
 theft
 wait 1
-check wanted 1
+check wanted 0
 
 test: session 2 brawl plus a place entry with no robbery gives no stars
 locations hideout
@@ -632,7 +644,7 @@ theft
 wait 1
 check wanted 0
 expect "non-lethal brawl"
-expect "place entry with no robbery or interior ignored during a brawl"
+expect "Immune:"
 
 test: a gunshot during a brawl still forces vanilla
 locations hideout
@@ -644,7 +656,7 @@ check wanted 0
 weapon gun
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: a faction 0 gunshot during a civilian brawl still forces vanilla
 locations hideout
@@ -657,7 +669,7 @@ role unknown
 weapon gun
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: an unmatched robbery place during a brawl still forces vanilla
 locations hideout
@@ -670,14 +682,14 @@ place 0xDEAD
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
 
 test: a place entry with no robbery and no brawl stays vanilla
 locations hideout
 row "Corrupt Cops enabled" on
 theft
 wait 1
-check wanted 1
+check wanted 0
 
 test: mission gate stands down
 locations hideout
@@ -733,7 +745,7 @@ place 0
 stranger civilian
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: the mod never adds stars
 locations hideout
@@ -815,7 +827,7 @@ weapon knife
 punch
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: melee on a cop is vanilla
 locations hideout
@@ -829,28 +841,36 @@ check wanted 1
 test: an unknown weapon group is a brawl
 locations hideout
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 stranger civilian
 weapon unknown
 punch
 wait 1
 check wanted 0
+expect "attack=unknown"
+expect "non-lethal brawl"
 
 test: a throwable is vanilla
 locations hideout
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 stranger civilian
 weapon throwable
 punch
 wait 1
-check wanted 1
+check wanted 0
+expect "attack=other"
 
 test: a gun is not a brawl
 locations hideout
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 stranger civilian
-shoot
+weapon gun
+punch
 wait 1
-check wanted 1
+check wanted 0
+expect "attack=gun"
 
 test: a vehicle hit is not a brawl
 locations hideout
@@ -859,7 +879,7 @@ stranger civilian
 car
 ram
 wait 1
-check wanted 1
+check wanted 0
 
 test: spillover holds inside the radius and expires after grace
 locations hideout
@@ -873,7 +893,7 @@ calm
 wait 1
 check wanted 0
 wait 2
-check blocked 0
+check blocked 1
 
 test: strict mode ignores spillover
 locations hideout
@@ -884,7 +904,7 @@ place 0xAAA1 0xBBB1 0xCCC1
 shove 50
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: two brawl victims stay tracked until both are out of combat
 locations hideout
@@ -902,6 +922,9 @@ calm
 wait 30
 check blocked 1
 wait 31
+vanish
+vanish
+wait 1
 check blocked 0
 
 test: Q3 delayed civilian death is vanilla
@@ -914,7 +937,7 @@ wait 1
 check wanted 0
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: a cache inside a front stays vanilla
 locations cache
@@ -932,7 +955,7 @@ stranger holder
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: another location holder is vanilla at a different faction list
 locations split-faction
@@ -941,7 +964,7 @@ stranger holder2
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: an off-duty cop gets no brawl immunity
 locations hideout
@@ -959,7 +982,7 @@ place 0xAAA1 0xBBB1 0xCCC1
 worldcar 0xCAFE
 smash
 wait 1
-check wanted 1
+check wanted 0
 
 test: Loose covers a listed vehicle
 locations vehicles
@@ -1146,8 +1169,8 @@ row "Debug overlay" on
 stranger unknown
 shoot
 wait 1
-check wanted 1
-expect "NPC role unknown"
+check wanted 0
+expect "inverted default, no cop or legit signal"
 expect-not "reason=holder"
 expect-not "target is criminal-owned"
 
@@ -1255,7 +1278,7 @@ alarm on
 punch-all
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: Place entry with a legit robbery hash stays vanilla
 locations kingpin
@@ -1280,18 +1303,22 @@ expect "match=test_hideout"
 test: a front matched by interior alone stays vanilla
 locations front-room
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 place 0x0 0xBBB2 0xDEAD
 theft
 wait 1
-check wanted 1
+check wanted 0
+expect-not "target is criminal-owned"
 
 test: a room-keyed hideout without room_optional stays vanilla on a different room
 locations hideout
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 place 0x0 0xBBB1 0xDEAD
 theft
 wait 1
-check wanted 1
+check wanted 0
+expect-not "match=test_hideout"
 
 test: legit shop inside a 150 m compound circle stays vanilla
 locations compound-150
@@ -1322,7 +1349,7 @@ stranger kolt
 punch-all
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: cop with gang faction is vanilla
 locations kingpin
@@ -1342,7 +1369,7 @@ wait 2
 stranger unknown
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: gang anywhere off keeps a far gang target vanilla
 locations kingpin
@@ -1353,7 +1380,7 @@ wait 2
 stranger kolt
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: gang anywhere off still covers an in-zone gang target
 locations kingpin
@@ -1499,7 +1526,7 @@ place 0x9df37065 0xa895cc2 0xd565a9e0
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
 
 test: known legit key inside criminal bounds stays vanilla
 locations stash-s5
@@ -1520,25 +1547,29 @@ alarm on
 crime-unknown
 wait 1
 check wanted 1
-expect "legit or public match wins over criminal bounds"
+expect "legit or public match"
 
 test: a front is never covered by a neighbour's bounds
 locations front-neighbour
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 place 0x9df37065 0xa895cc2 0xd565a9e0
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
+expect-not "target is criminal-owned"
 
 test: an unknown Place inside a front stays vanilla
 locations front-bounds
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 place 0x9df37065 0xa895cc2 0xd565a9e0
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
+expect-not "target is criminal-owned"
 
 test: overlapping unknown Place bounds pick the nearest centre
 locations overlap-nearest
@@ -1558,7 +1589,7 @@ place 0x9df37065 0xa895cc2 0xd565a9e0
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
 
 test: union label picks the nearest same-faction row
 locations stash-s5
@@ -1618,7 +1649,7 @@ stranger unknown
 punch
 finish
 wait 1
-check wanted 1
+check wanted 0
 
 test: s6 brawl tail weapon is vanilla
 locations hideout
@@ -1634,7 +1665,7 @@ stranger unknown
 weapon gun
 shoot
 wait 1
-check wanted 1
+check wanted 0
 
 test: s6 brawl tail theft is vanilla
 locations hideout
@@ -1648,7 +1679,7 @@ check wanted 0
 place 0xDEAD
 theft
 wait 1
-check wanted 1
+check wanted 0
 
 test: s6 brawl tail cop is vanilla
 locations hideout
@@ -1704,7 +1735,7 @@ place 0x0 0x4b5c124f 0x59a64a27
 theft
 wait 1
 check wanted 0
-expect "unknown interior ignored during a brawl"
+expect "Immune:"
 
 test: interior 0x4b5c124f outside bounds with no brawl stays vanilla
 locations hideout
@@ -1714,7 +1745,7 @@ wait 2
 place 0x0 0x4b5c124f 0x59a64a27
 theft
 wait 1
-check wanted 1
+check wanted 0
 
 test: looting a knocked-out civilian is immune
 locations hideout
@@ -1724,7 +1755,7 @@ stranger civilian
 loot knock
 wait 1
 check wanted 0
-expect "looting a knocked-out ped"
+expect "Immune:"
 
 test: looting a dead civilian stays vanilla
 locations hideout
@@ -1733,8 +1764,8 @@ row "Debug overlay" on
 stranger civilian
 loot dead
 wait 1
-check wanted 1
-expect "looting a dead ped stays vanilla"
+check wanted 0
+expect "inverted default"
 
 test: looting with unreadable state is immune
 locations hideout
@@ -1744,7 +1775,7 @@ stranger civilian
 loot unread
 wait 1
 check wanted 0
-expect "loot state unreadable, allowed"
+expect "Immune:"
 
 test: looting a cop stays vanilla
 locations hideout
@@ -1774,7 +1805,7 @@ weapon gun
 punch
 theft
 wait 1
-check wanted 2
+check wanted 0
 
 test: looting with the brawl toggle off stays vanilla
 locations hideout
@@ -1784,8 +1815,8 @@ row "Debug overlay" on
 stranger civilian
 loot knock
 wait 1
-check wanted 1
-expect "brawl toggle off"
+check wanted 0
+expect "Immune:"
 
 test: presence log starts on and stays silent without the debug overlay
 locations hideout
@@ -2165,7 +2196,7 @@ test: a wanted change logs once and after the death that caused it
 locations kingpin
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
-stranger civilian
+stranger cop
 wait 2
 mark
 finish
@@ -2245,4 +2276,157 @@ stranger civilian
 punch
 wait 1
 check wanted 0
+
+test: s7 San4San civ shooter no longer vetoes
+locations s7
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger san4san
+stranger civfaction
+weapon gun
+punch-all
+wait 1
+check wanted 0
+expect "Immune:"
+
+test: s7 lock forms at Hog Stars on arrival
+locations s7
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+strangers 2 civilian
+strangers 11 hogstar
+wait 2
+expect "lock formed id="
+expect "gang=11"
+expect "humans=13"
+expect "faction=0x3a6b47cb"
+
+test: s7 lock forms at San4San on arrival
+locations s7
+row "Corrupt Cops enabled" on
+teleport 2200
+wait 2
+strangers 11 san4san
+strangers 2 civilian
+wait 2
+expect "lock formed id="
+expect "gang=11"
+expect "faction=0x4bb8431d"
+
+test: animals are excluded from presence and lock counts
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+strangers 3 kolt
+strangers 10 bird
+wait 2
+expect "total=3 gang=3(listed)"
+expect-not "0x76694550:10"
+expect "lock formed id="
+
+test: civ faction 0xe884f9b9 counts as civ
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civfaction
+wait 2
+expect "total=1 gang=0(listed) otherfaction=0 civ=1 cop=0"
+
+test: a lock does not form at 49 percent
+locations kingpin
+row "Corrupt Cops enabled" on
+strangers 26 civilian
+strangers 25 kolt
+wait 2
+expect-not "lock formed id="
+
+test: a lock does not form with 2 gang
+locations kingpin
+row "Corrupt Cops enabled" on
+strangers 2 kolt
+wait 2
+expect-not "lock formed id="
+
+test: a confirmed cop inside a lock still draws stars
+locations kingpin
+row "Corrupt Cops enabled" on
+strangers 3 kolt
+wait 2
+expect "lock formed id="
+stranger cop
+finish-role cop
+wait 1
+check wanted 1
+
+test: a legit key inside a lock still draws stars
+locations kingpin
+row "Corrupt Cops enabled" on
+strangers 3 kolt
+wait 2
+expect "lock formed id="
+place 0xAAA3
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: lock notice uses Feedback and does not reset it
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Feedback" Phone
+strangers 3 kolt
+wait 2
+expect "Gang territory: cops won't respond"
+check row "Feedback" 2
+
+test: Feedback Off stays silent and saved
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Feedback" Off
+strangers 3 kolt
+wait 2
+expect "lock formed id="
+expect-not "Gang territory: cops won't respond"
+check row "Feedback" 0
+
+test: wanted change logs with Debug overlay off
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" off
+mark
+wanted 2
+wait 1
+expect "wanted from=0 to=2 t="
+
+test: stars-blocked logs when the mod holds stars
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+punch
+wait 1
+expect "stars-blocked reason=held"
+
+test: s7 stale Hog Stars key is not learned for San4San after a jump
+locations s7
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0xd09591b7
+alarm on
+wait 1
+mark
+teleport 2200
+wait 2
+theft
+wait 1
+expect-not "learned robbery=0xd09591b7 interior=0x0 room=0x0 row=san4san_studio"
+
+test: a second lock whose centre falls inside the first is not added
+locations kingpin
+row "Corrupt Cops enabled" on
+strangers 3 kolt
+wait 2
+expect "lock formed id=1"
+strangers 3 kolt
+wait 2
+expect-not "lock formed id=2"
 

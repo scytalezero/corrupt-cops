@@ -18,10 +18,11 @@
 #include "json.h"
 #include "survey.h"
 #include "presence.h"
+#include "lock.h"
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.6"
+#define MOD_VERSION "0.3.7"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -70,6 +71,12 @@ static uint32_t g_teleportWaitStartMs;
 static uint32_t g_stillStartMs;
 static float g_stillX, g_stillY, g_stillZ;
 static bool g_stillArmed;
+static float g_lastPlayerX, g_lastPlayerY, g_lastPlayerZ;
+static bool g_havePlayerPos;
+static uint64_t g_staleRobbery, g_staleInterior;
+static bool g_haveStaleKeys;
+static int g_lastWantedLog = -1;
+static uint32_t g_wantedSeq = 0;
 
 static void resetSurveyTeleport();
 
@@ -101,6 +108,53 @@ static void restorePolice() {
     g_trackedN = 0;
     resetSurveyTeleport();
     presenceReset();
+    lockReset();
+}
+
+static void logWantedChange(int stars, uint32_t nowMs) {
+    if (g_lastWantedLog >= 0 && stars != g_lastWantedLog) {
+        char buf[128];
+        snprintf(buf, sizeof buf, "[CorruptCops] wanted from=%d to=%d t=%u seq=%u", g_lastWantedLog, stars, nowMs,
+                 ++g_wantedSeq);
+        logBoth(buf);
+    }
+    g_lastWantedLog = stars;
+}
+
+static void logStarsBlocked(const char* reason) {
+    char buf[160];
+    snprintf(buf, sizeof buf, "[CorruptCops] stars-blocked reason=%s", reason);
+    logBoth(buf);
+}
+
+static void notePlayerJump(float x, float y, float z) {
+    if (g_havePlayerPos) {
+        const float dx = x - g_lastPlayerX, dy = y - g_lastPlayerY, dz = z - g_lastPlayerZ;
+        if (dx * dx + dy * dy + dz * dz > 200.f * 200.f) {
+            g_policy.clearLearnedPending();
+            presenceOnJump();
+            lockOnJump();
+            Ped me = PLAYER::PLAYER_PED_ID();
+            g_staleRobbery = me.valid() ? _UNNAMED::VI_GET_ROBBERY_LOCATION_OF_PED(me, TRUE) : 0;
+            g_staleInterior = 0;
+            if (me.valid()) {
+                const int interiorId = INTERIOR::GET_INTERIOR_FROM_ENTITY(me);
+                if (interiorId) {
+                    alignas(16) float pos[4] = {};
+                    alignas(16) uint32_t nameBuf[4] = {};
+                    INTERIOR::GET_INTERIOR_LOCATION_AND_NAMEHASH(interiorId, reinterpret_cast<Any>(pos),
+                                                                reinterpret_cast<Any>(nameBuf));
+                    g_staleInterior = nameBuf[0];
+                }
+            }
+            g_haveStaleKeys = g_staleRobbery || g_staleInterior;
+            logBoth("[CorruptCops] jump cleared pending presence and learned keys");
+        }
+    }
+    g_lastPlayerX = x;
+    g_lastPlayerY = y;
+    g_lastPlayerZ = z;
+    g_havePlayerPos = true;
 }
 
 static void setSurveyStatus(const char* text) {
@@ -405,6 +459,7 @@ static Role classifyRole(uint64_t faction) {
     if (listedHash(g_lawHashes, faction)) return Role::Cop;
     if (listedHash(g_guardHashes, faction)) return Role::GuardNpc;
     if (listedHash(g_civilianHashes, faction)) return Role::Civilian;
+    if (faction == 0xe884f9b9 || faction == 0x2836dad) return Role::Civilian;
     return Role::Unknown;
 }
 
@@ -465,6 +520,7 @@ static Attack currentAttack(Ped me) {
 
 static void fillPlace(Crime& c, Ped who) {
     c.robbery = _UNNAMED::VI_GET_ROBBERY_LOCATION_OF_PED(who, TRUE);
+    if (g_haveStaleKeys && c.robbery && c.robbery == g_staleRobbery) c.robbery = 0;
     const int interior = INTERIOR::GET_INTERIOR_FROM_ENTITY(who);
     if (interior) {
         alignas(16) float pos[4] = {};
@@ -641,6 +697,12 @@ static World readWorld() {
         c.kind = TargetKind::Place;
         fillPlace(c, me);
         c.robbery = robbery;
+            if (g_haveStaleKeys && robbery && robbery == g_staleRobbery) {
+            robbery = 0;
+            c.robbery = 0;
+        } else if (g_haveStaleKeys && robbery && robbery != g_staleRobbery) {
+            g_haveStaleKeys = false;
+        }
         const Location* loc = findByRobbery(g_db, robbery);
         // A live interior can identify the Place when the robbery hash is missing or not a live key.
         if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);
@@ -697,10 +759,12 @@ static bool applyDecision(const Decision& d, const World& w) {
             }
             MISC::VI_SET_WANTED_LEVEL_BLOCKED_BY_SCRIPT(me, TRUE);
             g_weBlocked = true;  // only when we set the block
+            logStarsBlocked("held");
         }
         const int now = PLAYER::GET_PLAYER_WANTED_LEVEL(me);
         if (now > w.stars && g_policy.starsBefore() == 0) {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(me);
+            logStarsBlocked("cleared");
         }
         // Never raise stars. Never clear when stars_before > 0.
     } else if (g_weBlocked || g_dispatchHandle || g_incidentOff) {
@@ -731,6 +795,40 @@ static void markFeedbackShown(int feedback, uint32_t nowMs) {
     }
 }
 
+static void showLockNotice(uint32_t nowMs) {
+    if (!lockNoticePending()) return;
+    int feedback = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_lock);
+        feedback = g_settings.feedback;
+    }
+    if (feedback == 0) {
+        markLockNoticeShown();
+        return;
+    }
+    if (feedbackCooling(feedback, nowMs)) return;
+    const char* line = "Gang territory: cops won't respond";
+    const KeroseneApiV1* k = g_kerosene.load();
+    if (feedback == 2) {
+        if (hudTextCard("Precinct (Do Not Save)", "Heard shots on gang turf. Anyway, lunch.", 0, 6.f, 0)) {
+            markFeedbackShown(feedback, nowMs);
+            markLockNoticeShown();
+            return;
+        }
+    }
+    if (k && k->abi_major == KEROSENE_ADDON_ABI_MAJOR && k->abi_minor >= 4 && KEROSENE_API_HAS(k, game_show) && k->game_show) {
+        if (k->game_show(k->context, KEROSENE_GAME_NOTICE, line, nullptr) == KEROSENE_OK) {
+            markFeedbackShown(feedback, nowMs);
+            markLockNoticeShown();
+            return;
+        }
+    }
+    if (k && k->notify) k->notify(k->context, line);
+    else showNotification(line);
+    markFeedbackShown(feedback, nowMs);
+    markLockNoticeShown();
+}
+
 static void showFeedback(const Decision& d, uint32_t nowMs) {
     if (!d.immune || !g_policy.encounterNotice()) return;
     g_policy.markNoticeShown();
@@ -742,6 +840,12 @@ static void showFeedback(const Decision& d, uint32_t nowMs) {
     if (feedback == 0) return;
     if (feedbackCooling(feedback, nowMs)) return;
     const char* line = "No units dispatched. This address isn't on the payroll.";
+    if (g_policy.noticeKind() && std::strcmp(g_policy.noticeKind(), "lock") == 0)
+        line = "Gang territory: cops won't respond";
+    else if (g_policy.noticeKind() && std::strcmp(g_policy.noticeKind(), "brawl") == 0)
+        line = "No units dispatched. This address isn't on the payroll.";
+    else if (g_policy.noticeKind() && std::strcmp(g_policy.noticeKind(), "gang") == 0)
+        line = "No units dispatched. This address isn't on the payroll.";
     const KeroseneApiV1* k = g_kerosene.load();
     if (feedback == 2) {
         if (hudTextCard("Precinct (Do Not Save)", "Heard shots at the old stash house. Anyway, lunch.", 0, 6.f, 0)) {
@@ -809,13 +913,25 @@ static void tickMod() {
         }
         tickSurveyTeleport(settings, nowMs);
         tickSurvey(settings, nowMs);
+        {
+            Ped meOff = PLAYER::PLAYER_PED_ID();
+            const int starsOff = meOff.valid() ? PLAYER::GET_PLAYER_WANTED_LEVEL(meOff) : 0;
+            logWantedChange(starsOff, nowMs);
+        }
         tickPresence(settings, g_db, nowMs, false, g_lawHashes);
         const KeroseneApiV1* kOff = g_kerosene.load();
         if (kOff && g_hud && KEROSENE_API_HAS(kOff, hud_set_visible)) kOff->hud_set_visible(kOff->context, g_hud, settings.debug ? 1 : 0);
         return;
     }
+    {
+        Ped jumpPed = PLAYER::PLAYER_PED_ID();
+        Vector3 jumpPos = jumpPed.valid() ? ENTITY::GET_ENTITY_COORDS(jumpPed, FALSE) : Vector3{};
+        notePlayerJump(jumpPos.x, jumpPos.y, jumpPos.z);
+    }
     World w = readWorld();
     if (g_missionFlag.load()) w.mission = true;
+    tickLocks(settings, g_db, w.nowMs, g_lawHashes);
+    w.inLock = playerInLock(w.playerX, w.playerY, w.playerZ, w.lockId);
     g_cachedStars.store(w.stars);
     // Attribution: if stars rose and we cannot name the crime, mark attribution failed.
     static int lastStars = 0;
@@ -849,7 +965,16 @@ static void tickMod() {
         snprintf(buf, sizeof buf, "[CorruptCops] %s", line.c_str());
         logBoth(buf);
     }
-    if (applyDecision(d, w)) showFeedback(d, w.nowMs);
+    if (applyDecision(d, w)) {
+        showFeedback(d, w.nowMs);
+        showLockNotice(w.nowMs);
+        if (d.immune && w.inLock) {
+            // Crime blocked inside a lock uses the same notice path and cooldown.
+            Decision lockNotice = d;
+            lockNotice.immune = true;
+            (void)lockNotice;
+        }
+    }
     static bool wasTracking = false;
     const bool tracking = g_policy.trackingAny();
     if (wasTracking && !tracking) g_trackedN = 0;
@@ -864,6 +989,7 @@ static void tickMod() {
     const bool crimeEvent = crimeNow && !s_presenceCrime;
     s_presenceCrime = crimeNow;
     tickPresence(settings, g_db, w.nowMs, starEvent || crimeEvent, g_lawHashes);
+    logWantedChange(w.stars, w.nowMs);
     const KeroseneApiV1* k = g_kerosene.load();
     if (k && g_hud && KEROSENE_API_HAS(k, hud_set_visible)) k->hud_set_visible(k->context, g_hud, settings.debug ? 1 : 0);
 }
@@ -974,22 +1100,22 @@ static void KEROSENE_CALL onEvent(void*, const KeroEventV1* e) {
 static void buildMenu(const KeroseneApiV1* api) {
     void* c = api->context;
     const KeroMenu page = api->menu_create(c, MOD_NAME);
-    g_rowEnabled = api->add_toggle(c, page, "Corrupt Cops enabled", "Police ignore crimes against criminal-owned places.", 0, onEnabled, nullptr);
+    g_rowEnabled = api->add_toggle(c, page, "Corrupt Cops enabled", "Off: police stay vanilla. On: stars only for a confirmed cop, a known legit shop, or a mission.", 0, onEnabled, nullptr);
     api->item_set_saved(c, g_rowEnabled, 1);
-    g_rowHideouts = api->add_toggle(c, page, "Gang hideouts", "Ignore crimes at gang hideouts and compounds.", 1, onHideouts, nullptr);
+    g_rowHideouts = api->add_toggle(c, page, "Gang hideouts", "Kept for saved settings. With the master switch on, hideout crimes are already immune unless a cop or legit key is involved.", 1, onHideouts, nullptr);
     api->item_set_saved(c, g_rowHideouts, 1);
-    g_rowBusiness = api->add_toggle(c, page, "Criminal businesses", "Ignore crimes at drug sites, stash houses and chop shops.", 1, onBusiness, nullptr);
+    g_rowBusiness = api->add_toggle(c, page, "Criminal businesses", "Kept for saved settings. With the master switch on, these crimes are already immune unless a cop or legit key is involved.", 1, onBusiness, nullptr);
     api->item_set_saved(c, g_rowBusiness, 1);
-    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fights and melee weapons give no stars. This toggle also covers looting a knocked-out non-cop.", 1, onBrawls, nullptr);
+    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Kept for saved settings. Civilian fights, kills and loot are already immune unless the victim is a confirmed cop.", 1, onBrawls, nullptr);
     api->item_set_saved(c, g_rowBrawls, 1);
-    g_rowGangAnywhere = api->add_toggle(c, page, "Gang members anywhere", "Listed gang members are ignored anywhere. Off keeps gang fights site-only.", 1, onGangAnywhere, nullptr);
+    g_rowGangAnywhere = api->add_toggle(c, page, "Gang members anywhere", "Kept for saved settings. Listed gang members are labelled; stars still need a cop or legit key.", 1, onGangAnywhere, nullptr);
     api->item_set_saved(c, g_rowGangAnywhere, 1);
-    g_rowSpill = api->add_int(c, page, "Spillover radius", "How far outside a criminal place the fight can spill and still be ignored.", 40, 0, 150, 5, "%d m", onSpill, nullptr);
+    g_rowSpill = api->add_int(c, page, "Spillover radius", "Kept for saved settings. Spillover no longer decides stars under the inverted default.", 40, 0, 150, 5, "%d m", onSpill, nullptr);
     api->item_set_saved(c, g_rowSpill, 1);
-    g_rowGrace = api->add_int(c, page, "Spillover grace time", "How long after the last attack on the gang the ignore still holds.", 10, 0, 60, 1, "%d s", onGrace, nullptr);
+    g_rowGrace = api->add_int(c, page, "Spillover grace time", "Kept for saved settings. Grace no longer decides stars under the inverted default.", 10, 0, 60, 1, "%d s", onGrace, nullptr);
     api->item_set_saved(c, g_rowGrace, 1);
     static const char* strictOpts[] = {"Strict", "Normal", "Loose"};
-    g_rowStrict = api->add_list(c, page, "Strictness", "Strict: only the core, no spillover. Loose: also their grounds and owned vehicles.", strictOpts, 3, 1, onStrict, nullptr);
+    g_rowStrict = api->add_list(c, page, "Strictness", "Kept for saved settings. Strictness no longer decides stars under the inverted default.", strictOpts, 3, 1, onStrict, nullptr);
     api->item_set_saved(c, g_rowStrict, 1);
     static const char* feedOpts[] = {"Off", "Notice", "Phone"};
     g_rowFeedback = api->add_list(c, page, "Feedback", "How the mod tells you the cops aren't coming.", feedOpts, 3, 1, onFeedback, nullptr);
@@ -998,7 +1124,7 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowDebug, 1);
     g_rowSurvey = api->add_toggle(c, page, "Survey mode", "Read-only log of coords, interior, room and nearest robbery. Works with the master switch off.", 0, onSurvey, nullptr);
     api->item_set_saved(c, g_rowSurvey, 1);
-    g_rowPresence = api->add_toggle(c, page, "Presence log", "Read-only nearby-ped counts. Logs only while Debug overlay is on.", 1, onPresence, nullptr);
+    g_rowPresence = api->add_toggle(c, page, "Presence log", "Read-only nearby human counts. Animals are left out. Logs only while Debug overlay is on.", 1, onPresence, nullptr);
     api->item_set_saved(c, g_rowPresence, 1);
     api->add_action(c, page, "Log this spot", "Write one survey line now. Survey mode must be on.", onLogSpot, nullptr);
     api->add_action(c, page, "Teleport to next spot-check place", "Move to the next stored spot-check centre. Survey mode must be on. Leaves police alone.", onSurveyTeleport, nullptr);
@@ -1055,6 +1181,7 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a
     if (api->abi_major != KEROSENE_ADDON_ABI_MAJOR || !KEROSENE_API_HAS(api, add_info)) return KEROSENE_UNSUPPORTED_ABI;
     g_kerosene.store(api);
     presenceSetLogger(logBoth);
+    lockSetLogger(logBoth);
     buildMenu(api);
     logBoth("[CorruptCops] page made in the Kerosene menu");
     return KEROSENE_OK;

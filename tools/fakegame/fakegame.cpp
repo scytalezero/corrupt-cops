@@ -141,6 +141,7 @@ struct Thing {
     uint64_t faction = 0;  // 0 unknown; test roles use the hashes in roles.json
     uint64_t relationship = 0;  // 0 means use faction
     int copNative = -1;  // -1: derive from faction; 1 cop; 0 not
+    bool human = true;
     std::set<int> hurtBy;
     int reply = 0;  // 1 he was greeted, -1 antagonized, until replyEnds
     ULONGLONG replyEnds = 0;
@@ -350,6 +351,7 @@ void fillWorld() {
     value("IS_ENTITY_VISIBLE", [](Thing&) { return 1; });
     value("IS_ENTITY_DEAD", [](Thing& t) { return t.health <= 0; });
     value("IS_PED_DEAD_OR_DYING", [](Thing& t) { return t.health <= 0; });
+    value("IS_PED_HUMAN", [](Thing& t) { return t.human ? 1 : 0; });
     value("WAS_PED_KNOCKED_OUT", [](Thing& t) { return t.health > 0 && t.health < 40; });
     w["_FIND_ENTITY_LOOTING_PED"] = [] {
         Thing* t = g_lootTarget ? byId(g_lootTarget) : nullptr;
@@ -1229,11 +1231,36 @@ int command(const char* line) {
         if (a == "unknown") t.faction = 0;
         if (a == "junkie") t.faction = 0x77FB9D19;
         if (a == "civhash") t.faction = 0x2836DAD;
+        if (a == "civfaction") t.faction = 0xE884F9B9;
+        if (a == "hogstar") t.faction = 0x3A6B47CB;
+        if (a == "san4san") t.faction = 0x4BB8431D;
+        if (a == "bird") t.faction = 0x76694550, t.relationship = 0x76694550, t.human = false;
+        if (a == "animal") t.faction = 0xD23F79CC, t.relationship = 0xD23F79CC, t.human = false;
         if (a == "swat" || a == "army") t.copNative = 1;
         if (a == "civcoprel") t.faction = 0xC1710001, t.relationship = 0xC0FFEE02;
         if (a == "unreadcop") t.model = 0, t.copNative = -2;
         if (a == "unreadlaw") t.faction = 0xC0FFEE02, t.model = 0, t.copNative = -2;
         note("world: a stranger appears" + (a.empty() ? "" : " and " + a));
+        tick();
+    } else if (c == "strangers") {
+        const int count = static_cast<int>(n);
+        const std::string role = w.size() > 2 ? w[2] : "";
+        for (int i = 0; i < count; i++) {
+            Vector3 p = player().pos;
+            p.x += 5 + static_cast<float>(i % 5);
+            p.y += static_cast<float>(i / 5);
+            Thing& t = make(PED, 0x6000000000000001ull, p, 0, false);
+            if (role == "holder") t.faction = 0x1111;
+            if (role == "kolt") t.faction = 0x15EC0179;
+            if (role == "civilian") t.faction = 0xC1710001;
+            if (role == "civhash") t.faction = 0x2836DAD;
+            if (role == "civfaction") t.faction = 0xE884F9B9;
+            if (role == "hogstar") t.faction = 0x3A6B47CB;
+            if (role == "san4san") t.faction = 0x4BB8431D;
+            if (role == "bird") t.faction = 0x76694550, t.relationship = 0x76694550, t.human = false;
+            if (role == "animal") t.faction = 0xD23F79CC, t.relationship = 0xD23F79CC, t.human = false;
+        }
+        note("world: strangers appear");
         tick();
     } else if (c == "role") {
         Thing* t = nearestWorldPed();
@@ -1496,6 +1523,27 @@ int command(const char* line) {
                            "\"faction_source\":{\"status\":\"confirmed\",\"from\":\"s3.log\"}},"
                            "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
                            "\"reason\":\"shop inside the Kingpin circle\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "s7") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"hog_stars_garage\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"s7 Hog Stars\",\"illegal_operation\":false,\"faction\":[\"0x3a6b47cb\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"s7.log\"}},"
+                           "{\"id\":\"san4san_studio\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+                           "\"reason\":\"s7 San4San\",\"illegal_operation\":false,\"faction\":[\"0x4bb8431d\"],"
+                           "\"bounds\":{\"core\":{\"x\":2300,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":2300,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"s7.log\"}},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop next door\",\"illegal_operation\":false,\"faction\":[],"
                            "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
                            "\"verification\":\"verified\"}]}"))
                 return failed("can't write locations.json");
@@ -1814,16 +1862,13 @@ int command(const char* line) {
                     is += 1;
         }
         else if (a == "death-before-wanted") {
-            int deathSeq = -1, wantedSeq = -1;
+            int deathAt = -1, wantedAt = -1;
             for (size_t i = g_mark; i < g_lines.size(); i++) {
                 if (i > 0 && g_lines[i] == g_lines[i - 1]) continue;
-                const size_t seqAt = g_lines[i].find(" seq=");
-                if (seqAt == std::string::npos) continue;
-                const int seq = atoi(g_lines[i].c_str() + seqAt + 5);
-                if (deathSeq < 0 && g_lines[i].find("[CorruptCops] presence-death ") != std::string::npos) deathSeq = seq;
-                if (wantedSeq < 0 && g_lines[i].find("[CorruptCops] wanted from=") != std::string::npos) wantedSeq = seq;
+                if (deathAt < 0 && g_lines[i].find("[CorruptCops] presence-death ") != std::string::npos) deathAt = static_cast<int>(i);
+                if (wantedAt < 0 && g_lines[i].find("[CorruptCops] wanted from=") != std::string::npos) wantedAt = static_cast<int>(i);
             }
-            is = (deathSeq >= 0 && wantedSeq >= 0 && deathSeq < wantedSeq) ? 1 : 0;
+            is = (deathAt >= 0 && wantedAt >= 0 && deathAt < wantedAt) ? 1 : 0;
         }
         else if (a == "presence-lines" || a == "presence-death-lines" || a == "wanted-lines") {
             const char* needle = a == "presence-lines" ? "[CorruptCops] presence t="

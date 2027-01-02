@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **What it does** | In free roam, police ignore crimes against criminal-owned places, listed gang members anywhere, and non-lethal fist fights and melee-weapon fights with NPCs other than cops. The master switch starts off |
+| **What it does** | In free roam, with the master switch on, police ignore every crime except a confirmed cop victim, a known legit or public robbery/interior, or a mission or scripted event. Civilian kills are immune. Gang presence can lock a 150 m circle for the session. The master switch starts off |
 | **Where it is in the game** | F4 > Addons > Corrupt Cops |
 | **Options** | Corrupt Cops enabled (off). Gang hideouts (on). Criminal businesses (on). Brawls don't draw stars (on). Gang members anywhere (on). Spillover radius 40 m. Spillover grace time 10 s. Strictness Normal. Feedback Notice. Debug overlay (off). Survey mode (off). Presence log (on). Log this spot. Teleport to next spot-check place. Reset to defaults. Status rows |
 | **Keys** | Survey log hotkey, default U, rebindable in Kerosene Settings > Hotkeys |
 | **What it changes in the game** | Wanted-level script block and incident dispatch, only while an immune crime is active and the master switch is on. Released on disable, Turn Everything Off, death and reload. Survey mode is read-only. Survey teleport only moves the player |
 | **Files it installs** | `CorruptCops.asi` and `locations.json`, in the mods folder |
 | **How to remove it** | Delete those files. Settings are in `Kerosene\addons\corruptcops.main` |
-| **Version** | 0.3.6 |
+| **Version** | 0.3.7 |
 | **Unverified functions it uses** | Robbery-location, interior, wanted-incident, wanted-block, faction, guard, death and robber-component natives listed in `docs/research-phase1.md`. Each miss falls back to vanilla. Survey also reads `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` and `VI_GET_ROBBERY_LOCATION_DATA` (inferred). Ground probe uses `GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD` |
 
 ## Quality control
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 211 of 211 tests passed (204 of them from tests.txt) | 2027-01-02 |
+| Builds and passes `build.cmd` | Völund | 227 of 227 tests passed (220 of them from tests.txt) | 2027-01-02 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -53,6 +53,11 @@
 - `WAS_PED_KNOCKED_OUT` is corroborated in the ViceHook table and unnamed in native-db. It has not been run in this game. The fake game treats health 1-39 as knocked out. A dead ped is counted as dead, not knocked out. If the native is wrong in the real game, `ko=` can be wrong; decisions stay unchanged.
 - `worldGetNear` is probable, not tested in this game. The probe reads faction on every returned ped, including dead ones. If the real pool drops dead peds, the log will show a count drop or `presence-despawn`.
 - An all-zero learned key set, and a room-only key with robbery 0 and interior 0, is not logged as learned and is not a sighting. Existing design already said a room key alone does not promote. The Place can still resolve by bounds. `tools/import_survey_log.py` rejects those learned lines with a logged reason.
+- Bryan approved the inverted default on Jan 2, 2027 at 21:28. With the master switch on, stars come only from a confirmed cop (`_IS_PED_A_COP` reads 1, or the role is Cop or GuardLaw), a known legit or public robbery/interior key or row, or a mission or scripted event. Unknown place, keyless target, unknown role, unlisted faction, civilian kill, theft without a legit key, and a missing incident coord never veto immunity. A missing or bad locations file still stands down, because a legit shop key cannot be recognised without it.
+- Gang hideouts, Criminal businesses, Brawls, Gang members anywhere, Spillover, Grace and Strictness stay on the page and keep their saved values. Under the inverted default they no longer decide stars. Their help lines say so.
+- Presence lock: humans only, within 50 m. Animals are left out when `PED::IS_PED_HUMAN` is false or the faction/rel is an animal group. `0xe884f9b9` (`civ`) counts as civ. A lock forms on arrival when listed-gang peds are at least 50% of humans and at least 3 gang peds, dead or KO included. The lock is a 150 m circle on the gang centroid, session memory only. A new centre inside an existing lock is the same lock. A confirmed cop or a positive legit key still brings stars inside a lock.
+- Wanted changes log `wanted from= to= t=` on every tick the mod is loaded, not only while the presence probe is on. When the mod holds or clears stars it logs `stars-blocked reason=held|cleared`.
+- A player jump of more than 200 m, including a teleport, clears pending presence robbery keys and learned-key state, and ignores the pre-jump robbery hash until the game reports a different key.
 
 ## To see in the game
 
@@ -75,9 +80,14 @@ What the made-up game can't prove. All of it goes in one game session. Real in-g
 - Off-duty cop and shop guard cop-native readings are still open.
 - Presence log: master switch on, Debug overlay on, Presence log on. Stand near mixed peds. The log writes `presence t=...` with total, gang, otherfaction, civ, cop, dead, ko, gangpct, r50, faction counts, `rel 0x...` counts and `seq=`. A crime or star writes a line at once. Out of combat, unchanged counts stay quiet until 10 s. In combat or wanted, a count change can log every 1 s. A wanted change writes `wanted from=a to=b t=... seq=...`. Kill or knock out a nearby ped: `presence-death faction=0x... listed=0/1 cop=0/1 dist=... seq=...`, then `presence-body ... age=Ns` once a second until despawn. After the last death or knockout, the 1 s cadence holds for 60 s. A vanished body writes `presence-despawn`. Rob a shop or trip an alarm: `presence-event kind=robbery|alarm` with the live keys, even when `match=none`. Turning Presence log off, Debug overlay off, or the master switch off stops the lines. Stars and immunity stay as they were with the probe off.
 - After this zero-key fix: a Place with robbery `0x0` and interior `0x0` inside criminal bounds must not write `learned robbery=0x0 interior=0x0`.
+- After the inverted default: master switch on, kill a street civilian, no stars. Punch a cop, stars. Rob a known legit shop, stars. A mission stays vanilla. Master switch off, everything vanilla.
+- Presence lock: arrive at Hog Stars or San4San with at least 3 listed gang humans and at least 50% gang share within 50 m → `lock formed` and the notice "Gang territory: cops won't respond". Birds and other animals must not dilute the share. A cop or legit shop inside the lock still brings stars.
+- After a teleport of more than 200 m, a stale robbery hash from the previous site must not be learned for the new row.
+- Wanted logging: with the master switch on and Debug overlay off, a wanted change still writes `wanted from= to= t=`. When the mod holds stars it writes `stars-blocked reason=held`.
 
 ## Changes
 
+- 0.3.7: Inverted default, session gang-territory locks, human-only presence counts, wanted logging on every change, and stale learned keys cleared on a 200 m jump.
 - 0.3.6: Read-only presence probe with combat cadence, death/knockout/despawn lines, and a 60 s tail. All-zero and room-only learned keys are not logged or imported.
 - 0.3.5: Session 5 unknown Place keys inside criminal bounds, nearest gang-anywhere label, learned-key log and importer, brawl hold ignores a keyless faction-0 ped or bumped vehicle.
 - 0.3.4: Session 4 Kingpin Place and room fix, Bryan's larger zones and room-optional non-fronts, Kingpin robbery `0xf30fd614` live, listed gang members star-free anywhere, one immunity notice per encounter with a 60 s cooldown.
