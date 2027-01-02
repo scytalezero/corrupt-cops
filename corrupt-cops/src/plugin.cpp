@@ -20,7 +20,7 @@
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.4"
+#define MOD_VERSION "0.3.5"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -171,11 +171,14 @@ static void logSurveyPeds() {
         bool isCop = false;
         const bool copOk = tryReadCopNative(ped, isCop);
         const int copNative = !copOk ? -1 : (isCop ? 1 : 0);
-        char buf[320];
+        // Survey fields for the loot check. Policy uses the same knocked and dead reads.
+        const int knocked = PED::WAS_PED_KNOCKED_OUT(ped) ? 1 : 0;
+        const int dead = (PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || ENTITY::IS_ENTITY_DEAD(ped)) ? 1 : 0;
+        char buf[360];
         snprintf(buf, sizeof buf,
-                 "[CorruptCops] survey-ped i=%d pedtype=none copnative=%d rel=0x%llx model=0x%llx faction=0x%llx",
+                 "[CorruptCops] survey-ped i=%d pedtype=none copnative=%d rel=0x%llx model=0x%llx faction=0x%llx knocked=%d dead=%d",
                  logged, copNative, static_cast<unsigned long long>(rel), static_cast<unsigned long long>(model),
-                 static_cast<unsigned long long>(faction));
+                 static_cast<unsigned long long>(faction), knocked, dead);
         logBoth(buf);
         logged++;
     }
@@ -389,7 +392,8 @@ static bool pedCopNative(Ped ped) {
 
 static void fillCopNative(Crime& c, Ped ped) {
     c.copNativeOk = tryReadCopNative(ped, c.copNative);
-    if (!c.copNativeOk) c.unreadable = true;
+    // Bryan 2027-01-02 18:03: an unreadable cop native is not a whole-victim
+    // unreadability. Policy treats that victim as not a cop unless the role is law.
 }
 
 static Role classifyRole(uint64_t faction) {
@@ -417,15 +421,42 @@ static Role classifyPed(Ped ped) {
     return Role::Unknown;
 }
 
+// Community joaat of the group names. Not surveyed in this game yet.
+static constexpr uint32_t kGroupUnarmed = 0xa00fc1e4;
+static constexpr uint32_t kGroupMelee = 0xd49321d4;
+static constexpr uint32_t kGroupPistol = 0x18d5fa97;
+static constexpr uint32_t kGroupSmg = 0xc6e9a5c5;
+static constexpr uint32_t kGroupRifle = 0x39d5c192;
+static constexpr uint32_t kGroupMg = 0x451b04bc;
+static constexpr uint32_t kGroupShotgun = 0x33431399;
+static constexpr uint32_t kGroupSniper = 0xb7bbd827;
+static constexpr uint32_t kGroupHeavy = 0xa27a4f9f;
+static constexpr uint32_t kGroupStungun = 0x29268262;
+static constexpr uint32_t kGroupThrown = 0x5c4c5883;
+
+static bool firearmGroup(uint32_t group) {
+    return group == kGroupPistol || group == kGroupSmg || group == kGroupRifle || group == kGroupMg ||
+           group == kGroupShotgun || group == kGroupSniper || group == kGroupHeavy || group == kGroupStungun;
+}
+
 static Attack currentAttack(Ped me) {
     alignas(16) uint32_t weaponBuf[4] = {};
     WEAPON::GET_CURRENT_PED_WEAPON(me, reinterpret_cast<Any>(weaponBuf), 0, FALSE);
     const Hash weapon = weaponBuf[0];
     if (PED::IS_PED_SHOOTING(me)) return Attack::Gun;
-    if (weapon && weapon != 0x5595784F && WEAPON::IS_WEAPON_MELEE_WEAPON(weapon)) return Attack::MeleeWeapon;
-    if (weapon && weapon != 0x5595784F) return Attack::Gun;
+    // Bryan 2027-01-02: classify by weapon group. Unarmed is its own group.
+    // Bryan 18:02: an unreadable or unknown group is treated as a brawl attack.
+    const uint32_t group = weapon ? WEAPON::GET_WEAPONTYPE_GROUP(weapon) : kGroupUnarmed;
+    if (!weapon || weapon == 0x5595784F || group == kGroupUnarmed) {
+        if (PED::IS_PED_IN_ANY_VEHICLE(me, FALSE, FALSE, FALSE) && !PED::IS_PED_IN_MELEE_COMBAT(me)) return Attack::Vehicle;
+        return Attack::Unarmed;
+    }
+    if (!group) return Attack::Unknown;
+    if (group == kGroupMelee) return Attack::MeleeWeapon;
+    if (firearmGroup(group)) return Attack::Gun;
+    if (group == kGroupThrown) return Attack::Other;
     if (PED::IS_PED_IN_ANY_VEHICLE(me, FALSE, FALSE, FALSE) && !PED::IS_PED_IN_MELEE_COMBAT(me)) return Attack::Vehicle;
-    return Attack::Unarmed;
+    return Attack::Unknown;
 }
 
 static void fillPlace(Crime& c, Ped who) {
@@ -565,6 +596,30 @@ static World readWorld() {
     }
     g_trackedN = kept;
 
+    // Body loot. _FIND_ENTITY_LOOTING_PED is listing-guess and the return type
+    // disagrees across tables, so a miss does not prove there is no loot.
+    // Bryan 18:02: if the state cannot be read, allow the loot on a non-cop.
+    {
+        Ped looted = ENTITY::_FIND_ENTITY_LOOTING_PED(me);
+        if (looted.valid() && ENTITY::DOES_ENTITY_EXIST(looted)) {
+            Crime c;
+            c.identified = true;
+            c.loot = true;
+            c.kind = TargetKind::Ped;
+            c.pedId = static_cast<int>(looted.a & 0x7fffffff);
+            fillPlace(c, looted);
+            c.faction = pedFaction(looted);
+            c.role = classifyPed(looted);
+            fillCopNative(c, looted);
+            // A ped with no model cannot be queried, same as the cop native.
+            const bool stateOk = ENTITY::GET_ENTITY_MODEL(looted) != 0;
+            c.stateReadable = stateOk;
+            c.dead = stateOk && (PED::IS_PED_DEAD_OR_DYING(looted, TRUE) || ENTITY::IS_ENTITY_DEAD(looted));
+            c.knockedOut = stateOk && PED::WAS_PED_KNOCKED_OUT(looted);
+            w.crimes.push_back(c);
+        }
+    }
+
     if (_UNNAMED::VI_DOES_PED_HAVE_ROBBER_COMPONENT(me)) {
         Crime theft;
         theft.identified = true;
@@ -585,6 +640,12 @@ static World readWorld() {
         const Location* loc = findByRobbery(g_db, robbery);
         // A live interior can identify the Place when the robbery hash is missing or not a live key.
         if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);
+        // Session 5: unknown Place keys inside verified non-front criminal bounds identify the Place.
+        if (!loc) {
+            bool tie = false;
+            loc = findUnknownPlaceBounds(g_db, c.robbery, c.interior, c.x, c.y, c.z, true, tie);
+            if (tie) loc = nullptr;
+        }
         c.role = (loc && !loc->faction.empty()) ? Role::Holder : Role::Unknown;
         if (loc && loc->id.find("cache") != std::string::npos) c.looseCache = true;
         if (loc && loc->klass == "public") c.playerProperty = loc->id.find("garage") != std::string::npos || loc->id.find("safehouse") != std::string::npos;
@@ -778,6 +839,11 @@ static void tickMod() {
             }
         }
     }
+    for (const std::string& line : g_policy.learnedLines()) {
+        char buf[240];
+        snprintf(buf, sizeof buf, "[CorruptCops] %s", line.c_str());
+        logBoth(buf);
+    }
     if (applyDecision(d, w)) showFeedback(d, w.nowMs);
     static bool wasTracking = false;
     const bool tracking = g_policy.trackingAny();
@@ -896,7 +962,7 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowHideouts, 1);
     g_rowBusiness = api->add_toggle(c, page, "Criminal businesses", "Ignore crimes at drug sites, stash houses and chop shops.", 1, onBusiness, nullptr);
     api->item_set_saved(c, g_rowBusiness, 1);
-    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fist fights give no stars anywhere, except with cops.", 1, onBrawls, nullptr);
+    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fights, melee weapons, and looting a downed non-cop give no stars.", 1, onBrawls, nullptr);
     api->item_set_saved(c, g_rowBrawls, 1);
     g_rowGangAnywhere = api->add_toggle(c, page, "Gang members anywhere", "Listed gang members are ignored anywhere. Off keeps gang fights site-only.", 1, onGangAnywhere, nullptr);
     api->item_set_saved(c, g_rowGangAnywhere, 1);

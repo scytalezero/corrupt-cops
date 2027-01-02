@@ -327,6 +327,8 @@ test: a copied unconfirmed candidate hash still grants no immunity
 locations copied-candidate
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
+teleport 200
+wait 2
 stranger civilian
 place 0xAAA1 0xBBB1 0xCCC1
 shoot
@@ -334,18 +336,23 @@ wait 1
 check wanted 1
 expect "unconfirmed candidate_keys"
 
-test: bounds alone never grant immunity
+test: unknown place inside criminal bounds is immune
 locations bounds-only
 row "Corrupt Cops enabled" on
+row "Debug overlay" on
 place 0xAAA1
 alarm on
 crime-unknown
 wait 1
-check wanted 1
+check wanted 0
+expect "match=test_hideout"
+expect "learned robbery=0xaaa1"
 
 test: a verified bounds-only row still grants nothing by position
 locations bounds-only
 row "Corrupt Cops enabled" on
+teleport 200
+wait 2
 theft
 wait 1
 check wanted 1
@@ -778,20 +785,60 @@ check unblocks 1
 reload
 check unblocks 1
 
-test: knife bat gun and vehicle are not brawls
+test: a knife non-lethal hit on a civilian is a brawl
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+weapon knife
+punch
+wait 1
+check wanted 0
+expect "non-lethal brawl"
+expect "attack=melee"
+
+test: a bat is a brawl
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+weapon bat
+punch
+wait 1
+check wanted 0
+
+test: a melee kill is vanilla
 locations hideout
 row "Corrupt Cops enabled" on
 stranger civilian
 weapon knife
 punch
+finish
 wait 1
 check wanted 1
 
-test: a bat is not a brawl
+test: melee on a cop is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger cop
+weapon bat
+punch
+wait 1
+check wanted 1
+
+test: an unknown weapon group is a brawl
 locations hideout
 row "Corrupt Cops enabled" on
 stranger civilian
-weapon bat
+weapon unknown
+punch
+wait 1
+check wanted 0
+
+test: a throwable is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+weapon throwable
 punch
 wait 1
 check wanted 1
@@ -1121,15 +1168,25 @@ wait 1
 check wanted 1
 expect "attacking police is vanilla"
 
-test: an unreadable cop native makes the brawl vanilla
+test: an unreadable cop native is immune in a brawl
 locations hideout
 row "Corrupt Cops enabled" on
 row "Debug overlay" on
 stranger unreadcop
 punch
 wait 1
+check wanted 0
+expect "decision=immune"
+
+test: an unreadable cop native with a Cop role stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unreadlaw
+punch
+wait 1
 check wanted 1
-expect "cop native unreadable"
+expect "attacking police is vanilla"
 
 test: survey logs nearby ped relationship and cop native
 locations survey
@@ -1140,6 +1197,8 @@ expect "survey-ped"
 expect "pedtype=none"
 expect "rel=0x"
 expect "copnative="
+expect "knocked="
+expect "dead="
 
 test: s4 Kingpin gang target plus Place entry is immune
 locations kingpin
@@ -1410,4 +1469,278 @@ place 0xAAA3 0xBBB2 0xCCC3
 theft
 wait 1
 check wanted 1
+
+test: s5 stash tick 17:41:43.691 is immune
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+mark
+stranger kolt
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+shoot
+wait 1
+check wanted 0
+expect "Immune: target is criminal-owned"
+expect "match=stash_house"
+expect-not "match=june_warehouse"
+expect "learned robbery=0x9df37065 interior=0xa895cc2 room=0xd565a9e0 row=stash_house"
+expect "kind=place"
+wait 3
+check learned-lines 2
+
+test: unknown place outside criminal bounds stays vanilla
+locations stash-s5
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: known legit key inside criminal bounds stays vanilla
+locations stash-s5
+row "Corrupt Cops enabled" on
+stranger kolt
+place 0xAAA3
+alarm on
+shoot
+wait 1
+check wanted 1
+
+test: a front is never covered by a neighbour's bounds
+locations front-neighbour
+row "Corrupt Cops enabled" on
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: an unknown Place inside a front stays vanilla
+locations front-bounds
+row "Corrupt Cops enabled" on
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: union label picks the nearest same-faction row
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+shoot
+wait 1
+check wanted 0
+expect "match=stash_house"
+expect-not "match=june_warehouse"
+
+test: s6 brawl tail keyless faction-0 ped hit unarmed is immune
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+shove 40
+stranger unknown
+punch
+wait 1
+check wanted 0
+expect "kind=ped"
+expect "attack=unarmed"
+
+test: s6 brawl tail vehicle bumped is immune
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+worldcar 0xBEEF
+smash
+wait 2
+check wanted 0
+
+test: s6 brawl tail same keyless target killed is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+shove 40
+stranger unknown
+punch
+finish
+wait 1
+check wanted 1
+
+test: s6 brawl tail weapon is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+shove 40
+stranger unknown
+weapon gun
+shoot
+wait 1
+check wanted 1
+
+test: s6 brawl tail theft is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+place 0xDEAD
+theft
+wait 1
+check wanted 1
+
+test: s6 brawl tail cop is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+stranger cop
+punch-all
+wait 1
+check wanted 1
+
+test: s6 brawl tail known legit key is vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+place 0xAAA3 0xBBB2 0xCCC3
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: interior 0x4b5c124f inside criminal bounds is immune
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0x0 0x4b5c124f 0x59a64a27
+theft
+wait 1
+check wanted 0
+expect "match=stash_house"
+expect "learned robbery=0x0 interior=0x4b5c124f room=0x59a64a27 row=stash_house"
+
+test: interior 0x4b5c124f outside bounds during a brawl is ignored
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+teleport 200
+wait 2
+stranger civilian
+punch
+wait 1
+check wanted 0
+place 0x0 0x4b5c124f 0x59a64a27
+theft
+wait 1
+check wanted 0
+expect "unknown interior ignored during a brawl"
+
+test: interior 0x4b5c124f outside bounds with no brawl stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+place 0x0 0x4b5c124f 0x59a64a27
+theft
+wait 1
+check wanted 1
+
+test: looting a knocked-out civilian is immune
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+loot knock
+wait 1
+check wanted 0
+expect "looting a knocked-out ped"
+
+test: looting a dead civilian stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+loot dead
+wait 1
+check wanted 1
+expect "looting a dead ped stays vanilla"
+
+test: looting with unreadable state is immune
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+loot unread
+wait 1
+check wanted 0
+expect "loot state unreadable, allowed"
+
+test: looting a cop stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger cop
+loot knock
+wait 1
+check wanted 1
+expect "attacking police is vanilla"
+
+test: looting a Cop role with unreadable native stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unreadlaw
+loot knock
+wait 1
+check wanted 1
+expect "attacking police is vanilla"
+
+test: an armed mugging stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+stranger civilian
+weapon gun
+punch
+theft
+wait 1
+check wanted 2
 

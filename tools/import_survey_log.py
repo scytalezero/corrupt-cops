@@ -9,6 +9,12 @@ spot-check as live keys. Logged robbery hashes stay unconfirmed candidates.
 `--bulk-verify-bounds` marks the remaining criminal rows verified for bounds only,
 and only when a spot-check set of at least two places is present and every logged
 spot-check place passed. It never promotes candidate hashes.
+`--promote-learned` reads `learned robbery=0x… interior=0x… room=0x… row=<id>`
+lines. A sighting is one distinct (session, encounter) pair for that key set and
+row. Session is the log file name. Encounter is a run of learned lines for that
+key set with no gap of 60 seconds or more; a 60 s gap starts a new encounter.
+Kerosene echo lines are ignored. After 2 or more sightings the importer proposes
+promoting those keys to the row's live match keys. Dry-run stays the default.
 """
 from __future__ import annotations
 
@@ -38,6 +44,14 @@ LINE_RE = re.compile(
     r"room=(?P<room>0x[0-9a-fA-F]+) "
     r"coords=(?P<x>[^,]+),(?P<y>[^,]+),(?P<z>\S+)"
 )
+LEARNED_RE = re.compile(
+    r"learned robbery=(?P<robbery>0x[0-9a-fA-F]+) "
+    r"interior=(?P<interior>0x[0-9a-fA-F]+) "
+    r"room=(?P<room>0x[0-9a-fA-F]+) "
+    r"row=(?P<row>\S+)"
+)
+TIME_RE = re.compile(r"^\[(?P<h>\d{2}):(?P<m>\d{2}):(?P<s>\d{2})(?:\.(?P<ms>\d+))?\]")
+ENCOUNTER_GAP_S = 60.0
 FLOAT_RE = re.compile(r"^-?(?:\d+(?:\.\d*)?|\.\d+)$")
 
 
@@ -123,6 +137,134 @@ def candidate_hashes(row: dict, key: str) -> set[str]:
     if isinstance(value, list):
         return {norm_hash(item) for item in value}
     return {norm_hash(value)}
+
+
+def line_seconds(line: str) -> float | None:
+    match = TIME_RE.search(line)
+    if not match:
+        return None
+    ms = match.group("ms") or "0"
+    frac = int(ms) / (10 ** len(ms))
+    return int(match.group("h")) * 3600 + int(match.group("m")) * 60 + int(match.group("s")) + frac
+
+
+def parse_learned(text: str, session: str) -> list[dict]:
+    found = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if "[Kerosene]" in line:
+            continue
+        match = LEARNED_RE.search(line)
+        if not match:
+            continue
+        found.append(
+            {
+                "session": session,
+                "robbery": parse_hash(match.group("robbery")),
+                "interior": parse_hash(match.group("interior")),
+                "room": parse_hash(match.group("room")),
+                "row": match.group("row"),
+                "seconds": line_seconds(line),
+                "line": line.strip(),
+                "line_no": line_no,
+            }
+        )
+    return found
+
+
+def learned_sightings(samples: list[dict]) -> dict[tuple, dict]:
+    groups: dict[tuple, dict] = {}
+    last_time: dict[tuple, float | None] = {}
+    encounter: dict[tuple, int] = {}
+    for sample in samples:
+        key = (sample["row"], sample["robbery"], sample["interior"], sample["room"])
+        session_key = key + (sample["session"],)
+        prev = last_time.get(session_key)
+        now = sample["seconds"]
+        if session_key not in encounter:
+            encounter[session_key] = 1
+        elif prev is not None and now is not None and now - prev >= ENCOUNTER_GAP_S:
+            encounter[session_key] += 1
+        last_time[session_key] = now if now is not None else prev
+        sighting = (sample["session"], encounter[session_key])
+        item = groups.setdefault(
+            key,
+            {
+                "row": sample["row"],
+                "robbery": hash_text(sample["robbery"]),
+                "interior": hash_text(sample["interior"]),
+                "room": hash_text(sample["room"]),
+                "sightings": [],
+                "lines": 0,
+            },
+        )
+        item["lines"] += 1
+        if sighting not in item["sightings"]:
+            item["sightings"].append(sighting)
+    return groups
+
+
+def propose_learned(data: dict, samples: list[dict]) -> list[dict]:
+    by_id = {row["id"]: row for row in data.get("locations", [])}
+    proposals = []
+    for item in learned_sightings(samples).values():
+        row = by_id.get(item["row"])
+        sightings = len(item["sightings"])
+        proposal = {
+            "id": item["row"],
+            "learned": {
+                "robbery_location_hash": item["robbery"] if item["robbery"] != "0x0" else None,
+                "interior_name_hash": item["interior"] if item["interior"] != "0x0" else None,
+                "room_key": item["room"] if item["room"] != "0x0" else None,
+            },
+            "sightings": sightings,
+            "lines": item["lines"],
+            "promote": False,
+            "notes": [],
+        }
+        if row is None:
+            proposal["notes"].append("learned row is not in locations.json")
+        elif row.get("class") != "criminal":
+            proposal["notes"].append("learned keys promote only onto a criminal row")
+        elif row.get("illegal_operation") is True:
+            proposal["notes"].append("fronts stay own-interior and own-room; learned keys are not promoted")
+        elif sightings < 2:
+            proposal["notes"].append("need 2 distinct sessions or encounters before promotion")
+        else:
+            proposal["promote"] = True
+            proposal["notes"].append(
+                "2 or more distinct sessions or encounters; propose live keys for this row"
+            )
+        proposals.append(proposal)
+    return proposals
+
+
+def apply_learned(data: dict, proposals: list[dict]) -> int:
+    by_id = {row["id"]: row for row in data["locations"]}
+    changed = 0
+    for item in proposals:
+        if not item.get("promote"):
+            continue
+        row = by_id.get(item.get("id"))
+        if not row or row.get("class") != "criminal" or row.get("illegal_operation") is True:
+            continue
+        match = row.setdefault("match", {})
+        wrote = False
+        learned = item.get("learned") or {}
+        for key in ("robbery_location_hash", "interior_name_hash", "room_key"):
+            value = learned.get(key)
+            if not value:
+                continue
+            if match.get(key) != value:
+                match[key] = value
+                wrote = True
+        if wrote:
+            row["verification"] = "verified"
+            if row.get("verified_for") in (None, "bounds"):
+                row["verified_for"] = "learned_keys"
+            candidates = row.setdefault("candidate_keys", {})
+            candidates["confirmed"] = True
+            changed += 1
+    return changed
 
 
 def parse_log(text: str) -> tuple[list[dict], list[str]]:
@@ -330,7 +472,7 @@ def backup_path(locations: Path) -> Path:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("log", type=Path, help="ViceHook.log or a saved debug transcript")
+    parser.add_argument("log", type=Path, nargs="+", help="ViceHook.log or a saved debug transcript")
     parser.add_argument("--locations", type=Path, default=DEFAULT_LOCATIONS)
     parser.add_argument("--agree-m", type=float, default=5.0, help="coords agree within this many metres")
     parser.add_argument("--apply", action="store_true", help="write proposed match keys; default is dry-run")
@@ -340,26 +482,42 @@ def main(argv: list[str]) -> int:
         help="also mark remaining criminal rows verified for bounds only; refuses unless at least two spot-check places passed and none failed",
     )
     parser.add_argument("--out", type=Path, help="write the proposal JSON here")
+    parser.add_argument(
+        "--promote-learned",
+        action="store_true",
+        help="propose promoting learned Place keys after 2 distinct sessions or encounters",
+    )
     args = parser.parse_args(argv)
 
-    if not args.log.is_file():
-        print(f"import_survey_log: missing log {args.log}", file=sys.stderr)
-        return 1
+    for log_path in args.log:
+        if not log_path.is_file():
+            print(f"import_survey_log: missing log {log_path}", file=sys.stderr)
+            return 1
     if not args.locations.is_file():
         print(f"import_survey_log: missing locations {args.locations}", file=sys.stderr)
         return 1
     data = load_json(args.locations)
-    samples, warnings = parse_log(args.log.read_text(encoding="utf-8", errors="replace"))
+    samples = []
+    warnings = []
+    learned_samples = []
+    for log_path in args.log:
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+        got, warn = parse_log(text)
+        samples.extend(got)
+        warnings.extend(f"{log_path.name}: {item}" for item in warn)
+        learned_samples.extend(parse_learned(text, log_path.name))
     for warning in warnings:
         print(f"import_survey_log: {warning}", file=sys.stderr)
     proposals = propose(data, samples, args.agree_m)
     bulk = bulk_bounds_decision(data, proposals) if args.bulk_verify_bounds else None
+    learned = propose_learned(data, learned_samples) if args.promote_learned else None
     report = {
         "dry_run": not args.apply,
         "samples": len(samples),
         "warnings": warnings,
         "proposals": proposals,
         "bulk_verify_bounds": bulk,
+        "learned": learned,
     }
     text = json.dumps(report, indent=2)
     print(text)
@@ -376,6 +534,8 @@ def main(argv: list[str]) -> int:
     changed = apply_proposals(preview, proposals)
     if args.bulk_verify_bounds and bulk:
         changed += apply_bulk_bounds(preview, bulk["remaining"])
+    if args.promote_learned and learned:
+        changed += apply_learned(preview, learned)
     if changed == 0:
         print("import_survey_log: nothing to change; no backup and no rewrite", file=sys.stderr)
         return 0
@@ -385,6 +545,8 @@ def main(argv: list[str]) -> int:
     apply_proposals(data, proposals)
     if args.bulk_verify_bounds and bulk:
         apply_bulk_bounds(data, bulk["remaining"])
+    if args.promote_learned and learned:
+        apply_learned(data, learned)
     args.locations.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"import_survey_log: updated {changed} rows; backup {backup}", file=sys.stderr)
     return 0

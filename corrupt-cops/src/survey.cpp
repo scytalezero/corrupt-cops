@@ -117,7 +117,7 @@ bool surveySampleChanged(const SurveySample& a, const SurveySample& b) {
 
 void formatSurveyLine(char* out, unsigned cap, const SurveySample& s) {
     snprintf(out, cap,
-             "debug robbery=0x%llx interior=0x%llx room=0x%llx coords=%.1f,%.1f,%.1f faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey dist=%.1f",
+             "debug robbery=0x%llx interior=0x%llx room=0x%llx coords=%.1f,%.1f,%.1f faction=0x0 mission=0 event=0 match=none decision=vanilla reason=survey dist=%.1f kind=none attack=unknown dead=0",
              static_cast<unsigned long long>(s.robbery), static_cast<unsigned long long>(s.interior),
              static_cast<unsigned long long>(s.room), s.x, s.y, s.z, s.robberyDist);
 }

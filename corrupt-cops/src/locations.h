@@ -55,6 +55,16 @@ LocationDb loadLocationsFile(const std::string& path);
 const Location* findByRobbery(const LocationDb& db, uint64_t hash);
 const Location* findByInterior(const LocationDb& db, uint64_t interior, uint64_t room, bool roomKnown);
 const Location* findByBounds(const LocationDb& db, float x, float y, float z, bool grounds);
+// True when any loaded row, legit or criminal, carries this live robbery or interior key.
+bool liveRobberyKnown(const LocationDb& db, uint64_t hash);
+bool liveInteriorKnown(const LocationDb& db, uint64_t interior);
+bool insideFrontBounds(const LocationDb& db, float x, float y, float z, bool grounds);
+// Session 5: a Place whose robbery hash and interior match no row, standing inside a
+// verified non-front criminal row's bounds, resolves to the nearest such centre.
+// Fronts stay own-interior and own-room. A neighbour never covers a front's Place.
+// A known legit robbery or interior always wins and is handled before this call.
+const Location* findUnknownPlaceBounds(const LocationDb& db, uint64_t robbery, uint64_t interior, float x, float y,
+                                       float z, bool grounds, bool& tie);
 // Bryan 2027-01-01: a listed gang holder inside that row's verified bounds may resolve the row.
 // Unknown or 0 faction never matches. Overlap keeps only rows whose faction list matches; nearest
 // centre wins; equal distance is a tie and returns nullptr.
@@ -65,7 +75,8 @@ bool inSphere(const Sphere& s, float x, float y, float z);
 float distToSphereEdge(const Sphere& s, float x, float y, float z);
 bool listedHolder(const Location& loc, uint64_t faction);
 bool inFactionUnion(const LocationDb& db, uint64_t faction);
-const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses);
+const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses, float x, float y,
+                             float z);
 bool listedVehicle(const Location& loc, uint64_t id);
 bool frontOverrideOk(const Location& loc);
 bool policyAllows(const Location& loc);

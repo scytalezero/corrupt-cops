@@ -337,6 +337,76 @@ def main() -> int:
         if ped_report["samples"] != 2:
             return fail("survey-ped lines were treated as survey samples")
 
+        learned_line = (
+            "[17:41:43.691] [CorruptCops] learned robbery=0x9df37065 interior=0xa895cc2 "
+            "room=0xd565a9e0 row=stash_house\n"
+        )
+        echo_line = (
+            "[17:41:43.691] [Kerosene] addon corruptcops.main: [CorruptCops] learned "
+            "robbery=0x9df37065 interior=0xa895cc2 room=0xd565a9e0 row=stash_house\n"
+        )
+        one_learned = tmp_path / "learned-one.log"
+        one_learned.write_text(learned_line + echo_line + learned_line, encoding="utf-8")
+        learned_loc = tmp_path / "learned-locations.json"
+        learned_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        learned_before = learned_loc.read_text(encoding="utf-8")
+        one_learned_run = run([str(one_learned), "--locations", str(learned_loc), "--promote-learned"])
+        if one_learned_run.returncode != 0:
+            print(one_learned_run.stdout)
+            print(one_learned_run.stderr, file=sys.stderr)
+            return fail("learned dry-run crashed")
+        if learned_loc.read_text(encoding="utf-8") != learned_before:
+            return fail("learned dry-run wrote locations.json")
+        one_learned_report = json.loads(one_learned_run.stdout)
+        stash_learned = next(item for item in one_learned_report["learned"] if item.get("id") == "stash_house")
+        if stash_learned.get("sightings") != 1 or stash_learned.get("promote"):
+            return fail("one encounter promoted learned keys")
+        if stash_learned.get("lines") != 2:
+            return fail("Kerosene echo was counted as a learned sighting")
+
+        two_sessions = tmp_path / "learned-two.log"
+        two_sessions.write_text(learned_line, encoding="utf-8")
+        two_learned = run(
+            [str(one_learned), str(two_sessions), "--locations", str(learned_loc), "--promote-learned"]
+        )
+        if two_learned.returncode != 0:
+            print(two_learned.stdout)
+            print(two_learned.stderr, file=sys.stderr)
+            return fail("two-session learned dry-run crashed")
+        two_report = json.loads(two_learned.stdout)
+        stash_two = next(item for item in two_report["learned"] if item.get("id") == "stash_house")
+        if stash_two.get("sightings") != 2 or not stash_two.get("promote"):
+            return fail("two sessions did not propose learned promotion")
+
+        two_encounters = tmp_path / "learned-gap.log"
+        two_encounters.write_text(
+            learned_line
+            + "[17:43:00.000] [CorruptCops] learned robbery=0x9df37065 interior=0xa895cc2 "
+            "room=0xd565a9e0 row=stash_house\n",
+            encoding="utf-8",
+        )
+        gap_run = run([str(two_encounters), "--locations", str(learned_loc), "--promote-learned"])
+        gap_report = json.loads(gap_run.stdout)
+        stash_gap = next(item for item in gap_report["learned"] if item.get("id") == "stash_house")
+        if stash_gap.get("sightings") != 2 or not stash_gap.get("promote"):
+            return fail("two encounters 60 s apart did not propose learned promotion")
+
+        apply_learned_run = run(
+            [str(one_learned), str(two_sessions), "--locations", str(learned_loc), "--promote-learned", "--apply"]
+        )
+        if apply_learned_run.returncode != 0:
+            print(apply_learned_run.stdout)
+            print(apply_learned_run.stderr, file=sys.stderr)
+            return fail("learned apply crashed")
+        learned_after = json.loads(learned_loc.read_text(encoding="utf-8"))
+        stash_after = next(row for row in learned_after["locations"] if row["id"] == "stash_house")
+        if stash_after["match"]["robbery_location_hash"] != "0x9df37065":
+            return fail("learned apply did not store the robbery hash as a live key")
+        if stash_after["match"]["interior_name_hash"] != "0xa895cc2":
+            return fail("learned apply did not store the interior hash as a live key")
+        if stash_after["match"]["room_key"] != "0xd565a9e0":
+            return fail("learned apply did not store the room key")
+
         missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
         if missing.returncode == 0:
             return fail("missing locations path succeeded")
