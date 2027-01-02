@@ -230,6 +230,26 @@ const Location* findByRobbery(const LocationDb& db, uint64_t hash) {
     return nullptr;
 }
 
+bool liveRobberyKnown(const LocationDb& db, uint64_t hash) {
+    return findByRobbery(db, hash) != nullptr;
+}
+
+bool liveInteriorKnown(const LocationDb& db, uint64_t interior) {
+    if (!interior) return false;
+    for (const Location& loc : db.rows)
+        if (loc.hasInterior && loc.interior == interior) return true;
+    return false;
+}
+
+bool insideFrontBounds(const LocationDb& db, float x, float y, float z, bool grounds) {
+    for (const Location& loc : db.rows) {
+        if (!loc.illegalOperation) continue;
+        if (inSphere(loc.core, x, y, z)) return true;
+        if (grounds && inSphere(loc.grounds, x, y, z)) return true;
+    }
+    return false;
+}
+
 const Location* findById(const LocationDb& db, const char* id) {
     if (!id || !id[0]) return nullptr;
     for (const Location& loc : db.rows)
@@ -289,6 +309,32 @@ static float centreDistance(const Location& loc, float x, float y, float z) {
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+const Location* findUnknownPlaceBounds(const LocationDb& db, uint64_t robbery, uint64_t interior, float x, float y,
+                                       float z, bool grounds, bool& tie) {
+    tie = false;
+    if (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior)) return nullptr;
+    // A front's Place stays own-interior and own-room. A neighbour's larger circle
+    // must not cover that Place, even when the front itself cannot match by bounds.
+    if (insideFrontBounds(db, x, y, z, grounds)) return nullptr;
+    const Location* best = nullptr;
+    float bestD = 1e9f;
+    for (const Location& loc : db.rows) {
+        if (loc.klass != "criminal" || loc.illegalOperation) continue;
+        const bool inside = inSphere(loc.core, x, y, z) || (grounds && inSphere(loc.grounds, x, y, z));
+        if (!inside) continue;
+        const float d = centreDistance(loc, x, y, z);
+        if (!best || d + 0.05f < bestD) {
+            best = &loc;
+            bestD = d;
+            tie = false;
+        } else if (d <= bestD + 0.05f && bestD <= d + 0.05f) {
+            tie = true;
+        }
+    }
+    if (tie) return nullptr;
+    return best;
+}
+
 const Location* findByHolderBounds(const LocationDb& db, uint64_t faction, float x, float y, float z, bool grounds,
                                    bool& tie) {
     tie = false;
@@ -327,17 +373,28 @@ bool inFactionUnion(const LocationDb& db, uint64_t faction) {
     return false;
 }
 
-const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses) {
+const Location* findUnionRow(const LocationDb& db, uint64_t faction, bool hideouts, bool businesses, float x, float y,
+                             float z) {
     if (!faction || !inFactionUnion(db, faction)) return nullptr;
+    const Location* bestOn = nullptr;
     const Location* fallback = nullptr;
+    float bestOnD = 1e9f;
+    float fallbackD = 1e9f;
     for (const Location& loc : db.rows) {
         if (loc.klass != "criminal" || !listedHolder(loc, faction)) continue;
-        if (!fallback) fallback = &loc;
+        const float d = centreDistance(loc, x, y, z);
+        if (!fallback || d + 0.05f < fallbackD) {
+            fallback = &loc;
+            fallbackD = d;
+        }
         const bool catOn = (loc.activity == "gang_hideout_raid" && hideouts) ||
                            ((loc.activity == "drug_or_stash" || loc.activity == "criminal_business") && businesses);
-        if (catOn && policyAllows(loc)) return &loc;
+        if (catOn && policyAllows(loc) && (!bestOn || d + 0.05f < bestOnD)) {
+            bestOn = &loc;
+            bestOnD = d;
+        }
     }
-    return fallback;
+    return bestOn ? bestOn : fallback;
 }
 
 bool listedVehicle(const Location& loc, uint64_t id) {

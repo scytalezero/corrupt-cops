@@ -22,6 +22,19 @@ void Policy::reset() {
     statusLocation_ = "Unknown";
     statusImmunity_ = "Vanilla";
     debugLines_.clear();
+    learnedNew_.clear();
+    learnedSeen_.clear();
+}
+
+void Policy::noteLearned(uint64_t robbery, uint64_t interior, uint64_t room, const std::string& row) const {
+    char line[160];
+    snprintf(line, sizeof line, "learned robbery=0x%llx interior=0x%llx room=0x%llx row=%s",
+             static_cast<unsigned long long>(robbery), static_cast<unsigned long long>(interior),
+             static_cast<unsigned long long>(room), row.c_str());
+    for (const std::string& seen : learnedSeen_)
+        if (seen == line) return;
+    learnedSeen_.push_back(line);
+    learnedNew_.push_back(line);
 }
 
 bool Policy::categoryOn(const Location& loc, const Settings& s) const {
@@ -37,9 +50,41 @@ static bool placeWithoutEvidence(const Crime& c) {
     return c.kind == TargetKind::Place && !c.robbery && !c.interior && !c.playerProperty && !c.looseCache;
 }
 
+static bool keylessNoFaction(const Crime& c) {
+    return !c.robbery && !c.interior && !c.faction;
+}
+
+static const char* kindWord(TargetKind kind) {
+    if (kind == TargetKind::Place) return "place";
+    if (kind == TargetKind::Ped) return "ped";
+    if (kind == TargetKind::Vehicle) return "vehicle";
+    return "none";
+}
+
+static const char* attackWord(Attack attack) {
+    if (attack == Attack::Unarmed) return "unarmed";
+    if (attack == Attack::MeleeWeapon) return "melee";
+    if (attack == Attack::Gun) return "gun";
+    if (attack == Attack::Vehicle) return "vehicle";
+    if (attack == Attack::Other) return "other";
+    return "unknown";
+}
+
+static bool brawlAttack(Attack attack) {
+    // Bryan 2027-01-02 18:02: an unknown or unreadable weapon group is immune.
+    return attack == Attack::Unarmed || attack == Attack::MeleeWeapon || attack == Attack::Unknown;
+}
+
+static bool copBlocks(const Crime& c) {
+    if (c.kind != TargetKind::Ped) return false;
+    if (c.role == Role::Cop || c.role == Role::GuardLaw || c.copNative) return true;
+    if (!c.copNativeOk && kCopNativeUnreadableStaysVanilla) return true;
+    return false;
+}
+
 static bool brawlEligible(const Crime& c, const Settings& s) {
-    return s.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed && c.copNativeOk && !c.copNative &&
-           c.role != Role::Cop && c.role != Role::GuardLaw && !c.dead && !c.vanished && !c.unreadable;
+    return s.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) && !copBlocks(c) &&
+           !c.dead && !c.vanished && !c.unreadable;
 }
 
 static float dist3(float ax, float ay, float az, float bx, float by, float bz) {
@@ -69,7 +114,7 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
     // Bryan 2027-01-01: a listed gang member is star-free anywhere when the toggle is on.
     // Cop checks already ran in tick() before this resolve. 0x0 and unknown never match.
     if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {
-        loc = findUnionRow(db, c.faction, s.hideouts, s.businesses);
+        loc = findUnionRow(db, c.faction, s.hideouts, s.businesses, c.x, c.y, c.z);
         gangAnywhereHit = loc != nullptr;
     }
     if (!loc && c.kind == TargetKind::Ped && c.faction) {
@@ -79,6 +124,19 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
             why = "overlapping criminal bounds at equal distance";
             return nullptr;
         }
+    }
+    // Session 5, Bryan: err toward no cops. A Place whose robbery hash and interior
+    // match no row, standing inside a verified non-front criminal row's grounds,
+    // resolves to that row. Fronts stay own-interior and own-room.
+    bool learnedPlace = false;
+    if (!loc && c.kind == TargetKind::Place) {
+        bool tie = false;
+        loc = findUnknownPlaceBounds(db, c.robbery, c.interior, c.x, c.y, c.z, s.strictness != Strictness::Strict, tie);
+        if (tie) {
+            why = "overlapping criminal bounds at equal distance";
+            return nullptr;
+        }
+        learnedPlace = loc != nullptr;
     }
     if (!loc) {
         why = "no data-file match for the identified target";
@@ -124,6 +182,7 @@ const Location* Policy::resolve(const Crime& c, const Settings& s, const Locatio
         }
     }
     why = "matched " + loc->id;
+    if (learnedPlace) noteLearned(c.robbery, c.interior, c.room, loc->id);
     return loc;
 }
 
@@ -157,6 +216,7 @@ void Policy::track(const Crime& c, bool brawl, bool civilian) {
 Decision Policy::tick(const World& world, const Settings& settings, const LocationDb& db) {
     Decision d;
     debugLines_.clear();
+    learnedNew_.clear();
     d.standDown = true;
     d.immune = false;
     d.holdSuppression = false;
@@ -165,12 +225,13 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         if (!settings.debug) return;
         char line[512];
         snprintf(line, sizeof line,
-                 "debug robbery=0x%llx interior=0x%llx room=0x%llx coords=%.1f,%.1f,%.1f faction=0x%llx mission=%d event=%d match=%s decision=%s reason=%s",
+                 "debug robbery=0x%llx interior=0x%llx room=0x%llx coords=%.1f,%.1f,%.1f faction=0x%llx mission=%d event=%d match=%s decision=%s reason=%s kind=%s attack=%s dead=%d",
                  c ? static_cast<unsigned long long>(c->robbery) : 0ull,
                  c ? static_cast<unsigned long long>(c->interior) : 0ull,
                  c ? static_cast<unsigned long long>(c->room) : 0ull, c ? c->x : world.playerX, c ? c->y : world.playerY,
                  c ? c->z : world.playerZ, c ? static_cast<unsigned long long>(c->faction) : 0ull, world.mission ? 1 : 0,
-                 world.randomEvent ? 1 : 0, matched, "deciding", why.c_str());
+                 world.randomEvent ? 1 : 0, matched, "deciding", why.c_str(), c ? kindWord(c->kind) : "none",
+                 c ? attackWord(c->attack) : "unknown", c && c->dead ? 1 : 0);
         debugLines_.push_back(line);
     };
 
@@ -224,11 +285,42 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         const bool phantom = placeWithoutEvidence(c);
         // A genuine theft carries a robbery hash, interior, alarm-backed place,
         // player-property or cache flag. Those still force vanilla.
-        if (c.theft && !(phantom && brawlContext)) theft = true;
+        bool unknownInteriorBrawl = false;
+        if (brawlContext && c.kind == TargetKind::Place && !c.robbery && c.interior &&
+            !liveRobberyKnown(db, c.robbery) && !liveInteriorKnown(db, c.interior)) {
+            bool tie = false;
+            const Location* inside = findUnknownPlaceBounds(db, c.robbery, c.interior, c.x, c.y, c.z,
+                                                            settings.strictness != Strictness::Strict, tie);
+            unknownInteriorBrawl = !inside && !tie;
+        }
+        // A genuine theft carries a robbery hash, interior, alarm-backed place,
+        // player-property or cache flag. Those still force vanilla, except a
+        // phantom Place or an unknown interior ignored during a held brawl.
+        if (c.theft && !((phantom || unknownInteriorBrawl) && brawlContext)) theft = true;
         if (phantom && brawlContext) {
             lastWhy = "place entry with no robbery or interior ignored during a brawl";
             logDecision(&c, "none", lastWhy);
             continue;
+        }
+        // Session 5 tail: an unknown interior with no robbery hash, outside every
+        // criminal bound, is ignored during a held brawl the same way as a phantom
+        // Place. Inside criminal bounds the unknown-place rule handles it. A known
+        // legit key still wins. A robbery hash that matches no row stays vanilla.
+        if (unknownInteriorBrawl) {
+            lastWhy = "unknown interior ignored during a brawl";
+            logDecision(&c, "none", lastWhy);
+            continue;
+        }
+        // While a brawl is held, a keyless faction-0 target that is not a cop and
+        // not dead does not veto the brawl: an unarmed ped hit, or a bumped vehicle.
+        if (brawlContext && keylessNoFaction(c) && !c.dead && !copBlocks(c)) {
+            const bool brawlPed = c.kind == TargetKind::Ped && brawlAttack(c.attack);
+            const bool bumped = c.kind == TargetKind::Vehicle;
+            if (brawlPed || bumped) {
+                lastWhy = bumped ? "keyless vehicle ignored during a brawl" : "keyless faction-0 ped ignored during a brawl";
+                logDecision(&c, "none", lastWhy);
+                continue;
+            }
         }
         if (!c.identified) {
             sawVanilla = true;
@@ -252,7 +344,7 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
             continue;
         }
         // A cop or law role is always vanilla. A readable cop native of false does not override that.
-        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {
+        if (copBlocks(c)) {
             sawVanilla = true;
             allImmune = false;
             lastWhy = (!c.copNativeOk && c.role != Role::Cop && c.role != Role::GuardLaw) ? "cop native unreadable"
@@ -260,14 +352,43 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
             logDecision(&c, "none", lastWhy);
             continue;
         }
-        // Bryan 2027-01-01: unknown role stays vanilla except a non-lethal fist fight
-        // whose cop native was read and was false.
-        const bool brawlUnknownOk = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&
-                                    c.copNativeOk && !c.copNative && !c.dead;
+        // Body loot. Bryan 2027-01-02 18:02: if unconscious and corpse loot cannot
+        // be told apart, or the alive/dead state cannot be read, allow it on a
+        // non-cop. A known corpse stays vanilla. Cop checks already ran.
+        if (c.loot) {
+            if (!settings.brawls) {
+                sawVanilla = true;
+                allImmune = false;
+                lastWhy = "brawl toggle off";
+                logDecision(&c, "none", lastWhy);
+                continue;
+            }
+            if (c.stateReadable && c.dead) {
+                sawVanilla = true;
+                allImmune = false;
+                lastWhy = "looting a dead ped stays vanilla";
+                logDecision(&c, "none", lastWhy);
+                continue;
+            }
+            if (c.stateReadable && !c.knockedOut) {
+                sawVanilla = true;
+                allImmune = false;
+                lastWhy = "looting a standing ped stays vanilla";
+                logDecision(&c, "none", lastWhy);
+                continue;
+            }
+            lastWhy = c.stateReadable ? "looting a knocked-out ped" : "loot state unreadable, allowed";
+            logDecision(&c, "none", lastWhy);
+            continue;
+        }
+        // Bryan 2027-01-01: unknown role stays vanilla except a non-lethal brawl.
+        // Bryan 2027-01-02 18:03: an unreadable cop native is treated as not a cop.
+        const bool brawlUnknownOk = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) &&
+                                    !copBlocks(c) && !c.dead;
         if (c.role == Role::Unknown && c.kind == TargetKind::Ped && !brawlUnknownOk) {
             sawVanilla = true;
             allImmune = false;
-            lastWhy = c.copNativeOk ? "NPC role unknown" : "cop native unreadable";
+            lastWhy = "NPC role unknown";
             logDecision(&c, "none", lastWhy);
             continue;
         }
@@ -338,10 +459,12 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
             continue;
         }
 
-        // Global brawl: unarmed fist-fight, victim survives, cop native read and false.
-        // Bryan 2027-01-01: unknown role or relationship is eligible; only a true cop native excludes.
-        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&
-                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;
+        // Global brawl: unarmed, melee-weapon, or unknown-group fight, victim survives.
+        // Bryan 2027-01-01: unknown role or relationship is eligible.
+        // Bryan 2027-01-02: a melee weapon counts as a brawl when the hit is non-lethal.
+        // Bryan 2027-01-02 18:02: an unknown weapon group is immune.
+        // Bryan 2027-01-02 18:03: an unreadable cop native is treated as not a cop.
+        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) && !copBlocks(c);
         // Death is vanilla only through the civilian-death and tracked-death checks above.
         if (brawlOn && !brawlVanilla_) {
             track(c, true, false);
@@ -355,8 +478,8 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         allImmune = false;
         lastWhy = why.empty() ? "vanilla target" : why;
         if (c.kind == TargetKind::Vehicle && !(loc && listedVehicle(*loc, c.vehicleId))) lastWhy = "unlisted vehicle";
-        if (c.attack == Attack::MeleeWeapon || c.attack == Attack::Gun || c.attack == Attack::Vehicle)
-            if (!(siteOk && inside && (place || holder))) lastWhy = "attack is not an unarmed brawl";
+        if (c.attack == Attack::Gun || c.attack == Attack::Vehicle || c.attack == Attack::Other)
+            if (!(siteOk && inside && (place || holder))) lastWhy = "attack is not a brawl";
         logDecision(&c, loc ? loc->id.c_str() : "none", lastWhy);
     }
 

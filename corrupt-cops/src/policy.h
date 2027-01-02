@@ -10,6 +10,11 @@ enum class TargetKind { None, Place, Ped, Vehicle };
 enum class Attack { Unknown, Unarmed, MeleeWeapon, Gun, Vehicle, Other };
 enum class Strictness { Strict = 0, Normal = 1, Loose = 2 };
 
+// Bryan 2027-01-02 18:03: "Unreadable cop status should fail open, no stars."
+// If _IS_PED_A_COP cannot be read, treat the victim as not a cop.
+// A native that reads true, or a Cop/GuardLaw role, still stays vanilla.
+static constexpr bool kCopNativeUnreadableStaysVanilla = false;
+
 struct Settings {
     bool enabled = false;
     bool hideouts = true;
@@ -33,6 +38,9 @@ struct Crime {
     bool vanished = false;
     bool unreadable = false;
     bool theft = false;
+    bool loot = false;
+    bool stateReadable = true;
+    bool knockedOut = false;
     bool freshAttack = true;
     bool inCombat = false;
     bool playerProperty = false;
@@ -93,6 +101,7 @@ public:
     const std::string& statusLocation() const { return statusLocation_; }
     const std::string& statusImmunity() const { return statusImmunity_; }
     const std::vector<std::string>& debugLines() const { return debugLines_; }
+    const std::vector<std::string>& learnedLines() const { return learnedNew_; }
     bool encounterNotice() const { return notice_; }
     void clearNotice() { notice_ = false; }
     void markNoticeShown() { noticeShown_ = true; notice_ = false; }
@@ -114,6 +123,9 @@ private:
     std::string statusLocation_ = "Unknown";
     std::string statusImmunity_ = "Vanilla";
     std::vector<std::string> debugLines_;
+    mutable std::vector<std::string> learnedSeen_;
+    mutable std::vector<std::string> learnedNew_;
+    void noteLearned(uint64_t robbery, uint64_t interior, uint64_t room, const std::string& row) const;
 
     const Location* resolve(const Crime& c, const Settings& s, const LocationDb& db, bool& inCore, bool& inGrounds,
                             bool& inSpill, std::string& why) const;

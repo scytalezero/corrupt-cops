@@ -447,7 +447,7 @@ Non-lethal fights with NPCs never give stars, anywhere. Killing an NPC still giv
 | `VEHICLE::VI_IS_CURRENT_PED_WEAPON_IN_GROUP` | `0xC981A23D29869D65` | named & documented (`verified-descriptive`) | True when the held weapon is in a group. Scripts pass `GROUP_UNARMED`. The group hash value still needs a survey. Game checks so far used a pistol, not fists. |
 | `WEAPON::GET_WEAPONTYPE_GROUP` | `0xAE6600DA1235EB35` | corroborated | Group of a weapon hash. |
 | `WEAPON::IS_PED_ARMED` | `0xF5C1568E3496F097` | corroborated | Armed check. Flag meanings for "unarmed" need a test. |
-| `WEAPON::IS_WEAPON_MELEE_WEAPON` | `0x2BDFBF256A6C7C23` | corroborated | Knives, bats and other melee weapons are vanilla under this rule. |
+| `WEAPON::IS_WEAPON_MELEE_WEAPON` | `0x2BDFBF256A6C7C23` | corroborated | Knives, bats and other melee weapons. Bryan 2027-01-02: a non-lethal melee hit is a brawl. Prefer `GET_WEAPONTYPE_GROUP`. |
 | `PED::IS_PED_IN_MELEE_COMBAT` | `0xE152AEA6B1DF64D3` | corroborated; seen in notebook | Melee fight in progress. Does not say fists vs bat. |
 | `PED::GET_MELEE_TARGET_FOR_PED` | `0xED6802C6E75C1611` | corroborated | Current melee target. |
 | `PED::IS_PED_PERFORMING_MELEE_ACTION` | `0x0667F0282335E6E2` | corroborated | Melee action in progress. |
@@ -456,7 +456,7 @@ Non-lethal fights with NPCs never give stars, anywhere. Killing an NPC still giv
 | `ENTITY::HAS_ENTITY_BEEN_DAMAGED_BY_ANY_VEHICLE` | `0x219A3BDC96A283D9` | corroborated | Vehicle hit is vanilla. |
 | `PED::VI_IS_PED_BRAWLING_FLAG_SET` | `0x103436A0113B31BA` | named & documented (`inferred-descriptive`) | Numbered fist-fight flag. Flag meanings unknown. |
 
-A brawl counts only when the player is unarmed, the hit is melee, and no melee weapon, gun or vehicle is involved. If the weapon or damage type cannot be identified, vanilla.
+A brawl counts when the player is unarmed or holding a melee-group weapon, the victim survives, and no gun, throwable, explosive or vehicle is involved. Classify with `WEAPON::GET_WEAPONTYPE_GROUP` (`0xAE6600DA1235EB35`, corroborated in ViceHook and the hash database; unnamed in gta6-native-db). Group hashes are joaat of `GROUP_UNARMED` `0xa00fc1e4` and `GROUP_MELEE` `0xd49321d4` from the community hash database, not yet surveyed in this game. If the weapon or group cannot be identified, vanilla.
 
 ### Tracking, death, theft, cops
 
@@ -529,7 +529,11 @@ Detection of shop robberies looks plausible because this build has robbery-locat
 
 **Q3 feasibility.** Conditionally feasible on paper, not proven. Death natives (`IS_PED_DEAD_OR_DYING`, `IS_PED_FATALLY_INJURED`, `GET_PED_SOURCE_OF_DEATH`, `GET_PED_CAUSE_OF_DEATH`) exist and are corroborated, not behaviour-checked. Damage attribution exists and is probable in the notebook. There is no NPC death event. Delayed death, a vanished victim, and crime-type numbers are open. Fallback: if death cannot be distinguished from a wound, that civilian harm is vanilla.
 
-**Brawl-rule feasibility.** Conditionally feasible on paper, not proven. Unarmed detection has a verified weapon-group native and a notebook fists key, but the unarmed group hash and damage-type numbers are untested. Guard classification cannot use `GET_PED_TYPE` (absent); faction, relationship group and guard-component natives need a survey. Off-duty cops have no dedicated native. Suppression has the same attribution limit as edge 5. Fallback: if the NPC, the attack kind, or the star cause cannot be identified, that action is vanilla.
+**Brawl-rule feasibility.** Conditionally feasible on paper, not proven. Unarmed detection has a verified weapon-group native and a notebook fists key, but the unarmed group hash and damage-type numbers are untested. Guard classification cannot use `GET_PED_TYPE` (absent); faction, relationship group and guard-component natives need a survey. Off-duty cops have no dedicated native. Suppression has the same attribution limit as edge 5. **Bryan's decision (Jan 2, 2027, 18:02):** if the weapon group cannot be read during a brawl-type attack, allow it. Bryan accepted that an unknown firearm group could slip through. A weapon that reads as a firearm or throwable stays vanilla. **Bryan's decision (Jan 2, 2027, 18:03):** if the cop native cannot be read, treat the victim as not a cop. A native that reads true, or a Cop or GuardLaw role, stays vanilla.
+
+**Accepted gap.** A keyless damaged car during a held outdoor brawl is ignored. Bryan accepted at 14:55 that a mugging or car theft during an outdoor brawl can go unpunished. The 18:02 fail-open rule covers the same case.
+
+**Loot feasibility.** s5.log and s6.log never show a loot or search crime. `_FIND_ENTITY_LOOTING_PED` `0x3197B0F710D26128` is listing-guess; ViceHook types the return as Entity, gta6-native-db as VEC. `WAS_PED_KNOCKED_OUT` is in the SDK and unnamed in native-db. The game cannot yet tell unconscious loot from corpse loot. **Bryan's decision (Jan 2, 2027, 18:02):** if they cannot be told apart, or the alive/dead state cannot be read, allow looting on a non-cop. A known corpse stays vanilla.
 
 Biggest unknowns: whether criminal hideouts appear in the robbery-location list at all; whether blocking wanted level also stops dispatch; whether that block also hides a concurrent civilian or cop crime from `wanted_changed`; how to identify the crime target reliably; which script names or relationship groups, if any, mark a hideout raid at runtime; whether star increases can be attributed while already wanted; whether NPC death can be confirmed after a wanted block; and how the engine marks cops, off-duty cops and guards.
 

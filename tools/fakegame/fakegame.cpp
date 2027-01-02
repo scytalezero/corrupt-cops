@@ -167,6 +167,7 @@ bool g_timerSet = false;
 bool g_randomEvent = false;
 bool g_incidentFail = false;
 bool g_theft = false;
+int g_lootTarget = 0;
 uint32_t g_robbery = 0, g_interior = 0, g_room = 0;
 int g_interiorId = 0;
 ULONGLONG g_groundAt = 0;  // when the ground around the player has loaded
@@ -349,6 +350,11 @@ void fillWorld() {
     value("IS_ENTITY_VISIBLE", [](Thing&) { return 1; });
     value("IS_ENTITY_DEAD", [](Thing& t) { return t.health <= 0; });
     value("IS_PED_DEAD_OR_DYING", [](Thing& t) { return t.health <= 0; });
+    value("WAS_PED_KNOCKED_OUT", [](Thing& t) { return t.health > 0 && t.health < 40; });
+    w["_FIND_ENTITY_LOOTING_PED"] = [] {
+        Thing* t = g_lootTarget ? byId(g_lootTarget) : nullptr;
+        give(t && t->exists ? t->handle() : Entity{});
+    };
     value("IS_ENTITY_A_PED", [](Thing& t) { return t.kind == PED; });
     value("IS_ENTITY_A_VEHICLE", [](Thing& t) { return t.kind == VEHICLE; });
     w["GET_ENTITY_MODEL"] = [] { Thing* t = find(argEntity(0)); give<uint64_t>(t && t->exists ? t->model : 0); };
@@ -481,6 +487,14 @@ void fillWorld() {
     w["IS_PED_FATALLY_INJURED"] = [] { Thing* t = find(argEntity(0)); give<int>(t && t->health <= 0); };
     w["IS_PED_SHOOTING"] = [] { give<int>(player().weapon && player().weapon != 0x5595784F && g_aiming); };
     w["IS_WEAPON_MELEE_WEAPON"] = [] { give<int>(arg(0) == 0x1234ABCD); };
+    w["GET_WEAPONTYPE_GROUP"] = [] {
+        const uint32_t weapon = static_cast<uint32_t>(arg(0));
+        if (!weapon || weapon == 0x5595784F) give(0xa00fc1e4u);  // GROUP_UNARMED
+        else if (weapon == 0x1234ABCD) give(0xd49321d4u);  // GROUP_MELEE
+        else if (weapon == 0x63701876) give(0x18d5fa97u);  // GROUP_PISTOL
+        else if (weapon == 0xAABBCC01) give(0x5c4c5883u);  // GROUP_THROWN
+        else give(0u);  // unknown group is fail-open in the mod
+    };
     w["VI_IS_CUTSCENE_ACTIVE"] = [] { give<int>(0); };
     w["DOES_SCRIPT_WITH_NAME_HASH_EXIST"] = [] { give<int>(g_randomEvent && static_cast<uint32_t>(arg(0)) == 0xC0FFEE00); };
     w["VI_DOES_PED_HAVE_ROBBER_COMPONENT"] = [] { give<int>(g_theft); };
@@ -1209,6 +1223,7 @@ int command(const char* line) {
         if (a == "swat" || a == "army") t.copNative = 1;
         if (a == "civcoprel") t.faction = 0xC1710001, t.relationship = 0xC0FFEE02;
         if (a == "unreadcop") t.model = 0, t.copNative = -2;
+        if (a == "unreadlaw") t.faction = 0xC0FFEE02, t.model = 0, t.copNative = -2;
         note("world: a stranger appears" + (a.empty() ? "" : " and " + a));
         tick();
     } else if (c == "role") {
@@ -1391,6 +1406,21 @@ int command(const char* line) {
                            "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
                 return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "overlap-place-tie") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"west_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"west hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":90,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":90,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"},"
+                           "{\"id\":\"east_hideout\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"east hideout\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":110,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":110,\"y\":200,\"z\":30,\"radius\":40}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else if (a == "overlap-tie") {
             if (!writeData("locations.json",
                            "{\"schema_version\":1,\"locations\":["
@@ -1502,6 +1532,43 @@ int command(const char* line) {
                            "\"verification\":\"verified\"}]}"))
                 return failed("can't write locations.json");
             writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "stash-s5") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"june_warehouse\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+                           "\"reason\":\"s5 far Kolt warehouse\",\"illegal_operation\":false,\"faction\":[\"0x15ec0179\"],"
+                           "\"bounds\":{\"core\":{\"x\":880,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":880,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"confirmed\",\"from\":\"s3.log\"}},"
+                           "{\"id\":\"stash_house\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"drug_or_stash\","
+                           "\"reason\":\"s5 Kolt stash house\",\"illegal_operation\":false,\"faction\":[\"0x15ec0179\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"confirmed\",\"from\":\"s3.log\"}},"
+                           "{\"id\":\"test_neighbour\",\"class\":\"legit\",\"category\":\"legit_shop\",\"activity_type\":\"legit_shop\","
+                           "\"reason\":\"shop inside the stash circle\",\"illegal_operation\":false,\"faction\":[],"
+                           "\"bounds\":null,\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA3\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC3\"},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
+        } else if (a == "front-neighbour") {
+            if (!writeData("locations.json",
+                           "{\"schema_version\":1,\"locations\":["
+                           "{\"id\":\"test_compound\",\"class\":\"criminal\",\"category\":\"hideout\",\"activity_type\":\"gang_hideout_raid\","
+                           "\"reason\":\"neighbour covering a front\",\"illegal_operation\":false,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":50},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":150}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":null,\"interior_name_hash\":null,\"room_key\":null,\"room_optional\":true},"
+                           "\"verification\":\"verified\",\"verified_for\":\"bounds\","
+                           "\"faction_source\":{\"status\":\"source-only\",\"from\":\"fakegame\"}},"
+                           "{\"id\":\"test_front\",\"class\":\"criminal\",\"category\":\"criminal_business\",\"activity_type\":\"criminal_business\","
+                           "\"reason\":\"Game lists this place as an Illegal Operation\",\"illegal_operation\":true,\"faction\":[\"0x1111\"],"
+                           "\"bounds\":{\"core\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":25},\"grounds\":{\"x\":100,\"y\":200,\"z\":30,\"radius\":35}},"
+                           "\"vehicles\":[],\"match\":{\"robbery_location_hash\":\"0xAAA2\",\"interior_name_hash\":\"0xBBB2\",\"room_key\":\"0xCCC2\",\"room_optional\":false},"
+                           "\"verification\":\"verified\"}]}"))
+                return failed("can't write locations.json");
+            writeData("roles.json", "{\"law\":[\"0xC0FFEE02\"],\"civilian\":[\"0xC1710001\"],\"guard\":[\"0xC0FFEE03\"]}");
         } else return failed("unknown locations variant");
         tick();
     } else if (c == "crime" || c == "punch" || c == "shoot") {
@@ -1544,6 +1611,17 @@ int command(const char* line) {
         tick();
         raiseWanted();
         tick();
+    } else if (c == "loot") {
+        Thing* t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        if (a == "knock") t->health = 20;
+        else if (a == "dead") t->health = 0;
+        else if (a == "unread") t->model = 0, t->copNative = -2;
+        g_lootTarget = t->id;
+        note("world: the player loots " + who(*t));
+        tick();
+        raiseWanted();
+        tick();
     } else if (c == "random-event") {
         g_randomEvent = a == "on";
         tick();
@@ -1553,6 +1631,8 @@ int command(const char* line) {
     } else if (c == "weapon") {
         if (a == "knife" || a == "bat") player().weapon = 0x1234ABCD;
         else if (a == "gun") player().weapon = 0x63701876;
+        else if (a == "throwable") player().weapon = 0xAABBCC01;
+        else if (a == "unknown") player().weapon = 0xDEAD0001;
         else player().weapon = 0;
         tick();
     } else if (c == "shove") {
@@ -1677,6 +1757,12 @@ int command(const char* line) {
         else if (a == "payroll-toasts") {
             for (size_t i = g_mark; i < g_lines.size(); i++)
                 if (g_lines[i].find("No units dispatched") != std::string::npos) is += 1;
+        }
+        else if (a == "learned-lines") {
+            for (size_t i = g_mark; i < g_lines.size(); i++)
+                if (g_lines[i].find("[CorruptCops] learned robbery=") != std::string::npos &&
+                    g_lines[i].find("[Kerosene]") == std::string::npos)
+                    is += 1;
         }
         else if (a == "clean") { const std::string left = leftovers(); return left.empty() ? 0 : failed("the mod leaves behind: " + left); }
         else if (a == "near" || a == "far") {

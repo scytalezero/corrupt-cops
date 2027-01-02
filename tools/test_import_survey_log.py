@@ -337,6 +337,166 @@ def main() -> int:
         if ped_report["samples"] != 2:
             return fail("survey-ped lines were treated as survey samples")
 
+        learned_line = (
+            "[17:41:43.691] [CorruptCops] learned robbery=0x9df37065 interior=0xa895cc2 "
+            "room=0xd565a9e0 row=stash_house\n"
+        )
+        echo_line = (
+            "[17:41:43.691] [Kerosene] addon corruptcops.main: [CorruptCops] learned "
+            "robbery=0x9df37065 interior=0xa895cc2 room=0xd565a9e0 row=stash_house\n"
+        )
+        one_learned = tmp_path / "learned-one.log"
+        one_learned.write_text(learned_line + echo_line + learned_line, encoding="utf-8")
+        learned_loc = tmp_path / "learned-locations.json"
+        learned_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        learned_before = learned_loc.read_text(encoding="utf-8")
+        one_learned_run = run([str(one_learned), "--locations", str(learned_loc), "--promote-learned"])
+        if one_learned_run.returncode != 0:
+            print(one_learned_run.stdout)
+            print(one_learned_run.stderr, file=sys.stderr)
+            return fail("learned dry-run crashed")
+        if learned_loc.read_text(encoding="utf-8") != learned_before:
+            return fail("learned dry-run wrote locations.json")
+        one_learned_report = json.loads(one_learned_run.stdout)
+        stash_learned = next(item for item in one_learned_report["learned"] if item.get("id") == "stash_house")
+        if stash_learned.get("sightings") != 1 or stash_learned.get("promote"):
+            return fail("one encounter promoted learned keys")
+        if stash_learned.get("lines") != 2:
+            return fail("Kerosene echo was counted as a learned sighting")
+
+        two_sessions = tmp_path / "learned-two.log"
+        two_sessions.write_text(learned_line, encoding="utf-8")
+        two_learned = run(
+            [str(one_learned), str(two_sessions), "--locations", str(learned_loc), "--promote-learned"]
+        )
+        if two_learned.returncode != 0:
+            print(two_learned.stdout)
+            print(two_learned.stderr, file=sys.stderr)
+            return fail("two-session learned dry-run crashed")
+        two_report = json.loads(two_learned.stdout)
+        stash_two = next(item for item in two_report["learned"] if item.get("id") == "stash_house")
+        if stash_two.get("sightings") != 2 or not stash_two.get("promote"):
+            return fail("two sessions did not propose learned promotion")
+
+        two_encounters = tmp_path / "learned-gap.log"
+        two_encounters.write_text(
+            learned_line
+            + "[17:43:00.000] [CorruptCops] learned robbery=0x9df37065 interior=0xa895cc2 "
+            "room=0xd565a9e0 row=stash_house\n",
+            encoding="utf-8",
+        )
+        gap_run = run([str(two_encounters), "--locations", str(learned_loc), "--promote-learned"])
+        gap_report = json.loads(gap_run.stdout)
+        stash_gap = next(item for item in gap_report["learned"] if item.get("id") == "stash_house")
+        if stash_gap.get("sightings") != 2 or not stash_gap.get("promote"):
+            return fail("two encounters 60 s apart did not propose learned promotion")
+
+        apply_learned_run = run(
+            [str(one_learned), str(two_sessions), "--locations", str(learned_loc), "--promote-learned", "--apply"]
+        )
+        if apply_learned_run.returncode != 0:
+            print(apply_learned_run.stdout)
+            print(apply_learned_run.stderr, file=sys.stderr)
+            return fail("learned apply crashed")
+        learned_after = json.loads(learned_loc.read_text(encoding="utf-8"))
+        stash_after = next(row for row in learned_after["locations"] if row["id"] == "stash_house")
+        if stash_after["match"]["robbery_location_hash"] != "0x9df37065":
+            return fail("learned apply did not store the robbery hash as a live key")
+        if stash_after["match"]["interior_name_hash"] != "0xa895cc2":
+            return fail("learned apply did not store the interior hash as a live key")
+        if stash_after["match"]["room_key"] != "0xd565a9e0":
+            return fail("learned apply did not store the room key")
+
+        owned = json.loads(LOCATIONS.read_text(encoding="utf-8"))
+        owned["locations"].append(
+            {
+                "id": "test_legit_shop",
+                "class": "legit",
+                "match": {
+                    "robbery_location_hash": "0x11223344",
+                    "interior_name_hash": "0x55667788",
+                    "room_key": None,
+                },
+                "candidate_keys": {"robbery_location_hash": "0xaabbccdd", "interior_name_hash": ["0xeeff0011"]},
+            }
+        )
+        owned_loc = tmp_path / "owned-locations.json"
+        owned_loc.write_text(json.dumps(owned), encoding="utf-8")
+
+        def learned_pair(robbery: str, interior: str, row: str) -> tuple[Path, Path]:
+            line = (
+                f"[17:41:43.691] [CorruptCops] learned robbery={robbery} interior={interior} "
+                f"room=0x1 row={row}\n"
+            )
+            first = tmp_path / f"{row}-{robbery}-a.log"
+            second = tmp_path / f"{row}-{robbery}-b.log"
+            first.write_text(line, encoding="utf-8")
+            second.write_text(line, encoding="utf-8")
+            return first, second
+
+        legit_robbery_logs = learned_pair("0x11223344", "0xabc0001", "brooks_boatworks")
+        legit_robbery = run(
+            [str(legit_robbery_logs[0]), str(legit_robbery_logs[1]), "--locations", str(owned_loc), "--promote-learned"]
+        )
+        legit_robbery_item = next(
+            item for item in json.loads(legit_robbery.stdout)["learned"] if item.get("id") == "brooks_boatworks"
+        )
+        if legit_robbery_item.get("promote"):
+            return fail("a legit-owned robbery hash was promoted")
+        if not any("reject robbery 0x11223344" in note and "test_legit_shop" in note for note in legit_robbery_item.get("notes", [])):
+            return fail("legit-owned robbery rejection did not name the hash and owning row")
+
+        legit_interior_logs = learned_pair("0xabc0002", "0x55667788", "brooks_boatworks")
+        legit_interior = run(
+            [str(legit_interior_logs[0]), str(legit_interior_logs[1]), "--locations", str(owned_loc), "--promote-learned"]
+        )
+        legit_interior_item = next(
+            item for item in json.loads(legit_interior.stdout)["learned"] if item.get("id") == "brooks_boatworks"
+        )
+        if legit_interior_item.get("promote"):
+            return fail("a legit-owned interior hash was promoted")
+        if not any("reject interior 0x55667788" in note and "test_legit_shop" in note for note in legit_interior_item.get("notes", [])):
+            return fail("legit-owned interior rejection did not name the hash and owning row")
+
+        candidate_logs = learned_pair("0xaabbccdd", "0xabc0003", "brooks_boatworks")
+        candidate_run = run(
+            [str(candidate_logs[0]), str(candidate_logs[1]), "--locations", str(owned_loc), "--promote-learned"]
+        )
+        candidate_item = next(
+            item for item in json.loads(candidate_run.stdout)["learned"] if item.get("id") == "brooks_boatworks"
+        )
+        if candidate_item.get("promote"):
+            return fail("a candidate hash on another row was promoted")
+        if not any("reject robbery 0xaabbccdd" in note and "test_legit_shop" in note for note in candidate_item.get("notes", [])):
+            return fail("candidate-hash rejection did not name the hash and owning row")
+
+        clean_logs = learned_pair("0xabc1001", "0xabc1002", "brooks_boatworks")
+        clean_before = owned_loc.read_text(encoding="utf-8")
+        clean_run = run(
+            [str(clean_logs[0]), str(clean_logs[1]), "--locations", str(owned_loc), "--promote-learned"]
+        )
+        clean_item = next(item for item in json.loads(clean_run.stdout)["learned"] if item.get("id") == "brooks_boatworks")
+        if not clean_item.get("promote"):
+            return fail("a clean learned hash was not promoted")
+        if owned_loc.read_text(encoding="utf-8") != clean_before:
+            return fail("clean learned dry-run wrote locations.json")
+        reject_apply = run(
+            [
+                str(legit_robbery_logs[0]),
+                str(legit_robbery_logs[1]),
+                "--locations",
+                str(owned_loc),
+                "--promote-learned",
+                "--apply",
+            ]
+        )
+        if reject_apply.returncode != 0:
+            return fail("rejected learned apply crashed")
+        owned_after = json.loads(owned_loc.read_text(encoding="utf-8"))
+        brooks_after = next(row for row in owned_after["locations"] if row["id"] == "brooks_boatworks")
+        if (brooks_after.get("match") or {}).get("robbery_location_hash") == "0x11223344":
+            return fail("rejected learned apply wrote a legit-owned robbery hash")
+
         missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
         if missing.returncode == 0:
             return fail("missing locations path succeeded")

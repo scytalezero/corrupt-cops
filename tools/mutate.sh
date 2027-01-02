@@ -198,19 +198,13 @@ replace "$LOCATIONS" \
 run_tests || true
 report l "bypass verification gate"
 
-# m: cop native unreadable treated as eligible for a brawl
+# m: cop native unreadable fails closed
 restore
 replace "$POLICY" \
-  '                                    c.copNativeOk && !c.copNative && !c.dead;' \
-  '                                    !c.copNative && !c.dead;'
-replace "$POLICY" \
-  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
-  '                             !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;'
-replace "$POLICY" \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
-  '        if (c.kind == TargetKind::Ped && (c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
+  '    if (!c.copNativeOk && kCopNativeUnreadableStaysVanilla) return true;' \
+  '    if (!c.copNativeOk) return true;'
 run_tests || true
-report m "cop native unreadable treated as eligible"
+report m "cop native unreadable fails closed"
 
 # n: cop native true treated as eligible
 restore
@@ -218,11 +212,8 @@ replace "$PLUGIN" \
   '    if (pedCopNative(ped)) return Role::Cop;' \
   '    if (pedCopNative(ped)) return Role::Civilian;'
 replace "$POLICY" \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
-replace "$POLICY" \
-  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
-  '                             c.copNativeOk && c.role != Role::Cop && c.role != Role::GuardLaw;'
+  '    if (c.role == Role::Cop || c.role == Role::GuardLaw || c.copNative) return true;' \
+  '    if (c.role == Role::Cop || c.role == Role::GuardLaw) return true;'
 run_tests || true
 report n "cop native true treated as eligible"
 
@@ -238,7 +229,7 @@ report o "brawl death made immune"
 # p: weapon fight made immune
 restore
 replace "$POLICY" \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&' \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) &&' \
   '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped &&'
 run_tests || true
 report p "weapon fight made immune"
@@ -246,11 +237,11 @@ report p "weapon fight made immune"
 # q: vehicle hit made immune
 restore
 replace "$POLICY" \
-  '        if (c.attack == Attack::MeleeWeapon || c.attack == Attack::Gun || c.attack == Attack::Vehicle)' \
-  '        if (false && (c.attack == Attack::MeleeWeapon || c.attack == Attack::Gun || c.attack == Attack::Vehicle))'
+  '        if (c.attack == Attack::Gun || c.attack == Attack::Vehicle || c.attack == Attack::Other)' \
+  '        if (false && (c.attack == Attack::Gun || c.attack == Attack::Vehicle || c.attack == Attack::Other))'
 replace "$POLICY" \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && c.attack == Attack::Unarmed &&' \
-  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && (c.attack == Attack::Unarmed || c.attack == Attack::Vehicle) &&'
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && brawlAttack(c.attack) &&' \
+  '        const bool brawlOn = settings.brawls && c.kind == TargetKind::Ped && (brawlAttack(c.attack) || c.attack == Attack::Vehicle) &&'
 run_tests || true
 report q "vehicle hit made immune"
 
@@ -271,11 +262,8 @@ report s "legit-shop robbery made immune"
 # t: drop the Cop/GuardLaw role check so a false cop native can override a law role
 restore
 replace "$POLICY" \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative)) {'
-replace "$POLICY" \
-  '                             c.copNativeOk && !c.copNative && c.role != Role::Cop && c.role != Role::GuardLaw;' \
-  '                             c.copNativeOk && !c.copNative;'
+  '    if (c.role == Role::Cop || c.role == Role::GuardLaw || c.copNative) return true;' \
+  '    if (c.copNative) return true;'
 run_tests || true
 report t "drop Cop/GuardLaw role check on brawls"
 
@@ -307,7 +295,7 @@ replace "$POLICY" \
   '        if (phantom && brawlContext) {' \
   '        if (false && phantom && brawlContext) {'
 replace "$POLICY" \
-  '        if (c.theft && !(phantom && brawlContext)) theft = true;' \
+  '        if (c.theft && !((phantom || unknownInteriorBrawl) && brawlContext)) theft = true;' \
   '        if (c.theft) theft = true;'
 run_tests || true
 report w "phantom filter removed"
@@ -444,8 +432,8 @@ report ag "legit-robbery Place resolves criminal"
 # ah: cop-in-tick no longer vetoes
 restore
 replace "$POLICY" \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
-  '        if (false && c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
+  '        if (copBlocks(c)) {' \
+  '        if (false && copBlocks(c)) {'
 run_tests || true
 report ah "cop-in-tick no longer vetoes"
 
@@ -495,8 +483,8 @@ fi
 # ak: drop cop-before-faction ordering
 restore
 replace "$POLICY" \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
-  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw) && !inFactionUnion(db, c.faction)) {'
+  '        if (copBlocks(c)) {' \
+  '        if (copBlocks(c) && !inFactionUnion(db, c.faction)) {'
 run_tests || true
 report ak "drop cop-before-faction ordering"
 
@@ -563,6 +551,202 @@ replace "$POLICY" \
 replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
 run_tests || true
 report an "drop civilian-kill veto"
+
+# aq: unknown Place inside criminal bounds stays unmatched
+restore
+replace "$POLICY" \
+  '        loc = findUnknownPlaceBounds(db, c.robbery, c.interior, c.x, c.y, c.z, s.strictness != Strictness::Strict, tie);' \
+  '        loc = nullptr;'
+replace "$PLUGIN" \
+  '            loc = findUnknownPlaceBounds(g_db, c.robbery, c.interior, c.x, c.y, c.z, true, tie);' \
+  '            loc = nullptr;'
+run_tests || true
+report aq "drop unknown Place bounds fallback"
+
+# ar: unknown Place resolves to a front
+restore
+replace "$LOCATIONS" \
+  '        if (loc.klass != "criminal" || loc.illegalOperation) continue;' \
+  '        if (loc.klass != "criminal") continue;'
+replace "$LOCATIONS" \
+  '    if (insideFrontBounds(db, x, y, z, grounds)) return nullptr;' \
+  '    if (false && insideFrontBounds(db, x, y, z, grounds)) return nullptr;'
+run_tests || true
+report ar "unknown Place resolves to a front"
+
+# as: neighbour bounds cover a front Place
+restore
+replace "$LOCATIONS" \
+  '    if (insideFrontBounds(db, x, y, z, grounds)) return nullptr;' \
+  '    if (false && insideFrontBounds(db, x, y, z, grounds)) return nullptr;'
+run_tests || true
+report as "neighbour bounds cover a front Place"
+
+# at: union label keeps the first same-faction row
+restore
+replace "$LOCATIONS" \
+  '        if (catOn && policyAllows(loc) && (!bestOn || d + 0.05f < bestOnD)) {' \
+  '        if (catOn && policyAllows(loc) && !bestOn) {'
+run_tests || true
+report at "union label keeps the first same-faction row"
+
+# au: learned keys promote after one sighting
+restore
+replace "$IMPORT" \
+  '        elif sightings < 2:' \
+  '        elif sightings < 1:'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  au  learned keys promote after one sighting"
+  survived=$((survived + 1))
+else
+  echo "KILLED    au  learned keys promote after one sighting"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# av: learned log repeats every tick
+restore
+replace "$POLICY" \
+  '    for (const std::string& seen : learnedSeen_)
+        if (seen == line) return;
+    learnedSeen_.push_back(line);
+    learnedNew_.push_back(line);' \
+  '    learnedNew_.push_back(line);'
+run_tests || true
+report av "learned log repeats every tick"
+
+# aw: keyless faction-0 brawl target still vetoes
+restore
+replace "$POLICY" \
+  '            const bool brawlPed = c.kind == TargetKind::Ped && brawlAttack(c.attack);
+            const bool bumped = c.kind == TargetKind::Vehicle;
+            if (brawlPed || bumped) {' \
+  '            const bool brawlPed = false;
+            const bool bumped = false;
+            if (brawlPed || bumped) {'
+run_tests || true
+report aw "keyless faction-0 brawl target still vetoes"
+
+# ax: unknown interior during a brawl still vetoes
+restore
+replace "$POLICY" \
+  '            unknownInteriorBrawl = !inside && !tie;' \
+  '            unknownInteriorBrawl = false;'
+run_tests || true
+report ax "unknown interior during a brawl still vetoes"
+
+# ay: death during a brawl made immune
+restore
+replace "$POLICY" \
+  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
+  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
+replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+run_tests || true
+report ay "death during a brawl made immune"
+
+# az: bat counted as a gun
+restore
+replace "$PLUGIN" \
+  '    if (group == kGroupMelee) return Attack::MeleeWeapon;' \
+  '    if (group == kGroupMelee) return Attack::Gun;'
+run_tests || true
+report az "bat counted as a gun"
+
+# ba: pistol counted as melee
+restore
+replace "$PLUGIN" \
+  '    if (firearmGroup(group)) return Attack::Gun;' \
+  '    if (firearmGroup(group)) return Attack::MeleeWeapon;'
+run_tests || true
+report ba "pistol counted as melee"
+
+# bb: unknown weapon group fails closed
+restore
+replace "$POLICY" \
+  '    return attack == Attack::Unarmed || attack == Attack::MeleeWeapon || attack == Attack::Unknown;' \
+  '    return attack == Attack::Unarmed || attack == Attack::MeleeWeapon;'
+run_tests || true
+report bb "unknown weapon group fails closed"
+
+# bc: throwable treated as melee
+restore
+replace "$PLUGIN" \
+  '    if (group == kGroupThrown) return Attack::Other;' \
+  '    if (group == kGroupThrown) return Attack::MeleeWeapon;'
+run_tests || true
+report bc "throwable treated as melee"
+
+# bd: ignore Cop/GuardLaw role when the cop native is unreadable
+restore
+replace "$POLICY" \
+  '    if (c.role == Role::Cop || c.role == Role::GuardLaw || c.copNative) return true;' \
+  '    if ((c.copNativeOk && (c.role == Role::Cop || c.role == Role::GuardLaw)) || c.copNative) return true;'
+run_tests || true
+report bd "ignore law role when cop native is unreadable"
+
+# be: unreadable loot state fails closed
+restore
+replace "$POLICY" \
+  '            lastWhy = c.stateReadable ? "looting a knocked-out ped" : "loot state unreadable, allowed";' \
+  '            if (!c.stateReadable) { sawVanilla = true; allImmune = false; lastWhy = "loot state unreadable"; logDecision(&c, "none", lastWhy); continue; }
+            lastWhy = "looting a knocked-out ped";'
+run_tests || true
+report be "unreadable loot state fails closed"
+
+# bf: known firearm counted as a brawl
+restore
+replace "$PLUGIN" \
+  '    if (firearmGroup(group)) return Attack::Gun;' \
+  '    if (firearmGroup(group)) return Attack::Unknown;'
+run_tests || true
+report bf "known firearm counted as a brawl"
+
+# bg: Place-only legit key loses to the nearest criminal row
+restore
+replace "$POLICY" \
+  '    if (loc && loc->klass != "criminal") {' \
+  '    if (loc && loc->klass != "criminal" && c.kind != TargetKind::Place) {'
+replace "$LOCATIONS" \
+  '    if (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior)) return nullptr;' \
+  '    if (false && (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior))) return nullptr;'
+run_tests || true
+report bg "Place-only legit key loses to nearest row"
+
+# bh: unknown Place bounds keep the first overlapping row
+restore
+replace "$LOCATIONS" \
+  '        if (!best || d + 0.05f < bestD) {' \
+  '        if (!best) {'
+replace "$LOCATIONS" \
+  '    if (tie) return nullptr;' \
+  '    if (false && tie) return nullptr;'
+run_tests || true
+report bh "unknown Place bounds keep the first overlapping row"
+
+# bi: loot ignores the brawl toggle
+restore
+replace "$POLICY" \
+  '            if (!settings.brawls) {' \
+  '            if (false && !settings.brawls) {'
+run_tests || true
+report bi "loot ignores the brawl toggle"
+
+# bj: learned promotion drops the foreign-hash check
+restore
+replace "$IMPORT" \
+  '            rejected = learned_hash_rejections(data, item["row"], proposal["learned"])' \
+  '            rejected = []'
+replace "$IMPORT" \
+  '        if learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):' \
+  '        if False and learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  bj  learned promotion drops the foreign-hash check"
+  survived=$((survived + 1))
+else
+  echo "KILLED    bj  learned promotion drops the foreign-hash check"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
 
 restore
 echo "killed $killed  survived $survived"
