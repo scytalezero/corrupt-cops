@@ -4,19 +4,19 @@
 |---|---|
 | **What it does** | In free roam, police ignore crimes against criminal-owned places, listed gang members anywhere, and non-lethal fist fights and melee-weapon fights with NPCs other than cops. The master switch starts off |
 | **Where it is in the game** | F4 > Addons > Corrupt Cops |
-| **Options** | Corrupt Cops enabled (off). Gang hideouts (on). Criminal businesses (on). Brawls don't draw stars (on). Gang members anywhere (on). Spillover radius 40 m. Spillover grace time 10 s. Strictness Normal. Feedback Notice. Debug overlay (off). Survey mode (off). Log this spot. Teleport to next spot-check place. Reset to defaults. Status rows |
+| **Options** | Corrupt Cops enabled (off). Gang hideouts (on). Criminal businesses (on). Brawls don't draw stars (on). Gang members anywhere (on). Spillover radius 40 m. Spillover grace time 10 s. Strictness Normal. Feedback Notice. Debug overlay (off). Survey mode (off). Presence log (on). Log this spot. Teleport to next spot-check place. Reset to defaults. Status rows |
 | **Keys** | Survey log hotkey, default U, rebindable in Kerosene Settings > Hotkeys |
 | **What it changes in the game** | Wanted-level script block and incident dispatch, only while an immune crime is active and the master switch is on. Released on disable, Turn Everything Off, death and reload. Survey mode is read-only. Survey teleport only moves the player |
 | **Files it installs** | `CorruptCops.asi` and `locations.json`, in the mods folder |
 | **How to remove it** | Delete those files. Settings are in `Kerosene\addons\corruptcops.main` |
-| **Version** | 0.3.5 |
+| **Version** | 0.3.6 |
 | **Unverified functions it uses** | Robbery-location, interior, wanted-incident, wanted-block, faction, guard, death and robber-component natives listed in `docs/research-phase1.md`. Each miss falls back to vanilla. Survey also reads `VI_GET_ROBBERY_LOCATION_NEAR_COORDS` and `VI_GET_ROBBERY_LOCATION_DATA` (inferred). Ground probe uses `GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD` |
 
 ## Quality control
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 172 of 172 tests passed (165 of them from tests.txt) | 2027-01-02 |
+| Builds and passes `build.cmd` | Völund | 211 of 211 tests passed (204 of them from tests.txt) | 2027-01-02 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -45,6 +45,14 @@
 - Accepted gap: a keyless damaged car during a held outdoor brawl is ignored. Bryan accepted at 14:55 that a mugging or car theft during an outdoor brawl can go unpunished. The 18:02 fail-open rule covers the same case, because the mod cannot tell a bump from a steal when the car has no robbery or interior key.
 - `tools/import_survey_log.py --promote-learned` proposes live keys after 2 distinct sessions or encounters. Session is the log file. Encounter is a run of learned lines for that key set with no gap of 60 s or more. Promotion is refused when a learned robbery or interior hash already belongs to another row's match keys or candidate keys.
 - Loot immunity follows the **Brawls don't draw stars** toggle. Off means looting stays vanilla.
+- Presence log is a read-only probe. Default on. It writes only while **Corrupt Cops enabled** and **Debug overlay** are also on. It never changes immunity or vanilla decisions. Scan radius 100 m, nearest 80 peds, tracking table 64 slots, no per-frame heap. If the table fills, one `presence-cap slots=64` line is written. Out of combat it scans every 2 s and logs on a count change or at most every 10 s. Combat, wanted, a hostile nearby ped, a tracked body, or the 60 s tail after a death or knockout scans every 1 s and logs on change. A crime or star event forces one line at once. `pedFaction` still falls back to the relationship group, including on dead peds. `0x2836dad` and `0x0` count as civilians. Cops win over a listed gang faction. `gangpct = round(100*gang/total)`, or 0 when total is 0. The player is excluded. Dead and knocked-out peds stay in the total and in their class. Presence lines also carry the top 5 relationship-group counts as `rel 0xhash:count`, and a `seq=` number.
+- Wanted changes log as `wanted from=a to=b t=… seq=…` on the same millisecond clock as the other presence lines. Death is logged before the wanted change on the same tick, so a kill that raises stars can be ordered.
+- Each dead or knocked-out ped writes `presence-body faction=0x… rel=0x… readable=0/1 age=Ns seq=…` once per second until it despawns, then one `presence-despawn` line. `readable=1` means the faction and relationship-group reads succeeded. A ped with no model is `readable=0`.
+- Robbery and alarm events use the existing hooks `VI_GET_ROBBERY_LOCATION_OF_PED`, `GET_INTERIOR_FROM_ENTITY`, `GET_INTERIOR_LOCATION_AND_NAMEHASH`, `GET_ROOM_KEY_FROM_ENTITY` and `VI_IS_ROBBERY_LOCATION_ALARM_ACTIVE`. Each new robbery key set logs `presence-event kind=robbery ... match=<row|none>`. An active alarm logs `kind=alarm`. Match is a live robbery or interior row only; an unmatched legit-shop hash still logs its keys with `match=none`.
+- Combat mode uses `GET_PLAYER_WANTED_LEVEL` (verified-medium, tested in this game), `IS_PED_IN_MELEE_COMBAT` and `IS_PED_IN_COMBAT` (corroborated; the notebook saw combat reads in this game), and `GET_RELATIONSHIP_BETWEEN_PEDS` (corroborated, not run in this project). Relationship 4 or 5 counts as hostile. A relationship outside 0-5 fails toward more logging. A missed combat read can only delay the 1 s cadence; it does not change a decision.
+- `WAS_PED_KNOCKED_OUT` is corroborated in the ViceHook table and unnamed in native-db. It has not been run in this game. The fake game treats health 1-39 as knocked out. A dead ped is counted as dead, not knocked out. If the native is wrong in the real game, `ko=` can be wrong; decisions stay unchanged.
+- `worldGetNear` is probable, not tested in this game. The probe reads faction on every returned ped, including dead ones. If the real pool drops dead peds, the log will show a count drop or `presence-despawn`.
+- An all-zero learned key set, and a room-only key with robbery 0 and interior 0, is not logged as learned and is not a sighting. Existing design already said a room key alone does not promote. The Place can still resolve by bounds. `tools/import_survey_log.py` rejects those learned lines with a logged reason.
 
 ## To see in the game
 
@@ -65,9 +73,12 @@ What the made-up game can't prove. All of it goes in one game session. Real in-g
 - Kolt Stash House raid: gang targets labelled stash_house, unknown Place keys inside the grounds, no stars.
 - Street brawl: punch a civilian, bump a car or hit a faction-0 ped unarmed, no stars. Kill, draw a gun, rob with a robbery hash, or hit a cop: stars. Accepted gap: a keyless car theft during that outdoor brawl can also go unpunished.
 - Off-duty cop and shop guard cop-native readings are still open.
+- Presence log: master switch on, Debug overlay on, Presence log on. Stand near mixed peds. The log writes `presence t=...` with total, gang, otherfaction, civ, cop, dead, ko, gangpct, r50, faction counts, `rel 0x...` counts and `seq=`. A crime or star writes a line at once. Out of combat, unchanged counts stay quiet until 10 s. In combat or wanted, a count change can log every 1 s. A wanted change writes `wanted from=a to=b t=... seq=...`. Kill or knock out a nearby ped: `presence-death faction=0x... listed=0/1 cop=0/1 dist=... seq=...`, then `presence-body ... age=Ns` once a second until despawn. After the last death or knockout, the 1 s cadence holds for 60 s. A vanished body writes `presence-despawn`. Rob a shop or trip an alarm: `presence-event kind=robbery|alarm` with the live keys, even when `match=none`. Turning Presence log off, Debug overlay off, or the master switch off stops the lines. Stars and immunity stay as they were with the probe off.
+- After this zero-key fix: a Place with robbery `0x0` and interior `0x0` inside criminal bounds must not write `learned robbery=0x0 interior=0x0`.
 
 ## Changes
 
+- 0.3.6: Read-only presence probe with combat cadence, death/knockout/despawn lines, and a 60 s tail. All-zero and room-only learned keys are not logged or imported.
 - 0.3.5: Session 5 unknown Place keys inside criminal bounds, nearest gang-anywhere label, learned-key log and importer, brawl hold ignores a keyless faction-0 ped or bumped vehicle.
 - 0.3.4: Session 4 Kingpin Place and room fix, Bryan's larger zones and room-optional non-fronts, Kingpin robbery `0xf30fd614` live, listed gang members star-free anywhere, one immunity notice per encounter with a 60 s cooldown.
 - 0.3.3: Bryan's listed-gang-in-verified-bounds rule. Weed Grow grounds tightened to 35 m. M7 Compound stays at 75 m.

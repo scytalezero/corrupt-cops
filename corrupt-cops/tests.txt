@@ -8,6 +8,7 @@ check row "Gang hideouts" on
 check row "Criminal businesses" on
 check row "Gang members anywhere" on
 check row "Survey mode" off
+check row "Presence log" on
 
 test: missing locations file stays vanilla
 row "Corrupt Cops enabled" on
@@ -1785,4 +1786,463 @@ loot knock
 wait 1
 check wanted 1
 expect "brawl toggle off"
+
+test: presence log starts on and stays silent without the debug overlay
+locations hideout
+check row "Presence log" on
+row "Corrupt Cops enabled" on
+stranger holder
+wait 3
+expect-not "presence t="
+expect-not "presence-death"
+
+test: presence log off writes nothing even with debug overlay
+locations hideout
+row "Presence log" off
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+wait 3
+expect-not "presence t="
+
+test: master switch off skips the presence scan
+locations hideout
+row "Debug overlay" on
+stranger holder
+wait 3
+expect-not "presence t="
+
+test: presence classifies a listed gang member and excludes the player
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+expect "presence t="
+expect "total=1 gang=1(listed) otherfaction=0 civ=0 cop=0"
+expect "gangpct=100"
+expect "0x15ec0179:1:listed"
+expect-not "total=2"
+
+test: presence counts 0x0 and 0x2836dad as civilians
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unknown
+stranger civhash
+wait 2
+expect "total=2 gang=0(listed) otherfaction=0 civ=2 cop=0"
+expect "gangpct=0"
+
+test: presence counts an unlisted junkie faction as otherfaction
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger junkie
+wait 2
+expect "total=1 gang=0(listed) otherfaction=1 civ=0 cop=0"
+expect "0x77fb9d19:1"
+expect-not "0x77fb9d19:1:listed"
+
+test: a cop with a listed gang faction counts as cop
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger koltcop
+wait 2
+expect "total=1 gang=0(listed) otherfaction=0 civ=0 cop=1"
+expect "gangpct=0"
+expect-not "gang=1(listed)"
+
+test: presence percentage is 0 when nobody is nearby
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+wait 1
+expect "presence t="
+expect "total=0 gang=0(listed) otherfaction=0 civ=0 cop=0 dead=0 ko=0 gangpct=0"
+expect "r50: total=0 gang=0 civ=0 gangpct=0"
+
+test: presence percentage rounds and r50 is the 50 m subset
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+stranger civhash
+stranger civhash
+wait 2
+expect "total=3 gang=1(listed) otherfaction=0 civ=2 cop=0"
+expect "gangpct=33"
+stranger civhash
+shove-last 60
+wait 2
+expect "total=4 gang=1(listed)"
+expect "r50: total=3 gang=1 civ=2 gangpct=33"
+
+test: presence counts dead and knocked-out peds in total and class
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+stranger civhash
+wait 2
+knock-last
+wait 2
+expect "ko=1"
+expect "dead=0"
+expect "civ=1"
+finish-role kolt
+wait 2
+expect "dead=1"
+expect "gang=1(listed)"
+expect "0x15ec0179:1:listed"
+
+test: a dead ped is still counted and its faction is read
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+finish
+wait 2
+expect "dead=1"
+expect "gang=1(listed)"
+expect "0x15ec0179:1:listed"
+
+test: presence throttle suppresses unchanged counts and heartbeats at 10 s
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+wait 2
+mark
+wait 4
+check presence-lines 0
+wait 7
+check presence-lines 1
+
+test: a crime event forces a presence line at once
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+wait 2
+mark
+punch
+expect "presence t="
+check presence-lines 1
+
+test: a star event forces a presence line at once
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+wait 2
+mark
+wanted 2
+expect "presence t="
+check wanted 2
+
+test: combat switches presence to the 1 s cadence
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+punch
+wait 1
+mark
+stranger kolt
+wait 1
+expect "gang=1(listed)"
+check presence-lines 1
+
+test: wanted switches presence to the 1 s cadence
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+wanted 2
+wait 1
+mark
+stranger kolt
+wait 1
+expect "gang=1(listed)"
+
+test: a hostile ped switches presence to the 1 s cadence
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+fight
+wait 1
+mark
+stranger kolt
+wait 1
+expect "gang=1(listed)"
+
+test: out of combat the 10 s cap still applies
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger holder
+wait 2
+calm
+mark
+wait 4
+check presence-lines 0
+wait 7
+check presence-lines 1
+
+test: a death line carries faction listed cop and dist
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+finish
+wait 2
+expect "presence-death faction=0x15ec0179 listed=1 cop=0 dist="
+
+test: a cop death line is marked cop and not listed
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger cop
+wait 2
+finish
+wait 2
+expect "presence-death faction=0xc0ffee02 listed=0 cop=1 dist="
+
+test: a cop with a listed gang faction dies as a cop and not as listed
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger koltcop
+wait 2
+finish
+wait 2
+expect "presence-death faction=0x15ec0179 listed=0 cop=1 dist="
+
+test: ko then death of the same ped logs two transitions and no duplicate
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+mark
+knock
+wait 2
+check presence-death-lines 1
+expect "presence-death faction=0x15ec0179 listed=1 cop=0 dist="
+finish
+wait 2
+check presence-death-lines 2
+wait 3
+check presence-death-lines 2
+
+test: the 60 s tail keeps the 1 s cadence then returns to normal
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+finish
+calm
+wanted 0
+wait 2
+mark
+stranger civhash
+wait 1
+expect "civ=1"
+wait 61
+calm
+wanted 0
+vanish-role kolt
+wait 3
+mark
+stranger civhash
+wait 1
+check presence-lines 0
+wait 2
+check presence-lines 1
+
+test: a vanished body logs presence-despawn
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+finish
+wait 2
+mark
+vanish
+wait 2
+expect "presence-despawn faction=0x15ec0179 listed=1 cop=0 dist="
+
+test: presence probe on does not change a street brawl
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" on
+stranger civilian
+punch
+wait 1
+check wanted 0
+
+test: presence probe off does not change a street brawl
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" off
+stranger civilian
+punch
+wait 1
+check wanted 0
+
+test: presence probe on does not change a cop attack
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" on
+stranger cop
+punch
+wait 1
+check wanted 1
+
+test: presence probe off does not change a cop attack
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" off
+stranger cop
+punch
+wait 1
+check wanted 1
+
+test: presence probe on does not change a hideout holder crime
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" on
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+shoot
+wait 1
+check wanted 0
+
+test: presence probe off does not change a hideout holder crime
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" off
+stranger holder
+place 0xAAA1 0xBBB1 0xCCC1
+shoot
+wait 1
+check wanted 0
+
+test: an all-zero learned key set is not logged
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+mark
+place 0x0 0x0 0x0
+theft
+wait 1
+check learned-lines 0
+expect-not "learned robbery=0x0 interior=0x0"
+
+test: a room-only learned key set is not logged
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+mark
+place 0x0 0x0 0x99
+theft
+wait 1
+check learned-lines 0
+expect-not "learned robbery=0x0 interior=0x0"
+
+test: a wanted change logs once and after the death that caused it
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civilian
+wait 2
+mark
+finish
+wait 2
+expect "presence-death faction="
+expect "wanted from=0 to=1 t="
+check wanted-lines 1
+check death-before-wanted 1
+wait 2
+check wanted-lines 1
+
+test: a body line repeats each second with increasing age then despawns
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+wait 2
+finish
+wait 1
+expect "presence-body faction=0x15ec0179 rel=0x15ec0179 readable=1 age=0s"
+wait 1
+expect "presence-body faction=0x15ec0179 rel=0x15ec0179 readable=1 age=1s"
+mark
+vanish
+wait 2
+expect "presence-despawn faction=0x15ec0179"
+
+test: a body line marks unreadable faction and relationship reads
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger unreadcop
+wait 2
+finish
+wait 2
+expect "presence-body faction=0x"
+expect "readable=0"
+
+test: presence lines include top relationship-group counts
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger civhash
+wait 2
+expect "rel 0x2836dad:1"
+
+test: a robbery event with no match still logs its keys
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+mark
+place 0xDEAD 0xBEEF 0x11
+alarm on
+wait 1
+expect "presence-event kind=robbery robbery=0xdead interior=0xbeef room=0x11 match=none"
+expect "presence-event kind=alarm robbery=0xdead interior=0xbeef room=0x11 match=none"
+
+test: the body-table cap is logged once
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+crowd 65
+wait 2
+finish-all
+wait 2
+expect "presence-cap slots=64"
+mark
+wait 2
+expect-not "presence-cap slots=64"
+
+test: wanted and body logging do not change a street brawl
+locations hideout
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+row "Presence log" on
+stranger civilian
+punch
+wait 1
+check wanted 0
 

@@ -61,13 +61,13 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `kolt`, `koltcop`, `swat`, `army`, `civcoprel`, `unreadcop`, `unreadlaw` | A stranger with that role, for Corrupt Cops tests. `kolt` uses faction `0x15EC0179` from s3.log. `koltcop` is that faction with the cop native true. `unreadcop` has model 0 so the cop native counts as unreadable. `unreadlaw` is a Cop-role ped with that same unreadable native |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `kolt`, `koltcop`, `swat`, `army`, `civcoprel`, `unreadcop`, `unreadlaw`, `junkie`, `civhash` | A stranger with that role, for Corrupt Cops tests. `kolt` uses faction `0x15EC0179` from s3.log. `koltcop` is that faction with the cop native true. `unreadcop` has model 0 so the cop native counts as unreadable. `unreadlaw` is a Cop-role ped with that same unreadable native. `junkie` uses `0x77FB9D19`. `civhash` uses `0x2836DAD` |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
 | `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `empty-faction-bounds`, `brooks`, `kingpin`, `room-optional`, `front-room`, `compound-150`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `unverified-bounds`, `bounds-legit`, `front-bounds`, `overlap-nearest`, `overlap-tie`, `overlap-place-tie`, `overlap-faction`, `split-faction`, `survey`, `stash-s5`, `front-neighbour` |
 | `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
 | `weapon knife`, `bat`, `gun`, `throwable`, `unknown` | Sets the player's weapon. A later punch keeps that weapon. `unknown` is a weapon whose group cannot be read |
-| `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |
+| `shove 50`, `shove-last 50`, `calm`, `fight`, `finish`, `finish-all`, `finish-role holder`, `knock`, `knock-last`, `crowd 65`, `ram` | Moves the nearest or last stranger, stops combat, puts them back in combat, kills the nearest, every stranger, or a role, knocks the nearest or last stranger out, spawns a crowd, or rams them from a car |
 | `worldcar HASH`, `smash` | A world car appears, or the player damages it |
 | `crime-unknown`, `bump`, `timer N`, `alarm on` | An unidentified crime, a star rise between reads, a timer base, or a robbery alarm |
 | `vanish`, `vanish-role cop`, `vanish-last`, `theft` | The nearest stranger disappears, a stranger of that role disappears, the last stranger disappears, or a theft starts |
@@ -86,7 +86,7 @@ check in-car
 | `no-kerosene` | From here on, as if Kerosene weren't installed |
 | `mark` | `expect` looks only at what comes after this |
 | `expect "text"`, `expect-not "text"` | The transcript has, or hasn't, that text: `toast: `, `subtitle: `, `objective: `, `sound: `, `log: `, `native NAME(` |
-| `check peds 1` | Also `cars`, `objects`, `markers`, `sounds`, `objective`, `labels` (game texts changed): only what the mod made. Also, `money`, `health`, `wanted`, `payroll-toasts` (brawl/hideout notices after `mark`), `learned-lines` (learned-key log lines after `mark`) |
+| `check peds 1` | Also `cars`, `objects`, `markers`, `sounds`, `objective`, `labels` (game texts changed): only what the mod made. Also, `money`, `health`, `wanted`, `payroll-toasts` (brawl/hideout notices after `mark`), `learned-lines` (learned-key log lines after `mark`), `presence-lines`, `presence-death-lines`, `wanted-lines` and `death-before-wanted` (presence probe lines after `mark`) |
 | `check clean` | Nothing of the mod is left in the world |
 | `check near 8`, `check far 30` | The mod's nearest character is at most, or more than, that far |
 | `check in-car`, `check on-foot` | Is that character in the player's car |

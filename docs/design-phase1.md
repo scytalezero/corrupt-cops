@@ -159,6 +159,7 @@ Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, wit
 | Strictness | List | Normal | Strict / Normal / Loose | Yes | "Strict: only the core, no spillover. Loose: also their grounds and owned vehicles." |
 | Feedback | List | Notice | Off / Notice / Phone | Yes | "How the mod tells you the cops aren't coming." |
 | Debug overlay | Toggle | Off | On / Off | Yes | "Show the current location, its class, the reason and immunity." |
+| Presence log | Toggle | On | On / Off | Yes | "Read-only nearby-ped counts. Logs only while Debug overlay is on." |
 | Reset to defaults | Button | – | – | – | "Put every Corrupt Cops setting back to its default." |
 | Current location | Live text | – | – | – | e.g. "Old cannery: Criminal (gang hideout)" |
 | Immunity | Live text | – | – | – | e.g. "Immune: target is criminal-owned" |
