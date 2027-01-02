@@ -497,6 +497,30 @@ def main() -> int:
         if (brooks_after.get("match") or {}).get("robbery_location_hash") == "0x11223344":
             return fail("rejected learned apply wrote a legit-owned robbery hash")
 
+        zero_learned = tmp_path / "learned-zero.log"
+        zero_learned.write_text(
+            "[19:16:13.000] [CorruptCops] learned robbery=0x0 interior=0x0 room=0x0 row=june_warehouse\n"
+            "[19:16:14.000] [CorruptCops] learned robbery=0x0 interior=0x0 room=0x99 row=june_warehouse\n",
+            encoding="utf-8",
+        )
+        zero_loc = tmp_path / "zero-locations.json"
+        zero_loc.write_text(LOCATIONS.read_text(encoding="utf-8"), encoding="utf-8")
+        zero_before = zero_loc.read_text(encoding="utf-8")
+        zero_run = run([str(zero_learned), "--locations", str(zero_loc), "--promote-learned"])
+        if zero_run.returncode != 0:
+            print(zero_run.stdout)
+            print(zero_run.stderr, file=sys.stderr)
+            return fail("all-zero learned dry-run crashed")
+        if zero_loc.read_text(encoding="utf-8") != zero_before:
+            return fail("all-zero learned dry-run wrote locations.json")
+        if "reject learned" not in zero_run.stderr or "0x0" not in zero_run.stderr:
+            return fail("all-zero learned keys were not rejected with a logged reason")
+        zero_report = json.loads(zero_run.stdout)
+        if zero_report.get("learned"):
+            for item in zero_report["learned"]:
+                if item.get("promote") or item.get("sightings"):
+                    return fail("all-zero or room-only learned keys were counted as a sighting")
+
         missing = run([str(pass_log), "--locations", str(tmp_path / "no-such-locations.json")])
         if missing.returncode == 0:
             return fail("missing locations path succeeded")

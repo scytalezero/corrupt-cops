@@ -27,6 +27,9 @@ void Policy::reset() {
 }
 
 void Policy::noteLearned(uint64_t robbery, uint64_t interior, uint64_t room, const std::string& row) const {
+    // All-zero keys, and a room key with no robbery or interior, are not learnable.
+    // Existing design: a room key alone never promotes a row.
+    if (!robbery && !interior) return;
     char line[160];
     snprintf(line, sizeof line, "learned robbery=0x%llx interior=0x%llx room=0x%llx row=%s",
              static_cast<unsigned long long>(robbery), static_cast<unsigned long long>(interior),

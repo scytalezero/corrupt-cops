@@ -17,10 +17,11 @@
 #include "policy.h"
 #include "json.h"
 #include "survey.h"
+#include "presence.h"
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.5"
+#define MOD_VERSION "0.3.6"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -53,7 +54,7 @@ static int g_incidentOff;
 static char g_statusLocation[128] = "Unknown";
 static char g_statusImmunity[128] = "Off";
 static KeroItem g_rowEnabled, g_rowHideouts, g_rowBusiness, g_rowBrawls, g_rowGangAnywhere;
-static KeroItem g_rowSpill, g_rowGrace, g_rowStrict, g_rowFeedback, g_rowDebug, g_rowSurvey;
+static KeroItem g_rowSpill, g_rowGrace, g_rowStrict, g_rowFeedback, g_rowDebug, g_rowSurvey, g_rowPresence;
 static KeroHud g_hud;
 static char g_statusSurvey[128] = "Off";
 static char g_statusGangAnywhere[32] = "On";
@@ -99,6 +100,7 @@ static void restorePolice() {
     g_policy.reset();
     g_trackedN = 0;
     resetSurveyTeleport();
+    presenceReset();
 }
 
 static void setSurveyStatus(const char* text) {
@@ -360,6 +362,8 @@ static void loadLocations() {
 }
 
 static uint64_t pedFaction(Ped ped) {
+    // Decision path. The presence probe uses the same faction-then-relationship read
+    // and does not skip or zero a dead ped.
     const int faction = ENTITY::VI_GET_ENTITY_FACTION(ped);
     if (faction) return static_cast<uint64_t>(static_cast<uint32_t>(faction));
     return PED::GET_PED_RELATIONSHIP_GROUP_HASH(ped);
@@ -805,6 +809,7 @@ static void tickMod() {
         }
         tickSurveyTeleport(settings, nowMs);
         tickSurvey(settings, nowMs);
+        tickPresence(settings, g_db, nowMs, false, g_lawHashes);
         const KeroseneApiV1* kOff = g_kerosene.load();
         if (kOff && g_hud && KEROSENE_API_HAS(kOff, hud_set_visible)) kOff->hud_set_visible(kOff->context, g_hud, settings.debug ? 1 : 0);
         return;
@@ -851,6 +856,14 @@ static void tickMod() {
     wasTracking = tracking;
     tickSurveyTeleport(settings, w.nowMs);
     tickSurvey(settings, w.nowMs);
+    static int s_presenceStars = -1;
+    static bool s_presenceCrime = false;
+    const bool starEvent = s_presenceStars >= 0 && w.stars != s_presenceStars;
+    s_presenceStars = w.stars;
+    const bool crimeNow = !w.crimes.empty();
+    const bool crimeEvent = crimeNow && !s_presenceCrime;
+    s_presenceCrime = crimeNow;
+    tickPresence(settings, g_db, w.nowMs, starEvent || crimeEvent, g_lawHashes);
     const KeroseneApiV1* k = g_kerosene.load();
     if (k && g_hud && KEROSENE_API_HAS(k, hud_set_visible)) k->hud_set_visible(k->context, g_hud, settings.debug ? 1 : 0);
 }
@@ -884,6 +897,10 @@ static void KEROSENE_CALL onGrace(void*, int32_t v) { std::lock_guard<std::mutex
 static void KEROSENE_CALL onStrict(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.strictness = static_cast<Strictness>(v); }
 static void KEROSENE_CALL onFeedback(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.feedback = v; }
 static void KEROSENE_CALL onDebug(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.debug = v != 0; }
+static void KEROSENE_CALL onPresence(void*, int32_t v) {
+    std::lock_guard<std::mutex> lock(g_lock);
+    g_settings.presenceLog = v != 0;
+}
 static void KEROSENE_CALL onSurvey(void*, int32_t v) {
     {
         std::lock_guard<std::mutex> lock(g_lock);
@@ -917,6 +934,7 @@ static void KEROSENE_CALL onReset(void*) {
     if (g_rowFeedback) k->item_set_list(k->context, g_rowFeedback, 1);
     if (g_rowDebug) k->item_set_toggle(k->context, g_rowDebug, 0);
     if (g_rowSurvey) k->item_set_toggle(k->context, g_rowSurvey, 0);
+    if (g_rowPresence) k->item_set_toggle(k->context, g_rowPresence, 1);
     g_reqRestore.store(true);
 }
 static void KEROSENE_CALL textSurvey(void*, char* out, uint32_t cap) {
@@ -980,6 +998,8 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowDebug, 1);
     g_rowSurvey = api->add_toggle(c, page, "Survey mode", "Read-only log of coords, interior, room and nearest robbery. Works with the master switch off.", 0, onSurvey, nullptr);
     api->item_set_saved(c, g_rowSurvey, 1);
+    g_rowPresence = api->add_toggle(c, page, "Presence log", "Read-only nearby-ped counts. Logs only while Debug overlay is on.", 1, onPresence, nullptr);
+    api->item_set_saved(c, g_rowPresence, 1);
     api->add_action(c, page, "Log this spot", "Write one survey line now. Survey mode must be on.", onLogSpot, nullptr);
     api->add_action(c, page, "Teleport to next spot-check place", "Move to the next stored spot-check centre. Survey mode must be on. Leaves police alone.", onSurveyTeleport, nullptr);
     api->add_action(c, page, "Reset to defaults", "Put every Corrupt Cops setting back to its default.", onReset, nullptr);
@@ -1034,6 +1054,7 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* o
 KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* api) {
     if (api->abi_major != KEROSENE_ADDON_ABI_MAJOR || !KEROSENE_API_HAS(api, add_info)) return KEROSENE_UNSUPPORTED_ABI;
     g_kerosene.store(api);
+    presenceSetLogger(logBoth);
     buildMenu(api);
     logBoth("[CorruptCops] page made in the Kerosene menu");
     return KEROSENE_OK;

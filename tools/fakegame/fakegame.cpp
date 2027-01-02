@@ -475,6 +475,13 @@ void fillWorld() {
         if (!t) { give(0u); return; }
         give(static_cast<uint32_t>(t->relationship ? t->relationship : t->faction));
     };
+    w["GET_RELATIONSHIP_BETWEEN_PEDS"] = [] {
+        Thing* a = find(argEntity(0));
+        Thing* b = find(argEntity(2));
+        const bool hostile = a && b && a->exists && b->exists && a->health > 0 && b->health > 0 &&
+                             ((a->task == COMBAT && a->target == b->id) || (b->task == COMBAT && b->target == a->id));
+        give<uint32_t>(hostile ? 5u : 3u);
+    };
     w["_0xCC532654BF7AE433"] = [] {
         Thing* t = find(argEntity(0));
         if (!t) { give<int>(0); return; }
@@ -1220,6 +1227,8 @@ int command(const char* line) {
         if (a == "guard") t.faction = 0xC0FFEE03;
         if (a == "offduty") t.faction = 0xC0FFEE04;
         if (a == "unknown") t.faction = 0;
+        if (a == "junkie") t.faction = 0x77FB9D19;
+        if (a == "civhash") t.faction = 0x2836DAD;
         if (a == "swat" || a == "army") t.copNative = 1;
         if (a == "civcoprel") t.faction = 0xC1710001, t.relationship = 0xC0FFEE02;
         if (a == "unreadcop") t.model = 0, t.copNative = -2;
@@ -1590,7 +1599,7 @@ int command(const char* line) {
         if (c == "vanish-last") {
             for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED) t = &it;
         } else {
-            uint64_t want = a == "cop" ? 0xC0FFEE02 : a == "civilian" ? 0xC1710001 : a == "holder" ? 0x1111 : 0;
+            uint64_t want = a == "cop" ? 0xC0FFEE02 : a == "civilian" ? 0xC1710001 : a == "holder" ? 0x1111 : a == "kolt" ? 0x15EC0179 : a == "civhash" ? 0x2836DAD : 0;
             for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED && it.faction == want) t = &it;
         }
         if (!t) return failed("there is no matching stranger");
@@ -1639,6 +1648,46 @@ int command(const char* line) {
         Thing* t = nearestWorldPed();
         if (!t) return failed("there is no stranger");
         t->pos.x += static_cast<float>(n);
+        tick();
+    } else if (c == "shove-last") {
+        Thing* t = nullptr;
+        for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED) t = &it;
+        if (!t) return failed("there is no stranger");
+        t->pos.x += static_cast<float>(n);
+        tick();
+    } else if (c == "knock" || c == "knock-last") {
+        Thing* t = nullptr;
+        if (c == "knock-last") {
+            for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED) t = &it;
+        } else t = nearestWorldPed();
+        if (!t) return failed("there is no stranger");
+        t->health = 20;
+        note("world: " + who(*t) + " is knocked out");
+        tick();
+    } else if (c == "crowd") {
+        const int count = static_cast<int>(n);
+        for (int i = 0; i < count; i++) {
+            Vector3 p = player().pos;
+            p.x += 5;
+            make(PED, 0x6000000000000001ull, p, 0, false);
+        }
+        note("world: crowd " + std::to_string(count));
+        tick();
+    } else if (c == "finish-all") {
+        for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED) it.health = 0;
+        note("world: every stranger dies");
+        tick();
+        raiseWanted();
+        tick();
+    } else if (c == "finish-role") {
+        uint64_t want = a == "cop" ? 0xC0FFEE02 : a == "civilian" ? 0xC1710001 : a == "holder" ? 0x1111 : a == "kolt" ? 0x15EC0179 : a == "civhash" ? 0x2836DAD : 0;
+        Thing* t = nullptr;
+        for (Thing& it : g_things) if (it.id != 1 && it.exists && it.kind == PED && it.faction == want) t = &it;
+        if (!t) return failed("there is no matching stranger");
+        t->health = 0;
+        note("world: " + who(*t) + " dies");
+        tick();
+        raiseWanted();
         tick();
     } else if (c == "calm") {
         player().task = IDLE;
@@ -1763,6 +1812,30 @@ int command(const char* line) {
                 if (g_lines[i].find("[CorruptCops] learned robbery=") != std::string::npos &&
                     g_lines[i].find("[Kerosene]") == std::string::npos)
                     is += 1;
+        }
+        else if (a == "death-before-wanted") {
+            int deathSeq = -1, wantedSeq = -1;
+            for (size_t i = g_mark; i < g_lines.size(); i++) {
+                if (i > 0 && g_lines[i] == g_lines[i - 1]) continue;
+                const size_t seqAt = g_lines[i].find(" seq=");
+                if (seqAt == std::string::npos) continue;
+                const int seq = atoi(g_lines[i].c_str() + seqAt + 5);
+                if (deathSeq < 0 && g_lines[i].find("[CorruptCops] presence-death ") != std::string::npos) deathSeq = seq;
+                if (wantedSeq < 0 && g_lines[i].find("[CorruptCops] wanted from=") != std::string::npos) wantedSeq = seq;
+            }
+            is = (deathSeq >= 0 && wantedSeq >= 0 && deathSeq < wantedSeq) ? 1 : 0;
+        }
+        else if (a == "presence-lines" || a == "presence-death-lines" || a == "wanted-lines") {
+            const char* needle = a == "presence-lines" ? "[CorruptCops] presence t="
+                               : a == "presence-death-lines" ? "[CorruptCops] presence-death "
+                               : "[CorruptCops] wanted from=";
+            for (size_t i = g_mark; i < g_lines.size(); i++) {
+                if (g_lines[i].find(needle) == std::string::npos) continue;
+                if (g_lines[i].find("[Kerosene]") != std::string::npos) continue;
+                // logBoth writes ViceHook and Kerosene back to back with the same text.
+                if (i > 0 && g_lines[i] == g_lines[i - 1]) continue;
+                is += 1;
+            }
         }
         else if (a == "clean") { const std::string left = leftovers(); return left.empty() ? 0 : failed("the mod leaves behind: " + left); }
         else if (a == "near" || a == "far") {

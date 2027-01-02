@@ -11,11 +11,13 @@ PLUGIN=corrupt-cops/src/plugin.cpp
 POLICY=corrupt-cops/src/policy.cpp
 LOCATIONS=corrupt-cops/src/locations.cpp
 IMPORT=tools/import_survey_log.py
+PRESENCE=corrupt-cops/src/presence.cpp
 BACKUP="$(mktemp -d)"
 cp "$PLUGIN" "$BACKUP/plugin.cpp"
 cp "$POLICY" "$BACKUP/policy.cpp"
 cp "$LOCATIONS" "$BACKUP/locations.cpp"
 cp "$IMPORT" "$BACKUP/import_survey_log.py"
+cp "$PRESENCE" "$BACKUP/presence.cpp"
 cp data/locations.json "$BACKUP/locations.json"
 cp tools/validate_locations.py "$BACKUP/validate_locations.py"
 
@@ -24,6 +26,7 @@ restore() {
   cp "$BACKUP/policy.cpp" "$POLICY"
   cp "$BACKUP/locations.cpp" "$LOCATIONS"
   cp "$BACKUP/import_survey_log.py" "$IMPORT"
+  cp "$BACKUP/presence.cpp" "$PRESENCE"
   cp "$BACKUP/locations.json" data/locations.json
   cp "$BACKUP/validate_locations.py" tools/validate_locations.py
 }
@@ -737,8 +740,8 @@ replace "$IMPORT" \
   '            rejected = learned_hash_rejections(data, item["row"], proposal["learned"])' \
   '            rejected = []'
 replace "$IMPORT" \
-  '        if learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):' \
-  '        if False and learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):'
+  '        if learned_hash_rejections(data, str(item.get("id") or ""), learned_keys):' \
+  '        if False and learned_hash_rejections(data, str(item.get("id") or ""), learned_keys):'
 if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
   echo "SURVIVED  bj  learned promotion drops the foreign-hash check"
   survived=$((survived + 1))
@@ -747,6 +750,151 @@ else
   echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
   killed=$((killed + 1))
 fi
+
+# bk: all-zero learned keys still log
+restore
+replace "$POLICY" \
+  '    if (!robbery && !interior) return;' \
+  '    if (false && !robbery && !interior) return;'
+run_tests || true
+report bk "all-zero learned keys still log"
+
+# bl: importer accepts all-zero learned keys
+restore
+replace "$IMPORT" \
+  '    return robbery == 0 and interior == 0' \
+  '    return False'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  bl  importer accepts all-zero learned keys"
+  survived=$((survived + 1))
+else
+  echo "KILLED    bl  importer accepts all-zero learned keys"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# bm: cop with a gang faction counted as gang
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '        const bool listed = !cop && inFactionUnion(db, faction);' \
+  '        const bool listed = inFactionUnion(db, faction);'
+run_tests || true
+report bm "cop with a gang faction counted as gang"
+
+# bn: player counted in the presence total
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '        if (!ped.valid() || (me.valid() && ped == me)) continue;' \
+  '        if (!ped.valid()) continue;'
+run_tests || true
+report bn "player counted in the presence total"
+
+# bo: gangpct divides by zero
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '    if (total <= 0) return 0;' \
+  '    if (total <= 0) return 1;'
+run_tests || true
+report bo "gangpct is 1 when total is 0"
+
+# bp: presence logs while the toggle is off
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '    if (!settings.enabled || !settings.presenceLog || !settings.debug) {' \
+  '    if (!settings.enabled || !settings.debug) {'
+run_tests || true
+report bp "presence logs while the toggle is off"
+
+# bq: combat stays on the 2 s cadence
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '    const uint32_t interval = (combat || bodies) ? kCombatScanMs : kIdleScanMs;' \
+  '    const uint32_t interval = kIdleScanMs;'
+run_tests || true
+report bq "combat stays on the 2 s cadence"
+
+# br: death line drops the listed flag
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '             static_cast<unsigned long long>(t.faction), t.listed ? 1 : 0, t.cop ? 1 : 0, t.dist, nextSeq());
+    logPresence(buf);
+}
+
+static void logDespawn' \
+  '             static_cast<unsigned long long>(t.faction), 0, t.cop ? 1 : 0, t.dist, nextSeq());
+    logPresence(buf);
+}
+
+static void logDespawn'
+run_tests || true
+report br "death line drops the listed flag"
+
+# bs: dead peds skipped by the probe
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '        if (!ENTITY::DOES_ENTITY_EXIST(ped)) continue;' \
+  '        if (!ENTITY::DOES_ENTITY_EXIST(ped) || PED::IS_PED_DEAD_OR_DYING(ped, TRUE) || ENTITY::IS_ENTITY_DEAD(ped)) continue;'
+run_tests || true
+report bs "dead peds skipped by the probe"
+
+# bt: presence probe changes a street brawl decision
+restore
+replace "$PLUGIN" \
+  '    if (applyDecision(d, w)) showFeedback(d, w.nowMs);' \
+  '    if (settings.presenceLog && settings.debug && d.immune) { d.immune = false; d.holdSuppression = false; }
+    if (applyDecision(d, w)) showFeedback(d, w.nowMs);'
+run_tests || true
+report bt "presence probe changes a street brawl decision"
+
+# bu: wanted change is not logged
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '    if (g_lastWanted >= 0 && stars != g_lastWanted) {' \
+  '    if (false && g_lastWanted >= 0 && stars != g_lastWanted) {'
+run_tests || true
+report bu "wanted change is not logged"
+
+# bv: body lines never repeat
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '            (t.lastBodyLogMs == 0 || nowMs - t.lastBodyLogMs >= kBodyMs)) {' \
+  '            (t.lastBodyLogMs == 0)) {'
+run_tests || true
+report bv "body lines never repeat"
+
+# bw: unreadable body reads still say readable=1
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '             static_cast<unsigned long long>(t.faction), static_cast<unsigned long long>(t.rel), t.readable ? 1 : 0, ageS,' \
+  '             static_cast<unsigned long long>(t.faction), static_cast<unsigned long long>(t.rel), 1, ageS,'
+run_tests || true
+report bw "unreadable body reads still say readable=1"
+
+# bx: presence line drops relationship counts
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '        const int wrote = snprintf(line + used, sizeof line - static_cast<size_t>(used), " rel 0x%llx:%d",' \
+  '        const int wrote = snprintf(line + used, sizeof line - static_cast<size_t>(used), " relx 0x%llx:%d",'
+run_tests || true
+report bx "presence line drops relationship counts"
+
+# by: unmatched robbery event is not logged
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  '    if (robbery && keysChanged) logPlaceEvent("robbery", robbery, interior, room, db);' \
+  '    if (false && robbery && keysChanged) logPlaceEvent("robbery", robbery, interior, room, db);'
+run_tests || true
+report by "unmatched robbery event is not logged"
+
+# bz: tracking cap fill is not logged
+restore
+replace "corrupt-cops/src/presence.cpp" \
+  'static void logCapOnce() {
+    if (g_capTold) return;' \
+  'static void logCapOnce() {
+    if (true || g_capTold) return;'
+run_tests || true
+report bz "tracking cap fill is not logged"
 
 restore
 echo "killed $killed  survived $survived"

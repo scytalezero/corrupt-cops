@@ -16,8 +16,9 @@ key set with no gap of 60 seconds or more; a 60 s gap starts a new encounter.
 Kerosene echo lines are ignored. After 2 or more sightings the importer proposes
 promoting those keys to the row's live match keys. A learned robbery or interior
 hash that already appears in another row's match keys or candidate_keys is
-rejected, and the note names the hash, the kind and the owning row. Dry-run
-stays the default.
+rejected, and the note names the hash, the kind and the owning row. An all-zero
+key set, or a room key with robbery 0 and interior 0, is rejected with a logged
+reason and is never counted as a sighting. Dry-run stays the default.
 """
 from __future__ import annotations
 
@@ -151,27 +152,42 @@ def line_seconds(line: str) -> float | None:
     return int(match.group("h")) * 3600 + int(match.group("m")) * 60 + int(match.group("s")) + frac
 
 
-def parse_learned(text: str, session: str) -> list[dict]:
+def learned_key_unusable(robbery: int, interior: int) -> bool:
+    # A room key alone is not learnable. Existing design: room key alone does not promote.
+    return robbery == 0 and interior == 0
+
+
+def parse_learned(text: str, session: str) -> tuple[list[dict], list[str]]:
     found = []
+    rejected = []
     for line_no, line in enumerate(text.splitlines(), 1):
         if "[Kerosene]" in line:
             continue
         match = LEARNED_RE.search(line)
         if not match:
             continue
+        robbery = parse_hash(match.group("robbery"))
+        interior = parse_hash(match.group("interior"))
+        room = parse_hash(match.group("room"))
+        if learned_key_unusable(robbery, interior):
+            rejected.append(
+                f"reject learned robbery={hash_text(robbery)} interior={hash_text(interior)} "
+                f"room={hash_text(room)} row={match.group('row')}: all-zero or room-only keys are not learnable"
+            )
+            continue
         found.append(
             {
                 "session": session,
-                "robbery": parse_hash(match.group("robbery")),
-                "interior": parse_hash(match.group("interior")),
-                "room": parse_hash(match.group("room")),
+                "robbery": robbery,
+                "interior": interior,
+                "room": room,
                 "row": match.group("row"),
                 "seconds": line_seconds(line),
                 "line": line.strip(),
                 "line_no": line_no,
             }
         )
-    return found
+    return found, rejected
 
 
 def learned_sightings(samples: list[dict]) -> dict[tuple, dict]:
@@ -280,7 +296,9 @@ def propose_learned(data: dict, samples: list[dict]) -> list[dict]:
             "promote": False,
             "notes": [],
         }
-        if row is None:
+        if learned_key_unusable(int(item["robbery"], 16), int(item["interior"], 16)):
+            proposal["notes"].append("reject learned: all-zero or room-only keys are not learnable")
+        elif row is None:
             proposal["notes"].append("learned row is not in locations.json")
         elif row.get("class") != "criminal":
             proposal["notes"].append("learned keys promote only onto a criminal row")
@@ -310,7 +328,15 @@ def apply_learned(data: dict, proposals: list[dict]) -> int:
         row = by_id.get(item.get("id"))
         if not row or row.get("class") != "criminal" or row.get("illegal_operation") is True:
             continue
-        if learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):
+        learned_keys = item.get("learned") or {}
+        robbery = learned_keys.get("robbery_location_hash") or "0x0"
+        interior = learned_keys.get("interior_name_hash") or "0x0"
+        try:
+            if learned_key_unusable(int(str(robbery), 16), int(str(interior), 16)):
+                continue
+        except ValueError:
+            continue
+        if learned_hash_rejections(data, str(item.get("id") or ""), learned_keys):
             continue
         match = row.setdefault("match", {})
         wrote = False
@@ -570,7 +596,10 @@ def main(argv: list[str]) -> int:
         got, warn = parse_log(text)
         samples.extend(got)
         warnings.extend(f"{log_path.name}: {item}" for item in warn)
-        learned_samples.extend(parse_learned(text, log_path.name))
+        got_learned, learned_rejected = parse_learned(text, log_path.name)
+        learned_samples.extend(got_learned)
+        for reason in learned_rejected:
+            warnings.append(f"{log_path.name}: {reason}")
     for warning in warnings:
         print(f"import_survey_log: {warning}", file=sys.stderr)
     proposals = propose(data, samples, args.agree_m)
