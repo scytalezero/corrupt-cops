@@ -20,7 +20,7 @@
 
 #define MOD_ID "corruptcops.main"
 #define MOD_NAME "Corrupt Cops"
-#define MOD_VERSION "0.3.3"
+#define MOD_VERSION "0.3.4"
 
 static HMODULE g_module;
 static std::atomic<const KeroseneApiV1*> g_kerosene{nullptr};
@@ -52,10 +52,11 @@ static int g_dispatchHandle;
 static int g_incidentOff;
 static char g_statusLocation[128] = "Unknown";
 static char g_statusImmunity[128] = "Off";
-static KeroItem g_rowEnabled, g_rowHideouts, g_rowBusiness, g_rowBrawls;
+static KeroItem g_rowEnabled, g_rowHideouts, g_rowBusiness, g_rowBrawls, g_rowGangAnywhere;
 static KeroItem g_rowSpill, g_rowGrace, g_rowStrict, g_rowFeedback, g_rowDebug, g_rowSurvey;
 static KeroHud g_hud;
 static char g_statusSurvey[128] = "Off";
+static char g_statusGangAnywhere[32] = "On";
 static SurveySample g_lastSurvey;
 static SurveySample g_lastLoggedSurvey;
 static uint32_t g_lastSurveyReadMs;
@@ -582,6 +583,8 @@ static World readWorld() {
         fillPlace(c, me);
         c.robbery = robbery;
         const Location* loc = findByRobbery(g_db, robbery);
+        // A live interior can identify the Place when the robbery hash is missing or not a live key.
+        if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);
         c.role = (loc && !loc->faction.empty()) ? Role::Holder : Role::Unknown;
         if (loc && loc->id.find("cache") != std::string::npos) c.looseCache = true;
         if (loc && loc->klass == "public") c.playerProperty = loc->id.find("garage") != std::string::npos || loc->id.find("safehouse") != std::string::npos;
@@ -643,25 +646,53 @@ static bool applyDecision(const Decision& d, const World& w) {
     return true;
 }
 
-static void showFeedback(const Decision& d) {
+static uint32_t g_lastNoticeMs = 0;
+static uint32_t g_lastPhoneMs = 0;
+static bool g_noticeCooling = false;
+static bool g_phoneCooling = false;
+
+static bool feedbackCooling(int feedback, uint32_t nowMs) {
+    if (feedback == 2) return g_phoneCooling && nowMs - g_lastPhoneMs < 60000u;
+    return g_noticeCooling && nowMs - g_lastNoticeMs < 60000u;
+}
+
+static void markFeedbackShown(int feedback, uint32_t nowMs) {
+    if (feedback == 2) {
+        g_lastPhoneMs = nowMs;
+        g_phoneCooling = true;
+    } else {
+        g_lastNoticeMs = nowMs;
+        g_noticeCooling = true;
+    }
+}
+
+static void showFeedback(const Decision& d, uint32_t nowMs) {
     if (!d.immune || !g_policy.encounterNotice()) return;
-    g_policy.clearNotice();
+    g_policy.markNoticeShown();
     int feedback = 0;
     {
         std::lock_guard<std::mutex> lock(g_lock);
         feedback = g_settings.feedback;
     }
     if (feedback == 0) return;
+    if (feedbackCooling(feedback, nowMs)) return;
     const char* line = "No units dispatched. This address isn't on the payroll.";
     const KeroseneApiV1* k = g_kerosene.load();
     if (feedback == 2) {
-        if (hudTextCard("Precinct (Do Not Save)", "Heard shots at the old stash house. Anyway, lunch.", 0, 6.f, 0)) return;
+        if (hudTextCard("Precinct (Do Not Save)", "Heard shots at the old stash house. Anyway, lunch.", 0, 6.f, 0)) {
+            markFeedbackShown(feedback, nowMs);
+            return;
+        }
     }
     if (k && k->abi_major == KEROSENE_ADDON_ABI_MAJOR && k->abi_minor >= 4 && KEROSENE_API_HAS(k, game_show) && k->game_show) {
-        if (k->game_show(k->context, KEROSENE_GAME_NOTICE, line, nullptr) == KEROSENE_OK) return;
+        if (k->game_show(k->context, KEROSENE_GAME_NOTICE, line, nullptr) == KEROSENE_OK) {
+            markFeedbackShown(feedback, nowMs);
+            return;
+        }
     }
     if (k && k->notify) k->notify(k->context, line);
     else showNotification(line);
+    markFeedbackShown(feedback, nowMs);
 }
 
 static void KEROSENE_CALL drawDebug(void*, const KeroHudFrameV1* frame) {
@@ -747,7 +778,7 @@ static void tickMod() {
             }
         }
     }
-    if (applyDecision(d, w)) showFeedback(d);
+    if (applyDecision(d, w)) showFeedback(d, w.nowMs);
     static bool wasTracking = false;
     const bool tracking = g_policy.trackingAny();
     if (wasTracking && !tracking) g_trackedN = 0;
@@ -777,6 +808,11 @@ static void KEROSENE_CALL onEnabled(void*, int32_t v) {
 static void KEROSENE_CALL onHideouts(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.hideouts = v != 0; }
 static void KEROSENE_CALL onBusiness(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.businesses = v != 0; }
 static void KEROSENE_CALL onBrawls(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.brawls = v != 0; }
+static void KEROSENE_CALL onGangAnywhere(void*, int32_t v) {
+    std::lock_guard<std::mutex> lock(g_lock);
+    g_settings.gangAnywhere = v != 0;
+    snprintf(g_statusGangAnywhere, sizeof g_statusGangAnywhere, "%s", v ? "On" : "Off");
+}
 static void KEROSENE_CALL onSpill(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.spilloverM = v; }
 static void KEROSENE_CALL onGrace(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.graceS = v; }
 static void KEROSENE_CALL onStrict(void*, int32_t v) { std::lock_guard<std::mutex> lock(g_lock); g_settings.strictness = static_cast<Strictness>(v); }
@@ -800,12 +836,15 @@ static void KEROSENE_CALL onReset(void*) {
     {
         std::lock_guard<std::mutex> lock(g_lock);
         g_settings = Settings{};
+        snprintf(g_statusGangAnywhere, sizeof g_statusGangAnywhere, "On");
     }
     if (!k) return;
     if (g_rowEnabled) k->item_set_toggle(k->context, g_rowEnabled, 0);
     if (g_rowHideouts) k->item_set_toggle(k->context, g_rowHideouts, 1);
     if (g_rowBusiness) k->item_set_toggle(k->context, g_rowBusiness, 1);
     if (g_rowBrawls) k->item_set_toggle(k->context, g_rowBrawls, 1);
+    if (g_rowGangAnywhere) k->item_set_toggle(k->context, g_rowGangAnywhere, 1);
+    if (g_rowGangAnywhere) k->item_set_toggle(k->context, g_rowGangAnywhere, 1);
     if (g_rowSpill) k->item_set_int(k->context, g_rowSpill, 40);
     if (g_rowGrace) k->item_set_int(k->context, g_rowGrace, 10);
     if (g_rowStrict) k->item_set_list(k->context, g_rowStrict, 1);
@@ -825,6 +864,10 @@ static void KEROSENE_CALL textLocation(void*, char* out, uint32_t cap) {
 static void KEROSENE_CALL textImmunity(void*, char* out, uint32_t cap) {
     std::lock_guard<std::mutex> lock(g_lock);
     snprintf(out, cap, "%s", g_statusImmunity);
+}
+static void KEROSENE_CALL textGangAnywhere(void*, char* out, uint32_t cap) {
+    std::lock_guard<std::mutex> lock(g_lock);
+    snprintf(out, cap, "%s", g_statusGangAnywhere);
 }
 
 static void KEROSENE_CALL onEvent(void*, const KeroEventV1* e) {
@@ -855,6 +898,8 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowBusiness, 1);
     g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fist fights give no stars anywhere, except with cops.", 1, onBrawls, nullptr);
     api->item_set_saved(c, g_rowBrawls, 1);
+    g_rowGangAnywhere = api->add_toggle(c, page, "Gang members anywhere", "Listed gang members are ignored anywhere. Off keeps gang fights site-only.", 1, onGangAnywhere, nullptr);
+    api->item_set_saved(c, g_rowGangAnywhere, 1);
     g_rowSpill = api->add_int(c, page, "Spillover radius", "How far outside a criminal place the fight can spill and still be ignored.", 40, 0, 150, 5, "%d m", onSpill, nullptr);
     api->item_set_saved(c, g_rowSpill, 1);
     g_rowGrace = api->add_int(c, page, "Spillover grace time", "How long after the last attack on the gang the ignore still holds.", 10, 0, 60, 1, "%d s", onGrace, nullptr);
@@ -875,6 +920,7 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->add_header(c, page, "Status");
     api->add_info(c, page, "Current location", "Where the last classified crime was.", textLocation, nullptr);
     api->add_info(c, page, "Immunity", "Whether the last crime was ignored.", textImmunity, nullptr);
+    api->add_info(c, page, "Gang anywhere", "Whether listed gang members are ignored away from their sites.", textGangAnywhere, nullptr);
     api->add_info(c, page, "Survey", "Last survey or teleport status.", textSurvey, nullptr);
     if (KEROSENE_API_HAS(api, register_hotkey)) {
         KeroHotkeyDescV1 k = {sizeof k};

@@ -214,8 +214,13 @@ HASH_RE = re.compile(r"^0x[0-9a-fA-F]+$")
 def norm_hash_text(value: object) -> str:
     return f"0x{int(str(value), 16):x}"
 CRIMINAL_IDS = {loc_id for loc_id, klass in EXPECTED_CLASS.items() if klass == "criminal"}
-COMPOUND_GROUNDS_MAX = 200.0
+COMPOUND_GROUNDS_MAX = 250.0
+COMPOUND_GROUNDS_MIN = 150.0
+BUSINESS_GROUNDS_MIN = 75.0
 FRONT_GROUNDS_MAX = 35.0
+FRONT_CORE = 25.0
+BUSINESS_CORE = 40.0
+COMPOUND_CORE = 50.0
 FRONT_ROBBERY_CANDIDATES = {
     "exotic_animals_front": "0xa6bc8c2f",
     "cigar_import_front": "0x74b5f13b",
@@ -244,8 +249,8 @@ def validate_sphere(loc_id: str, name: str, sphere: object) -> tuple[float, floa
         if key not in sphere or not is_number(sphere[key]):
             fail(f"{loc_id}: bounds.{name}.{key} must be a number")
     radius = float(sphere["radius"])
-    if radius <= 0 or radius > 200:
-        fail(f"{loc_id}: bounds.{name}.radius must be between 0 and 200 m")
+    if radius <= 0 or radius > COMPOUND_GROUNDS_MAX:
+        fail(f"{loc_id}: bounds.{name}.radius must be between 0 and {COMPOUND_GROUNDS_MAX:.0f} m")
     return float(sphere["x"]), float(sphere["y"]), float(sphere["z"]), radius
 
 
@@ -276,27 +281,41 @@ def validate_bounds_and_candidates(row: dict) -> None:
         fail(f"{loc_id}: grounds radius must be at least the core radius")
     if core[:3] != grounds[:3]:
         fail(f"{loc_id}: core and grounds must share the same centre")
-    if core[3] != 25.0:
-        fail(f"{loc_id}: provisional core radius must be 25 m")
     radius_source = row.get("radius_source")
     if not isinstance(radius_source, dict) or not isinstance(radius_source.get("grounds"), str) or not radius_source["grounds"].strip():
         fail(f"{loc_id}: criminal rows need radius_source.grounds")
     if radius_source.get("grounds_m") != grounds[3]:
         fail(f"{loc_id}: radius_source.grounds_m must match bounds.grounds.radius")
     compound = row["activity_type"] in {"gang_hideout_raid", "drug_or_stash"}
-    if compound:
-        if grounds[3] < 25.0 or grounds[3] > 200.0:
-            fail(f"{loc_id}: compound grounds radius must be between 25 and 200 m")
-        kind = radius_source["grounds"]
-        if not (kind.startswith("lp_trigger_volume:") or kind == "default_compound_100m" or kind.startswith("lp_trigger_volume:") or "+alt_cover" in kind):
-            fail(f"{loc_id}: compound radius_source must be a trigger volume or default_compound_100m")
-        if kind == "default_compound_100m" and grounds[3] != 100.0:
-            fail(f"{loc_id}: default compound grounds must be 100 m")
-    else:
+    front = loc_id in FRONT_IDS or row.get("illegal_operation") is True
+    if front:
+        if core[3] != FRONT_CORE:
+            fail(f"{loc_id}: front core radius must stay {FRONT_CORE:.0f} m")
         if grounds[3] != 35.0:
-            fail(f"{loc_id}: front and shop-adjacent grounds must stay 35 m")
-        if radius_source["grounds"] not in {"front_tight", "shop_or_fence_tight"}:
-            fail(f"{loc_id}: tight rows need radius_source front_tight or shop_or_fence_tight")
+            fail(f"{loc_id}: front grounds must stay 35 m")
+        if radius_source["grounds"] != "front_tight":
+            fail(f"{loc_id}: front rows need radius_source front_tight")
+    elif compound:
+        if core[3] != COMPOUND_CORE:
+            fail(f"{loc_id}: compound core radius must be {COMPOUND_CORE:.0f} m")
+        if grounds[3] < COMPOUND_GROUNDS_MIN or grounds[3] > COMPOUND_GROUNDS_MAX:
+            fail(f"{loc_id}: compound grounds radius must be between {COMPOUND_GROUNDS_MIN:.0f} and {COMPOUND_GROUNDS_MAX:.0f} m")
+        kind = radius_source["grounds"]
+        if kind == "bryan_compound_150m":
+            if grounds[3] != COMPOUND_GROUNDS_MIN:
+                fail(f"{loc_id}: bryan_compound_150m grounds must be 150 m")
+        elif kind.startswith("lp_trigger_volume:"):
+            if grounds[3] < COMPOUND_GROUNDS_MIN:
+                fail(f"{loc_id}: a kept trigger volume must still meet the 150 m floor")
+        else:
+            fail(f"{loc_id}: compound radius_source must be bryan_compound_150m or a trigger volume at least 150 m")
+    else:
+        if core[3] != BUSINESS_CORE:
+            fail(f"{loc_id}: non-front criminal business core radius must be {BUSINESS_CORE:.0f} m")
+        if grounds[3] < BUSINESS_GROUNDS_MIN:
+            fail(f"{loc_id}: non-front criminal grounds must be at least {BUSINESS_GROUNDS_MIN:.0f} m")
+        if radius_source["grounds"] != "bryan_floor_75m":
+            fail(f"{loc_id}: non-front criminal businesses need radius_source bryan_floor_75m")
 
     source = row.get("coord_source")
     if not isinstance(source, dict):
@@ -355,11 +374,16 @@ def validate_bounds_and_candidates(row: dict) -> None:
     elif loc_id == "backroom_weed_front":
         if candidates.get("robbery_location_hash") is not None:
             fail(f"{loc_id}: salon front has no robbery-location candidate")
-    elif loc_id in {"brians_lockup", "kingpin_bowling"}:
+    elif loc_id == "brians_lockup":
         if candidates.get("robbery_unconfirmed") is not True:
             fail(f"{loc_id}: logged robbery hash must stay an unconfirmed candidate")
         if not candidates.get("robbery_location_hash"):
             fail(f"{loc_id}: logged robbery hash must be stored as an unconfirmed candidate")
+    elif loc_id == "kingpin_bowling":
+        if candidates.get("robbery_unconfirmed") is not False:
+            fail(f"{loc_id}: Kingpin robbery hash 0xf30fd614 is a confirmed live key")
+        if not candidates.get("robbery_location_hash"):
+            fail(f"{loc_id}: Kingpin must keep robbery hash 0xf30fd614")
     elif candidates.get("robbery_location_hash") is not None:
         fail(f"{loc_id}: only the three mapped fronts carry a candidate robbery hash")
 
@@ -467,14 +491,24 @@ def main(argv: list[str]) -> int:
                 fail(f"{loc_id}: match missing {key}")
             if match[key] is not None:
                 validate_hash_or_null(loc_id, f"match.{key}", match[key])
+        if row["class"] == "criminal":
+            if "room_optional" not in match or match["room_optional"] not in (True, False):
+                fail(f"{loc_id}: criminal rows need match.room_optional true or false")
+            front = loc_id in FRONT_IDS or row.get("illegal_operation") is True
+            if front and match["room_optional"] is True:
+                fail(f"{loc_id}: fronts cannot set match.room_optional")
+            if not front and match["room_optional"] is not True:
+                fail(f"{loc_id}: non-front criminal rows need match.room_optional true")
+            if match["room_optional"] is True and match.get("interior_name_hash") and row["verification"] != "verified":
+                fail(f"{loc_id}: room_optional with a live interior needs verification verified")
+        elif "room_optional" in match:
+            fail(f"{loc_id}: room_optional belongs only on criminal rows")
         if row["class"] == "criminal" and row["verification"] == "verified":
             verified_for = row.get("verified_for")
             candidates = row.get("candidate_keys") or {}
             if loc_id in {"brians_lockup", "kingpin_bowling"}:
                 if verified_for != "interior_and_room":
                     fail(f"{loc_id}: spot-checked row must be verified_for interior_and_room")
-                if match["robbery_location_hash"] is not None:
-                    fail(f"{loc_id}: logged robbery hash must not be a live match key")
                 if not match["interior_name_hash"] or not match["room_key"]:
                     fail(f"{loc_id}: live interior and room keys must come from the session-2 log")
                 if candidates.get("confirmed") is not True:
@@ -488,8 +522,16 @@ def main(argv: list[str]) -> int:
                     fail(f"{loc_id}: live interior must be the session-2 logged hash {want_interior}")
                 if norm_hash_text(match["room_key"]) != want_room:
                     fail(f"{loc_id}: live room must be the session-2 logged hash {want_room}")
-                if norm_hash_text(candidates.get("robbery_location_hash")) != want_robbery:
-                    fail(f"{loc_id}: unconfirmed robbery candidate must be {want_robbery}")
+                if loc_id == "brians_lockup":
+                    if match["robbery_location_hash"] is not None:
+                        fail(f"{loc_id}: logged robbery hash must not be a live match key")
+                    if norm_hash_text(candidates.get("robbery_location_hash")) != want_robbery:
+                        fail(f"{loc_id}: unconfirmed robbery candidate must be {want_robbery}")
+                else:
+                    if not match["robbery_location_hash"] or norm_hash_text(match["robbery_location_hash"]) != want_robbery:
+                        fail(f"{loc_id}: live robbery hash must be the surveyed Kingpin hash {want_robbery}")
+                    if norm_hash_text(candidates.get("robbery_location_hash")) != want_robbery:
+                        fail(f"{loc_id}: candidate robbery hash must stay {want_robbery}")
             else:
                 if verified_for != "bounds":
                     fail(f"{loc_id}: bulk-verified criminal rows must be verified_for bounds")

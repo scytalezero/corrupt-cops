@@ -61,10 +61,10 @@ check in-car
 | `health 50`, `money 2`, `wanted 2` | Sets it |
 | `die`, `revive` | The player dies, or comes back |
 | `mission on`, `mission off` | A story mission starts or ends: Kerosene's events, and `getFlowState` with `ticking` FALSE meanwhile |
-| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `kolt`, `swat`, `army`, `civcoprel`, `unreadcop` | A stranger with that role, for Corrupt Cops tests. `kolt` uses faction `0x15EC0179` from s3.log. `unreadcop` has model 0 so the cop native counts as unreadable |
+| `stranger holder`, `civilian`, `cop`, `guard`, `offduty`, `unknown`, `kolt`, `koltcop`, `swat`, `army`, `civcoprel`, `unreadcop` | A stranger with that role, for Corrupt Cops tests. `kolt` uses faction `0x15EC0179` from s3.log. `koltcop` is that faction with the cop native true. `unreadcop` has model 0 so the cop native counts as unreadable |
 | `role holder` | Sets the nearest stranger's role |
 | `place HASH [INTERIOR [ROOM]]` | Sets the robbery-location, interior and room hashes the mod reads |
-| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `empty-faction-bounds`, `brooks`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `unverified-bounds`, `bounds-legit`, `front-bounds`, `overlap-nearest`, `overlap-tie`, `overlap-faction`, `split-faction`, `survey` |
+| `locations hideout` | Writes a filled test `locations.json`. Also `bad`, `malformed-flag`, `no-reason`, `null-match`, `empty-faction`, `empty-faction-bounds`, `brooks`, `kingpin`, `room-optional`, `front-room`, `compound-150`, `cache`, `vehicles`, `candidates`, `copied-candidate`, `bounds-only`, `unverified`, `unverified-bounds`, `bounds-legit`, `front-bounds`, `overlap-nearest`, `overlap-tie`, `overlap-faction`, `split-faction`, `survey` |
 | `crime`, `punch`, `shoot`, `crime kill`, `punch-all` | The player hits the nearest stranger, or every stranger; wanted rises unless the mod blocked it |
 | `weapon knife`, `bat`, `gun` | Sets the player's weapon. A later punch keeps that weapon |
 | `shove 50`, `calm`, `fight`, `finish`, `ram` | Moves the nearest stranger, stops combat, puts them back in combat, kills them, or rams them from a car |
@@ -85,7 +85,7 @@ check in-car
 | `no-kerosene` | From here on, as if Kerosene weren't installed |
 | `mark` | `expect` looks only at what comes after this |
 | `expect "text"`, `expect-not "text"` | The transcript has, or hasn't, that text: `toast: `, `subtitle: `, `objective: `, `sound: `, `log: `, `native NAME(` |
-| `check peds 1` | Also `cars`, `objects`, `markers`, `sounds`, `objective`, `labels` (game texts changed): only what the mod made. Also, `money`, `health`, `wanted` |
+| `check peds 1` | Also `cars`, `objects`, `markers`, `sounds`, `objective`, `labels` (game texts changed): only what the mod made. Also, `money`, `health`, `wanted`, `payroll-toasts` (brawl/hideout notices after `mark`) |
 | `check clean` | Nothing of the mod is left in the world |
 | `check near 8`, `check far 30` | The mod's nearest character is at most, or more than, that far |
 | `check in-car`, `check on-foot` | Is that character in the player's car |

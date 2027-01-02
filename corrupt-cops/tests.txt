@@ -6,6 +6,7 @@ check row "Corrupt Cops enabled" off
 check row "Brawls don't draw stars" on
 check row "Gang hideouts" on
 check row "Criminal businesses" on
+check row "Gang members anywhere" on
 check row "Survey mode" off
 
 test: missing locations file stays vanilla
@@ -379,6 +380,7 @@ check wanted 1
 test: right faction outside verified bounds stays vanilla
 locations bounds-only
 row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
 stranger holder
 shove 50
 shoot
@@ -522,6 +524,7 @@ expect "match=brooks_boatworks"
 test: s3 Kolt victim 75 m from Brooks centre stays inside the new grounds
 locations brooks
 row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
 stranger kolt
 shove 70
 shoot
@@ -531,17 +534,19 @@ check wanted 0
 test: s3 Kolt victim outside Brooks grounds stays vanilla
 locations brooks
 row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
 stranger kolt
-shove 100
+shove 160
 shoot
 wait 1
 check wanted 1
 
-test: s3 Kolt victim 100 m out stays vanilla
+test: s3 Kolt victim 160 m out stays vanilla
 locations brooks
 row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
 stranger kolt
-shove 100
+shove 160
 shoot
 wait 1
 check wanted 1
@@ -1135,4 +1140,274 @@ expect "survey-ped"
 expect "pedtype=none"
 expect "rel=0x"
 expect "copnative="
+
+test: s4 Kingpin gang target plus Place entry is immune
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+stranger kolt
+place 0xf30fd614 0xfc40d6ce 0xd493c0c6
+alarm on
+shoot
+wait 1
+check wanted 0
+expect "Immune: target is criminal-owned"
+expect "match=kingpin_bowling"
+
+test: s4 Kingpin room 0xd493c0c6 is immune via interior
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0xf30fd614 0xfc40d6ce 0xd493c0c6
+alarm on
+crime-unknown
+wait 1
+check wanted 0
+expect "match=kingpin_bowling"
+
+test: s4 gang victim 50 m from Kingpin centre is immune
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
+stranger kolt
+shove 50
+shoot
+wait 1
+check wanted 0
+
+test: s4 Kingpin tick with a cop stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+stranger koltcop
+place 0xf30fd614 0xfc40d6ce 0xd493c0c6
+alarm on
+shoot
+wait 1
+check wanted 1
+
+test: s4 Kingpin tick with a civilian killed stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+stranger civilian
+stranger kolt
+place 0xf30fd614 0xfc40d6ce 0xd493c0c6
+alarm on
+punch-all
+finish
+wait 1
+check wanted 1
+
+test: Place entry with a legit robbery hash stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+stranger kolt
+place 0xAAA3
+alarm on
+shoot
+wait 1
+check wanted 1
+
+test: a non-front row with live interior and unknown room resolves
+locations room-optional
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0x0 0xBBB1 0xDEAD
+theft
+wait 1
+check wanted 0
+expect "match=test_hideout"
+
+test: a front matched by interior alone stays vanilla
+locations front-room
+row "Corrupt Cops enabled" on
+place 0x0 0xBBB2 0xDEAD
+theft
+wait 1
+check wanted 1
+
+test: a room-keyed hideout without room_optional stays vanilla on a different room
+locations hideout
+row "Corrupt Cops enabled" on
+place 0x0 0xBBB1 0xDEAD
+theft
+wait 1
+check wanted 1
+
+test: legit shop inside a 150 m compound circle stays vanilla
+locations compound-150
+row "Corrupt Cops enabled" on
+stranger holder
+place 0xAAA3
+shoot
+wait 1
+check wanted 1
+
+test: gang target far from any site is immune
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+teleport 200
+wait 2
+stranger kolt
+shoot
+wait 1
+check wanted 0
+expect "Immune: target is criminal-owned"
+
+test: civilian bystander killed beside a gang fight is vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+stranger civilian
+stranger kolt
+punch-all
+finish
+wait 1
+check wanted 1
+
+test: cop with gang faction is vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger koltcop
+shoot
+wait 1
+check wanted 1
+
+test: faction 0x0 far from any site stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger unknown
+shoot
+wait 1
+check wanted 1
+
+test: gang anywhere off keeps a far gang target vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
+teleport 200
+wait 2
+stranger kolt
+shoot
+wait 1
+check wanted 1
+
+test: gang anywhere off still covers an in-zone gang target
+locations kingpin
+row "Corrupt Cops enabled" on
+row "Gang members anywhere" off
+stranger kolt
+shoot
+wait 1
+check wanted 0
+
+test: mission active keeps a far gang target vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+mission on
+teleport 200
+wait 2
+stranger kolt
+shoot
+wait 1
+check wanted 1
+
+test: legit robbery hash in a far gang tick stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger kolt
+place 0xAAA3
+alarm on
+shoot
+wait 1
+check wanted 1
+
+test: a continuous 30 s brawl produces exactly one notice
+locations hideout
+row "Corrupt Cops enabled" on
+mark
+stranger civilian
+punch
+fight
+wait 30
+check wanted 0
+check payroll-toasts 1
+
+test: a continuous 70 s brawl still produces exactly one notice
+locations hideout
+row "Corrupt Cops enabled" on
+mark
+stranger civilian
+punch
+fight
+wait 70
+check wanted 0
+check payroll-toasts 1
+
+test: a brawl that flips vanilla then immune still produces one notice
+locations hideout
+row "Corrupt Cops enabled" on
+mark
+stranger civilian
+punch
+wait 1
+check wanted 0
+weapon gun
+shoot
+wait 1
+weapon fists
+punch
+wait 1
+check payroll-toasts 1
+
+test: a new encounter within the cooldown does not produce a second notice
+locations hideout
+row "Corrupt Cops enabled" on
+mark
+stranger civilian
+punch
+wait 1
+check payroll-toasts 1
+calm
+vanish
+wait 1
+stranger civilian
+punch
+wait 1
+check payroll-toasts 1
+
+test: a new encounter after the cooldown produces a new notice
+locations hideout
+row "Corrupt Cops enabled" on
+mark
+stranger civilian
+punch
+wait 1
+check payroll-toasts 1
+calm
+vanish
+wait 61
+stranger civilian
+punch
+wait 1
+check payroll-toasts 2
+
+test: theft from a non-gang target stays vanilla
+locations kingpin
+row "Corrupt Cops enabled" on
+teleport 200
+wait 2
+stranger kolt
+shoot
+wait 1
+check wanted 0
+place 0xAAA3 0xBBB2 0xCCC3
+theft
+wait 1
+check wanted 1
 

@@ -119,8 +119,9 @@ report c "unknown role returns Role::Holder"
 # d: any ped at a matched location counts as holder
 restore
 replace "$POLICY" \
-  'const bool holder = loc && c.kind == TargetKind::Ped && listedHolder(*loc, c.faction);' \
-  'const bool holder = loc && c.kind == TargetKind::Ped;'
+  '        const bool holder = loc && c.kind == TargetKind::Ped &&
+                            (listedHolder(*loc, c.faction) || (settings.gangAnywhere && inFactionUnion(db, c.faction)));' \
+  '        const bool holder = loc && c.kind == TargetKind::Ped;'
 run_tests || true
 report d "drop listedHolder check"
 
@@ -366,7 +367,7 @@ replace "$POLICY" \
 run_tests || true
 report ab "drop legit-wins precedence"
 
-# ac: a compound grounds radius over the 200 m cap must fail the validator
+# ac: a compound grounds radius over the 250 m cap must fail the validator
 restore
 python3 - <<'PY'
 import json
@@ -375,18 +376,193 @@ p = Path("data/locations.json")
 data = json.loads(p.read_text())
 for row in data["locations"]:
     if row["id"] == "brooks_boatworks":
-        row["bounds"]["grounds"]["radius"] = 250.0
-        row["radius_source"]["grounds_m"] = 250.0
+        row["bounds"]["grounds"]["radius"] = 260.0
+        row["radius_source"]["grounds_m"] = 260.0
 p.write_text(json.dumps(data, indent=2) + "\n")
 PY
 if python3 tools/validate_locations.py >"$BACKUP/validate.txt" 2>&1; then
-  echo "SURVIVED  ac  compound radius over 200 m"
+  echo "SURVIVED  ac  compound radius over 250 m"
   survived=$((survived + 1))
 else
-  echo "KILLED    ac  compound radius over 200 m"
+  echo "KILLED    ac  compound radius over 250 m"
   echo "          $(tr '\n' ' ' < "$BACKUP/validate.txt" | head -c 200)"
   killed=$((killed + 1))
 fi
+
+# ad: Place resolves without a live key
+restore
+replace "$LOCATIONS" \
+  '    if (!hash) return nullptr;
+    for (const Location& loc : db.rows)
+        if (loc.hasRobbery && loc.robbery == hash) return &loc;
+    return nullptr;' \
+  '    if (!hash) return nullptr;
+    for (const Location& loc : db.rows)
+        if (loc.hasRobbery && loc.robbery == hash) return &loc;
+    for (const Location& loc : db.rows)
+        if (loc.klass == "criminal") return &loc;
+    return nullptr;'
+run_tests || true
+report ad "Place resolves without a live key"
+
+# ae: room_optional ignored, room always required
+restore
+replace "$LOCATIONS" \
+  '        if (loc.roomOptional && !loc.illegalOperation) {' \
+  '        if (false && loc.roomOptional && !loc.illegalOperation) {'
+run_tests || true
+report ae "room_optional ignored"
+
+# af: room_optional applied to all rows, including fronts
+restore
+replace "$LOCATIONS" \
+  '                if (loc.illegalOperation) loc.roomOptional = false;' \
+  '                loc.roomOptional = true;'
+replace "$LOCATIONS" \
+  '        if (loc.roomOptional && !loc.illegalOperation) {' \
+  '        if (loc.roomOptional || true) {'
+run_tests || true
+report af "room_optional applied to all rows"
+
+# ag: legit-robbery Place resolves criminal
+restore
+replace "$POLICY" \
+  '    if (loc && loc->klass != "criminal") {
+        why = "legit or public match wins over criminal bounds";
+        return loc;
+    }' \
+  '    if (loc && loc->klass != "criminal") {
+        loc = nullptr;
+    }'
+replace "$PLUGIN" \
+  '        if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);' \
+  '        if (!loc && c.interior) loc = findByInterior(g_db, c.interior, c.room, c.roomKnown);
+        if (loc && loc->klass != "criminal") loc = findById(g_db, "kingpin_bowling");'
+run_tests || true
+report ag "legit-robbery Place resolves criminal"
+
+# ah: cop-in-tick no longer vetoes
+restore
+replace "$POLICY" \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
+  '        if (false && c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {'
+run_tests || true
+report ah "cop-in-tick no longer vetoes"
+
+# ai: room_optional applied to a front in the seed
+restore
+python3 - <<'PY'
+import json
+from pathlib import Path
+p = Path("data/locations.json")
+data = json.loads(p.read_text())
+for row in data["locations"]:
+    if row["id"] == "exotic_animals_front":
+        row["match"]["room_optional"] = True
+p.write_text(json.dumps(data, indent=2) + "\n")
+PY
+if python3 tools/validate_locations.py >"$BACKUP/validate.txt" 2>&1; then
+  echo "SURVIVED  ai  room_optional applied to a front"
+  survived=$((survived + 1))
+else
+  echo "KILLED    ai  room_optional applied to a front"
+  echo "          $(tr '\n' ' ' < "$BACKUP/validate.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# aj: non-front grounds under the 75 m floor
+restore
+python3 - <<'PY'
+import json
+from pathlib import Path
+p = Path("data/locations.json")
+data = json.loads(p.read_text())
+for row in data["locations"]:
+    if row["id"] == "brians_lockup":
+        row["bounds"]["grounds"]["radius"] = 50.0
+        row["radius_source"]["grounds_m"] = 50.0
+p.write_text(json.dumps(data, indent=2) + "\n")
+PY
+if python3 tools/validate_locations.py >"$BACKUP/validate.txt" 2>&1; then
+  echo "SURVIVED  aj  non-front grounds under 75 m"
+  survived=$((survived + 1))
+else
+  echo "KILLED    aj  non-front grounds under 75 m"
+  echo "          $(tr '\n' ' ' < "$BACKUP/validate.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
+# ak: drop cop-before-faction ordering
+restore
+replace "$POLICY" \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw)) {' \
+  '        if (c.kind == TargetKind::Ped && (!c.copNativeOk || c.copNative || c.role == Role::Cop || c.role == Role::GuardLaw) && !inFactionUnion(db, c.faction)) {'
+run_tests || true
+report ak "drop cop-before-faction ordering"
+
+# al: allow 0x0 into the union
+restore
+replace "$LOCATIONS" \
+  '            if (!h) continue;  // 0x0 never enters the union' \
+  '            if (false && !h) continue;'
+replace "$LOCATIONS" \
+  '    db.loaded = true;' \
+  '    db.factionUnion.push_back(0);
+    db.loaded = true;'
+replace "$LOCATIONS" \
+  '    if (!faction) return false;  // union lookup rejects 0x0' \
+  '    if (false && !faction) return false;  // union lookup rejects 0x0'
+replace "$LOCATIONS" \
+  '    if (!faction || !inFactionUnion(db, faction)) return nullptr;' \
+  '    if (!inFactionUnion(db, faction)) return nullptr;'
+replace "$LOCATIONS" \
+  '        if (loc.klass != "criminal" || !listedHolder(loc, faction)) continue;' \
+  '        if (loc.klass != "criminal" || (faction && !listedHolder(loc, faction))) continue;'
+replace "$POLICY" \
+  '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {' \
+  '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped) {'
+replace "$POLICY" \
+  '                            (listedHolder(*loc, c.faction) || (settings.gangAnywhere && inFactionUnion(db, c.faction)));' \
+  '                            (listedHolder(*loc, c.faction) || settings.gangAnywhere);'
+run_tests || true
+report al "allow 0x0 into union"
+
+# ao: drop the once-per-encounter notice latch
+restore
+replace "$POLICY" \
+  '    if (!noticeShown_) notice_ = true;' \
+  '    notice_ = true;'
+replace "$POLICY" \
+  '        noticeShown_ = false;' \
+  '        noticeShown_ = false;
+        notice_ = false;'
+run_tests || true
+report ao "drop once-per-encounter notice latch"
+
+# ap: drop the 60 s feedback cooldown
+restore
+replace "$PLUGIN" \
+  '    if (feedbackCooling(feedback, nowMs)) return;' \
+  '    if (false && feedbackCooling(feedback, nowMs)) return;'
+run_tests || true
+report ap "drop 60 s feedback cooldown"
+
+# am: ignore the gang-anywhere toggle
+restore
+replace "$POLICY" \
+  '    if (!loc && s.gangAnywhere && c.kind == TargetKind::Ped && c.faction) {' \
+  '    if (!loc && c.kind == TargetKind::Ped && c.faction) {'
+run_tests || true
+report am "ignore gang-anywhere toggle"
+
+# an: drop civilian-kill veto
+restore
+replace "$POLICY" \
+  '        if (c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {' \
+  '        if (false && c.dead && (c.role == Role::Civilian || c.role == Role::GuardNpc || c.role == Role::Unknown)) {'
+replace "$POLICY" '        if (t.dead) {' '        if (false && t.dead) {'
+run_tests || true
+report an "drop civilian-kill veto"
 
 restore
 echo "killed $killed  survived $survived"

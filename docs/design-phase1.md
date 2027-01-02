@@ -16,7 +16,7 @@ This doc covers what the player sees, not the engine mechanism. Research below m
 
 > **The cops come for the people who pay them. Criminals don't pay.**
 
-- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position can only narrow immunity (inside the location, or within spillover). Position alone never grants it. **Bryan's decision (Jan 1, 2027):** attacking a ped whose faction matches a row's listed gang faction, while inside that row's verified bounds (`verification: "verified"`, including `verified_for: "bounds"`), resolves to that row and grants immunity under the normal rules.
+- **Who you hit decides, not where you stand.** A crime is judged by its target: the business robbed, the people shot at, the car stolen. Position can only narrow immunity (inside the location, or within spillover). Position alone never grants it. **Bryan's decision (Jan 1, 2027):** attacking a ped whose faction matches a row's listed gang faction, while inside that row's verified bounds (`verification: "verified"`, including `verified_for: "bounds"`), resolves to that row and grants immunity under the normal rules. **Bryan's later decision (Jan 1, 2027):** "Yes, attacking listed gang members is star-free anywhere." A ped whose faction is in the union of sourced factions on criminal rows is immune anywhere, lethal or not, any weapon, while **Gang members anywhere** is on. Off falls back to site-only gang+area.
 - **When in doubt, vanilla.** If the mod can't identify or classify the target, the game behaves as usual. A surprise police response is normal GTA; an unexplained missing one feels broken.
 - **Clothes don't matter.** The player's disguise or uniform never changes the target's class.
 
@@ -40,7 +40,7 @@ A place is immune only if its `class` is `criminal` **and** its `activity_type` 
 1. Mission / random-event gate: a story mission, a scripted random event, or unknown state → vanilla.
 2. Identify the crime target. If it can't be identified → vanilla.
 3. Data-file match by the target's robbery-location hash.
-4. Data-file match by interior name hash (and room key if needed).
+4. Data-file match by interior name hash. A non-front criminal row with `match.room_optional` true matches by interior alone. The four fronts still need their own room.
 5. If the robbery-location hash or interior matches a legit or other non-criminal row, that wins and the crime is vanilla.
 6. Data-file match by verified bounds, only when the target is an identified holder of that row's listed gang faction. Unknown or `0x0` faction never matches. Bounds still narrow a hash or interior match. Overlapping criminal bounds keep only rows whose faction list matches; if two still match, the nearest centre wins, or vanilla if the distances are equal.
 7. Required holder / owner verification. A listed script hash may confirm the activity but never classifies alone.
@@ -56,6 +56,7 @@ Research owns the detection mechanics. This design requires only that any miss f
 | Legit business | Anywhere | Vanilla |
 | Criminal place, or the criminals holding it | Inside or on its grounds | **Immune** |
 | Listed gang holder of a verified criminal row | Inside that row's verified bounds, with no legit hash or interior | **Immune** (Bryan, Jan 1, 2027) |
+| Ped whose faction is in the sourced criminal union | Anywhere, any weapon, lethal or not, while Gang members anywhere is on | **Immune** (Bryan, Jan 1, 2027) |
 | The same criminals, same fight | Just outside, within spillover | **Immune** |
 | Target not identified | Anywhere | Vanilla |
 | Non-lethal harm to civilians or bystanders | At an enabled criminal location | **Immune** (edge 2) |
@@ -149,6 +150,7 @@ Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, wit
 | Gang hideouts | Toggle | On | On / Off | Yes | "Ignore crimes at gang hideouts and compounds." |
 | Criminal businesses | Toggle | On | On / Off | Yes | "Ignore crimes at drug sites, stash houses and chop shops." |
 | Brawls don't draw stars | Toggle | On | On / Off | Yes | "Non-lethal fist fights give no stars anywhere, except with cops." |
+| Gang members anywhere | Toggle | On | On / Off | Yes | "Listed gang members are ignored anywhere. Off keeps gang fights site-only." |
 | Spillover radius | Number | 40 m | 0–150 m, step 5 | Yes | "How far outside a criminal place the fight can spill and still be ignored." |
 | Spillover grace time | Number | 10 s | 0–60 s, step 1 | Yes | "How long after the last attack on the gang the ignore still holds." |
 | Strictness | List | Normal | Strict / Normal / Loose | Yes | "Strict: only the core, no spillover. Loose: also their grounds and owned vehicles." |
@@ -267,4 +269,5 @@ Status cites research (PR #2, `4440dfd`), re-checked at that commit. Research ra
 11. **Activity-type list. Decided:** Phase 1 keeps the three compiled types, `gang_hideout_raid`, `drug_or_stash` and `criminal_business`. Bryan also classified the examples in section 1.
 12. **Global brawls. Decided by Bryan:** non-lethal unarmed fist fights with NPCs never give stars, anywhere; cops and deaths are excluded (section 1a).
 13. **Listed gang inside a trusted area. Decided by Bryan (Jan 1, 2027):** "Yes, the listed gang inside a trusted area counts." A known faction on that row's list, inside verified bounds, counts as that row. Civilians, cops, missions, category toggles, front own-bounds, held stars and "uncertain → vanilla" stay as they are. A legit robbery hash or interior still wins.
-14. **Compound grounds size.** Gang hideouts (`gang_hideout_raid`) and gang-held drug or stash rows (`drug_or_stash`) use compound grounds: a plausible LeonidaPedia trigger volume when one exists, otherwise 100 m, capped at 200 m. Fronts and shop-adjacent `criminal_business` rows stay at the tight 35 m grounds.
+14. **Room, zone and gang-anywhere. Decided by Bryan (Jan 1, 2027):** "Make sure we apply those same room and zone fixes to all criminal sites. When in doubt, go large on the radius - I'd rather we spill over a bit than to get stars because of a zone being too tight." Non-front criminal rows match a live interior without the room key. Fronts stay own-interior and own-room. Non-front criminal businesses use at least 75 m grounds. Compounds use max(plausible trigger volume, 150 m), cap 250 m. Fronts stay tight. Place crimes with no ped target still need the zone.
+15. **Listed gang members anywhere. Decided by Bryan (Jan 1, 2027):** "Yes, attacking listed gang members is star-free anywhere." This replaces the Phase 1 default that gang members away from sites stay vanilla. The union is built once at load from sourced factions only. Cop checks run before faction. Faction `0x0` never matches. Toggle **Gang members anywhere**, default on.
