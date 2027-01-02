@@ -14,7 +14,10 @@ lines. A sighting is one distinct (session, encounter) pair for that key set and
 row. Session is the log file name. Encounter is a run of learned lines for that
 key set with no gap of 60 seconds or more; a 60 s gap starts a new encounter.
 Kerosene echo lines are ignored. After 2 or more sightings the importer proposes
-promoting those keys to the row's live match keys. Dry-run stays the default.
+promoting those keys to the row's live match keys. A learned robbery or interior
+hash that already appears in another row's match keys or candidate_keys is
+rejected, and the note names the hash, the kind and the owning row. Dry-run
+stays the default.
 """
 from __future__ import annotations
 
@@ -203,6 +206,62 @@ def learned_sightings(samples: list[dict]) -> dict[tuple, dict]:
     return groups
 
 
+def _hash_values(value) -> list[str]:
+    found = []
+    if isinstance(value, str) and value and value != "0x0":
+        try:
+            found.append(norm_hash(value))
+        except ValueError:
+            return found
+    elif isinstance(value, list):
+        for item in value:
+            found.extend(_hash_values(item))
+    elif isinstance(value, dict):
+        for key in ("robbery_location_hash", "interior_name_hash", "joaat"):
+            if key in value:
+                found.extend(_hash_values(value.get(key)))
+    return found
+
+
+def owned_hashes(row: dict) -> list[tuple[str, str]]:
+    owned = []
+    match = row.get("match") or {}
+    for kind, key in (("robbery", "robbery_location_hash"), ("interior", "interior_name_hash")):
+        for hashed in _hash_values(match.get(key)):
+            owned.append((kind, hashed))
+    candidates = row.get("candidate_keys") or {}
+    for kind, key in (("robbery", "robbery_location_hash"), ("interior", "interior_name_hash")):
+        for hashed in _hash_values(candidates.get(key)):
+            owned.append((kind, hashed))
+    for hashed in _hash_values(candidates.get("interior_candidates")):
+        owned.append(("interior", hashed))
+    return owned
+
+
+def foreign_hash_owner(data: dict, row_id: str, kind: str, hashed: str) -> str | None:
+    if not hashed or hashed == "0x0":
+        return None
+    for row in data.get("locations", []):
+        if row.get("id") == row_id:
+            continue
+        for owned_kind, owned_hash in owned_hashes(row):
+            if owned_kind == kind and owned_hash == hashed:
+                return str(row.get("id") or "")
+    return None
+
+
+def learned_hash_rejections(data: dict, row_id: str, learned: dict) -> list[str]:
+    notes = []
+    for kind, key in (("robbery", "robbery_location_hash"), ("interior", "interior_name_hash")):
+        hashed = learned.get(key)
+        if not hashed:
+            continue
+        owner = foreign_hash_owner(data, row_id, kind, hashed)
+        if owner:
+            notes.append(f"reject {kind} {hashed}: already owned by {owner}")
+    return notes
+
+
 def propose_learned(data: dict, samples: list[dict]) -> list[dict]:
     by_id = {row["id"]: row for row in data.get("locations", [])}
     proposals = []
@@ -230,10 +289,14 @@ def propose_learned(data: dict, samples: list[dict]) -> list[dict]:
         elif sightings < 2:
             proposal["notes"].append("need 2 distinct sessions or encounters before promotion")
         else:
-            proposal["promote"] = True
-            proposal["notes"].append(
-                "2 or more distinct sessions or encounters; propose live keys for this row"
-            )
+            rejected = learned_hash_rejections(data, item["row"], proposal["learned"])
+            if rejected:
+                proposal["notes"].extend(rejected)
+            else:
+                proposal["promote"] = True
+                proposal["notes"].append(
+                    "2 or more distinct sessions or encounters; propose live keys for this row"
+                )
         proposals.append(proposal)
     return proposals
 
@@ -246,6 +309,8 @@ def apply_learned(data: dict, proposals: list[dict]) -> int:
             continue
         row = by_id.get(item.get("id"))
         if not row or row.get("class") != "criminal" or row.get("illegal_operation") is True:
+            continue
+        if learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):
             continue
         match = row.setdefault("match", {})
         wrote = False

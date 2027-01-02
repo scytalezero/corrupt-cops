@@ -106,7 +106,8 @@ Bryan decided that **non-lethal fights with NPCs never give stars, anywhere. Kil
 |---|---|---|
 | **Brawl turns into a death** | No stars during the brawl; vanilla stars only when the NPC dies. | In-game: I punch a civilian on the street, no stars; I keep punching until the civilian dies, stars appear only at the death. |
 | **Victim dies indirectly** | Any tracked victim's death before the encounter ends is vanilla. | In-game: I punch an NPC into traffic and a car kills them, stars appear. I knock an NPC down and they die some seconds later, stars appear. |
-| **Theft during a brawl** | Theft is vanilla; only the brawl's own stars are suppressed. | In-game: I knock down an NPC and steal their car, stars appear for the theft. I punch an NPC and mug or pickpocket them, stars as vanilla. |
+| **Theft during a brawl** | Theft with a robbery hash is vanilla; only the brawl's own stars are suppressed. | In-game: I knock down an NPC and steal their car, stars appear for the theft. I punch an NPC and mug or pickpocket them, stars as vanilla. |
+| **Accepted gap: keyless vehicle during a brawl** | A keyless damaged car during a held outdoor brawl is ignored, the same way as a bump. Bryan accepted at 14:55 that a mugging or car theft during an outdoor brawl can go unpunished. That also fits the 18:02 fail-open rule, because the mod cannot tell a bump from a steal when the car has no robbery or interior key. | In-game: I punch a civilian, then damage a nearby car with no robbery key, no stars. |
 | **Melee weapon** | No stars if the victim survives and is not a cop. A melee kill is vanilla. | In-game: I hit a civilian on the street with a bat or knife without killing them, no stars. I keep hitting until they die, stars appear. |
 | **Player already has stars** | Existing stars are kept. The brawl adds none and lowers none. | In-game: I get 2 stars by robbing a store, then punch a civilian without killing them, I still have 2 stars. |
 | **Witness calls the police** | No stars come from a witness's call about a brawl. | In-game: I punch a civilian, a witness calls the police, and the civilian survives; no stars or police come from the call. |
@@ -151,7 +152,7 @@ Deadpan, cynical, satirical, in GTA's voice: corruption run like a business, wit
 | Corrupt Cops enabled | Toggle | Off | On / Off | Yes | "Police ignore crimes against criminal-owned places." |
 | Gang hideouts | Toggle | On | On / Off | Yes | "Ignore crimes at gang hideouts and compounds." |
 | Criminal businesses | Toggle | On | On / Off | Yes | "Ignore crimes at drug sites, stash houses and chop shops." |
-| Brawls don't draw stars | Toggle | On | On / Off | Yes | "Non-lethal fights, melee weapons, and looting a downed non-cop give no stars." |
+| Brawls don't draw stars | Toggle | On | On / Off | Yes | "Non-lethal fights and melee weapons give no stars. This toggle also covers looting a knocked-out non-cop." |
 | Gang members anywhere | Toggle | On | On / Off | Yes | "Listed gang members are ignored anywhere. Off keeps gang fights site-only." |
 | Spillover radius | Number | 40 m | 0–150 m, step 5 | Yes | "How far outside a criminal place the fight can spill and still be ignored." |
 | Spillover grace time | Number | 10 s | 0–60 s, step 1 | Yes | "How long after the last attack on the gang the ignore still holds." |

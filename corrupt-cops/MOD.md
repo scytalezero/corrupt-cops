@@ -16,7 +16,7 @@
 
 | Step | Who | Result | Date |
 |---|---|---|---|
-| Builds and passes `build.cmd` | Völund | 168 of 168 tests passed (161 of them from tests.txt) | 2027-01-02 |
+| Builds and passes `build.cmd` | Völund | 172 of 172 tests passed (165 of them from tests.txt) | 2027-01-02 |
 | Code review | Forseti | pending | |
 | In-game test | Forseti | pending | |
 
@@ -42,7 +42,9 @@
 - Session 5, Bryan: err on the side of no cops. A Place whose robbery hash and interior match no row, standing inside a verified non-front criminal row's grounds, resolves to the nearest such centre. Fronts stay own-interior and own-room, and a neighbour's bounds never cover a front's Place. A known legit robbery or interior still wins. Each such resolution logs once per key set as `learned robbery=0x… interior=0x… room=0x… row=<id>`.
 - Gang-anywhere labels the nearest criminal row with that faction, not the first row in the file.
 - While a brawl is held, a keyless faction-0 target that is not a cop and not dead does not veto the brawl: an unarmed ped hit, or a bumped vehicle. Death, any weapon, theft or mugging with a robbery hash, a cop, and a known legit key stay vanilla. An unknown interior with no robbery hash, outside criminal bounds, is ignored during a held brawl the same way as a phantom Place.
-- `tools/import_survey_log.py --promote-learned` proposes live keys after 2 distinct sessions or encounters. Session is the log file. Encounter is a run of learned lines for that key set with no gap of 60 s or more.
+- Accepted gap: a keyless damaged car during a held outdoor brawl is ignored. Bryan accepted at 14:55 that a mugging or car theft during an outdoor brawl can go unpunished. The 18:02 fail-open rule covers the same case, because the mod cannot tell a bump from a steal when the car has no robbery or interior key.
+- `tools/import_survey_log.py --promote-learned` proposes live keys after 2 distinct sessions or encounters. Session is the log file. Encounter is a run of learned lines for that key set with no gap of 60 s or more. Promotion is refused when a learned robbery or interior hash already belongs to another row's match keys or candidate keys.
+- Loot immunity follows the **Brawls don't draw stars** toggle. Off means looting stays vanilla.
 
 ## To see in the game
 
@@ -61,7 +63,7 @@ What the made-up game can't prove. All of it goes in one game session. Real in-g
 - After faction hashes are surveyed: attacking a listed holder inside that row's verified bounds, no stars. Wrong faction or `0x0` faction: vanilla. With Gang members anywhere on, a listed member far from the site: no stars. With that toggle off, the same far member: vanilla. A legit shop hash or interior inside those bounds: vanilla.
 - Kingpin Bowling raid, including rooms other than `0xdbd872aa`: no stars for the building or its Kolt members.
 - Kolt Stash House raid: gang targets labelled stash_house, unknown Place keys inside the grounds, no stars.
-- Street brawl: punch a civilian, bump a car or hit a faction-0 ped unarmed, no stars. Kill, draw a gun, rob with a robbery hash, or hit a cop: stars.
+- Street brawl: punch a civilian, bump a car or hit a faction-0 ped unarmed, no stars. Kill, draw a gun, rob with a robbery hash, or hit a cop: stars. Accepted gap: a keyless car theft during that outdoor brawl can also go unpunished.
 - Off-duty cop and shop guard cop-native readings are still open.
 
 ## Changes

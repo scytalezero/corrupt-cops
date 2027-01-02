@@ -962,7 +962,7 @@ static void buildMenu(const KeroseneApiV1* api) {
     api->item_set_saved(c, g_rowHideouts, 1);
     g_rowBusiness = api->add_toggle(c, page, "Criminal businesses", "Ignore crimes at drug sites, stash houses and chop shops.", 1, onBusiness, nullptr);
     api->item_set_saved(c, g_rowBusiness, 1);
-    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fights, melee weapons, and looting a downed non-cop give no stars.", 1, onBrawls, nullptr);
+    g_rowBrawls = api->add_toggle(c, page, "Brawls don't draw stars", "Non-lethal fights and melee weapons give no stars. This toggle also covers looting a knocked-out non-cop.", 1, onBrawls, nullptr);
     api->item_set_saved(c, g_rowBrawls, 1);
     g_rowGangAnywhere = api->add_toggle(c, page, "Gang members anywhere", "Listed gang members are ignored anywhere. Off keeps gang fights site-only.", 1, onGangAnywhere, nullptr);
     api->item_set_saved(c, g_rowGangAnywhere, 1);

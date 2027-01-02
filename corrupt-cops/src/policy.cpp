@@ -356,6 +356,13 @@ Decision Policy::tick(const World& world, const Settings& settings, const Locati
         // be told apart, or the alive/dead state cannot be read, allow it on a
         // non-cop. A known corpse stays vanilla. Cop checks already ran.
         if (c.loot) {
+            if (!settings.brawls) {
+                sawVanilla = true;
+                allImmune = false;
+                lastWhy = "brawl toggle off";
+                logDecision(&c, "none", lastWhy);
+                continue;
+            }
             if (c.stateReadable && c.dead) {
                 sawVanilla = true;
                 allImmune = false;

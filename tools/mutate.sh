@@ -701,6 +701,53 @@ replace "$PLUGIN" \
 run_tests || true
 report bf "known firearm counted as a brawl"
 
+# bg: Place-only legit key loses to the nearest criminal row
+restore
+replace "$POLICY" \
+  '    if (loc && loc->klass != "criminal") {' \
+  '    if (loc && loc->klass != "criminal" && c.kind != TargetKind::Place) {'
+replace "$LOCATIONS" \
+  '    if (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior)) return nullptr;' \
+  '    if (false && (liveRobberyKnown(db, robbery) || liveInteriorKnown(db, interior))) return nullptr;'
+run_tests || true
+report bg "Place-only legit key loses to nearest row"
+
+# bh: unknown Place bounds keep the first overlapping row
+restore
+replace "$LOCATIONS" \
+  '        if (!best || d + 0.05f < bestD) {' \
+  '        if (!best) {'
+replace "$LOCATIONS" \
+  '    if (tie) return nullptr;' \
+  '    if (false && tie) return nullptr;'
+run_tests || true
+report bh "unknown Place bounds keep the first overlapping row"
+
+# bi: loot ignores the brawl toggle
+restore
+replace "$POLICY" \
+  '            if (!settings.brawls) {' \
+  '            if (false && !settings.brawls) {'
+run_tests || true
+report bi "loot ignores the brawl toggle"
+
+# bj: learned promotion drops the foreign-hash check
+restore
+replace "$IMPORT" \
+  '            rejected = learned_hash_rejections(data, item["row"], proposal["learned"])' \
+  '            rejected = []'
+replace "$IMPORT" \
+  '        if learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):' \
+  '        if False and learned_hash_rejections(data, str(item.get("id") or ""), item.get("learned") or {}):'
+if python3 tools/test_import_survey_log.py >"$BACKUP/import.txt" 2>&1; then
+  echo "SURVIVED  bj  learned promotion drops the foreign-hash check"
+  survived=$((survived + 1))
+else
+  echo "KILLED    bj  learned promotion drops the foreign-hash check"
+  echo "          $(tr '\n' ' ' < "$BACKUP/import.txt" | head -c 200)"
+  killed=$((killed + 1))
+fi
+
 restore
 echo "killed $killed  survived $survived"
 if [[ "$survived" -ne 0 ]]; then exit 1; fi

@@ -1510,6 +1510,17 @@ shoot
 wait 1
 check wanted 1
 
+test: a Place-only legit key inside criminal grounds stays vanilla
+locations stash-s5
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0xAAA3
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+expect "legit or public match wins over criminal bounds"
+
 test: a front is never covered by a neighbour's bounds
 locations front-neighbour
 row "Corrupt Cops enabled" on
@@ -1521,6 +1532,26 @@ check wanted 1
 
 test: an unknown Place inside a front stays vanilla
 locations front-bounds
+row "Corrupt Cops enabled" on
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+crime-unknown
+wait 1
+check wanted 1
+
+test: overlapping unknown Place bounds pick the nearest centre
+locations overlap-nearest
+row "Corrupt Cops enabled" on
+row "Debug overlay" on
+place 0x9df37065 0xa895cc2 0xd565a9e0
+alarm on
+crime-unknown
+wait 1
+check wanted 0
+expect "match=near_hideout"
+
+test: overlapping unknown Place bounds of equal distance stay vanilla
+locations overlap-place-tie
 row "Corrupt Cops enabled" on
 place 0x9df37065 0xa895cc2 0xd565a9e0
 alarm on
@@ -1743,4 +1774,15 @@ punch
 theft
 wait 1
 check wanted 2
+
+test: looting with the brawl toggle off stays vanilla
+locations hideout
+row "Corrupt Cops enabled" on
+row "Brawls don't draw stars" off
+row "Debug overlay" on
+stranger civilian
+loot knock
+wait 1
+check wanted 1
+expect "brawl toggle off"
 
